@@ -9,7 +9,7 @@ WINDOWS
    potem "Uruchom mimo to". Program nie ma płatnego podpisu.
 
 Program zapyta o radio i poprowadzi dalej. Nic nie trzeba instalować, internet nie jest potrzebny.
-Zamknięcie okna kończy program po 5 minutach.
+Zamknięcie okna kończy program.
 
 ENGLISH
 Windows: unzip, double-click BMW-CarPlay.exe. If SmartScreen appears: "More info", "Run anyway".

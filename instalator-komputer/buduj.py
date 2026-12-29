@@ -90,6 +90,7 @@ def licencje(cic, nbt):
         czesci += [('NBT: ' + n.split('/')[1], z.read(n).decode('utf-8-sig')) for n in sorted(z.namelist())
                    if n.count('/') == 1 and ('LICEN' in n or 'NOTICE' in n)]
     czesci += [('.NET: ' + p.stem, p.read_text(encoding='utf-8')) for p in sorted((TU / 'licencje').glob('*-MIT.txt'))]
+    czesci.append(('Windows: WebView2Loader.dll', (TU / 'licencje/WebView2-Microsoft-BSD.txt').read_text(encoding='utf-8')))
     return '\n'.join('%s\n%s\n%s\n\n%s\n' % ('=' * 100, t, '=' * 100, d.strip()) for t, d in czesci)
 
 
@@ -124,6 +125,8 @@ def spakuj(system, plik, wyjscie):
         (srodek / 'MacOS').mkdir(parents=True)
         shutil.copy2(plik, srodek / 'MacOS' / plik.name)
         shutil.copy2(TU / 'paczka/Info.plist', srodek)
+        (srodek / 'Resources').mkdir()
+        shutil.copy2(TU / 'paczka/ikona.icns', srodek / 'Resources')
         shutil.copy2(TU / 'paczka/CZYTAJ-Mac.txt', folder / 'CZYTAJ.txt')
     else:
         shutil.copy2(plik, folder / plik.name)

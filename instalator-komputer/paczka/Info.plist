@@ -4,9 +4,10 @@
   <key>CFBundleIdentifier</key><string>pl.skupek02.bmw-carplay</string>
   <key>CFBundleName</key><string>BMW CarPlay</string>
   <key>CFBundleExecutable</key><string>BMW-CarPlay</string>
+  <key>CFBundleIconFile</key><string>ikona</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.2.0</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>0.3.0</string>
+  <key>CFBundleVersion</key><string>3</string>
   <key>CFBundleDevelopmentRegion</key><string>pl</string>
   <key>CFBundleLocalizations</key><array><string>pl</string><string>en</string></array>
   <key>LSMinimumSystemVersion</key><string>14.0</string>

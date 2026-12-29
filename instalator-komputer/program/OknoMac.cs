@@ -87,7 +87,13 @@ static unsafe partial class OknoMac
         return klasa;
     }
 
-    [UnmanagedCallersOnly] static void ProbaSkryptu(nint ja, nint sel, nint skrypt) => Wyslij(_strona, "evaluateJavaScript:completionHandler:", skrypt);
+    [UnmanagedCallersOnly]
+    static void ProbaSkryptu(nint ja, nint sel, nint skrypt)
+    {
+        if ((byte)Wyslij(_strona, "isLoading") != 0) WyslijCzas(ja, Sel("performSelector:withObject:afterDelay:"), sel, skrypt, 1);
+        else Wyslij(_strona, "evaluateJavaScript:completionHandler:", skrypt);
+    }
+
     [UnmanagedCallersOnly] static byte PoZamknieciuOkna(nint ja, nint sel, nint program) => 1;
     [UnmanagedCallersOnly] static byte CzyZamknacOkno(nint ja, nint sel, nint okno) => (byte)(Pracuje() ? 0 : 1);
 

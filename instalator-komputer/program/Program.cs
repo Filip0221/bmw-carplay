@@ -8,7 +8,7 @@ using BmwCarPlay;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 
-// Program pokazuje ekrany we własnym oknie (Mac) albo w oknie Edge bez paska adresu (Windows), a sam robi całą pracę. Słucha tylko na tym komputerze (127.0.0.1),
+// Program pokazuje ekrany we własnym oknie i sam robi całą pracę. Słucha tylko na tym komputerze (127.0.0.1),
 // a adres ma losowy klucz, więc inna strona ani program z sieci nie wyda mu polecenia.
 var klucz = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(24));
 var praca = new Praca();
@@ -73,15 +73,24 @@ adres += "/?k=" + klucz;
 
 Console.WriteLine($"BMW CarPlay: instalator działa / the installer is running.\n  {adres}");
 if (Ustawienia.PlikAdresu is { } plikAdresu) File.WriteAllText(plikAdresu, adres);
-if (OperatingSystem.IsMacOS() && (Ustawienia.PlikAdresu == null || Ustawienia.OknoDoProb))
+if (Ustawienia.PlikAdresu != null && !Ustawienia.OknoDoProb) { }
+else if (OperatingSystem.IsMacOS())
 {
     serwer.Lifetime.ApplicationStopping.Register(OknoMac.Zamknij);
     OknoMac.Pokaz(adres, () => praca.Zajety);
     return;
 }
-if (Ustawienia.PlikAdresu == null) OtworzOkno(adres);
+else
+{
+    if (OperatingSystem.IsWindows())
+    {
+        serwer.Lifetime.ApplicationStopping.Register(OknoWindows.Zamknij);
+        if (OknoWindows.Pokaz(adres, () => praca.Zajety)) return;
+    }
+    OtworzPrzegladarke(adres);
+}
 
-// Windows, zamknięte okno: po 5 minutach program sam się kończy, ale nigdy w trakcie pracy.
+// Ekran w przeglądarce, zamknięta karta: po 5 minutach program sam się kończy, ale nigdy w trakcie pracy.
 _ = Task.Run(async () =>
 {
     while (true)
@@ -98,9 +107,9 @@ static Task Odpowiedz(HttpContext z, JsonNode tresc)
     return z.Response.WriteAsync(tresc.ToJsonString());
 }
 
-static void OtworzOkno(string adres)
+static void OtworzPrzegladarke(string adres)
 {
-    // Edge jest w każdym Windowsie i umie pokazać stronę jak zwykły program, bez paska adresu
+    // tylko gdy w Windowsie nie ma WebView2
     if (OperatingSystem.IsWindows())
     {
         try

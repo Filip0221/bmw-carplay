@@ -5,7 +5,7 @@ Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku:
 | Plik | Co robi |
 |---|---|
 | `program/Program.cs` | start, strona na `127.0.0.1` z losowym kluczem, zamykanie |
-| `program/OknoMac.cs` | własne okno na Macu (WKWebView); na Windowsie okno daje Edge bez paska adresu |
+| `program/OknoMac.cs`, `program/OknoWindows.cs` | własne okno programu: WKWebView na Macu, WebView2 na Windowsie |
 | `program/Zadania.cs` | lista wszystkiego, co można zlecić z ekranu |
 | `program/Pendrive.cs` | szukanie, formatowanie i nagrywanie pendrive'a |
 | `program/Radio.cs` | połączenie SSH z NBT i bezpiecznik ścieżek |
@@ -16,7 +16,7 @@ Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku:
 | `ekran/` | ekrany (`ekran.js`, `ekran.css`) i podgląd bez programu (`symulator.js`) |
 | `buduj.py` | składa dane i buduje programy |
 | `test/testuj.py` | próby na udawanym radiu i pendrivie |
-| `test/okno.py` | próba okna na prawdziwym Macu |
+| `test/okno.py` | próba okna na prawdziwym Macu i Windowsie (`okno_windows.py`) |
 | `gotowe/` | gotowe programy do pobrania |
 | `BMW-CarPlay-podglad.html` | gotowy podgląd: pobierz i otwórz w przeglądarce |
 
