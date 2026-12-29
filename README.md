@@ -12,6 +12,8 @@
 <a name="polski"></a>
 # Polski
 
+**Masz pytanie albo coś nie działa?** Napisz do mnie na Instagramie: [@Skupek02](https://www.instagram.com/skupek02). Chętnie doradzę przy instalacji, za darmo. Podaj model auta i wersję radia, ale nie wysyłaj klucza `MFI` ani `fs0.img`.
+
 ## 1. Sprawdź, które masz radio
 
 **Pliki do jednego radia nie pasują do drugiego. Nie mieszaj ich.**
@@ -115,6 +117,8 @@ Nie wrzucaj do internetu klucza `MFI`, pliku `fs0.img` ani logów z auta. Mogą 
 
 <a name="english"></a>
 # English
+
+**Have a question, or something does not work?** Message me on Instagram: [@Skupek02](https://www.instagram.com/skupek02). I am happy to help with the install, free of charge. Tell me the car model and head unit version, but do not send your `MFI` files or `fs0.img`.
 
 The installer screens are in Polish. The names you need are given below with their translation.
 
