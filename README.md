@@ -38,9 +38,9 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 | Komputer | Pobierz |
 |---|---|
-| **Windows 10/11** | [BMW-CarPlay-Windows.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Windows.zip) |
-| **Mac M1 i nowsze** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-M1-i-nowsze.zip) |
-| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-Intel.zip) |
+| **Windows 10/11** | [BMW-CarPlay-Windows.zip](instalator-komputer/gotowe/BMW-CarPlay-Windows.zip?raw=true) |
+| **Mac M1 i nowsze** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip?raw=true) |
+| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip?raw=true) |
 
 1. Rozpakuj ZIP.
 2. **Windows:** kliknij dwa razy `BMW-CarPlay.exe`. Gdy pojawi się „System Windows ochronił ten komputer”, kliknij **Więcej informacji**, potem **Uruchom mimo to**. Program nie ma płatnego podpisu.
@@ -207,9 +207,9 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 
 | Computer | Download |
 |---|---|
-| **Windows 10/11** | [BMW-CarPlay-Windows.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Windows.zip) |
-| **Mac M1 and newer** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-M1-i-nowsze.zip) |
-| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-Intel.zip) |
+| **Windows 10/11** | [BMW-CarPlay-Windows.zip](instalator-komputer/gotowe/BMW-CarPlay-Windows.zip?raw=true) |
+| **Mac M1 and newer** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip?raw=true) |
+| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip?raw=true) |
 
 1. Unzip it.
 2. **Windows:** double-click `BMW-CarPlay.exe`. If "Windows protected your PC" appears, click **More info**, then **Run anyway**. The program has no paid signature.

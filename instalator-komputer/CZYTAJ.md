@@ -15,6 +15,7 @@ Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku:
 | `ekran/` | ekrany (`ekran.js`, `ekran.css`) i podgląd bez programu (`symulator.js`) |
 | `buduj.py` | składa dane i buduje programy |
 | `test/testuj.py` | próby na udawanym radiu i pendrivie |
+| `gotowe/` | gotowe programy do pobrania |
 | `BMW-CarPlay-podglad.html` | gotowy podgląd: pobierz i otwórz w przeglądarce |
 
 Licencja kodu programu: GPL-3.0. Pliki do radia w środku mają swoje licencje: [LICENCJE.md](../LICENCJE.md).
