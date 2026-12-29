@@ -5,12 +5,12 @@
 
 | Część / Part | Licencja / Licence | Kod / Source |
 |---|---|---|
-| CIC: silnik CarPlay / CarPlay engine (`libcicplay.so`, `CPPlugin.so`, `auxsrc`, `volbar`), skrypty / scripts, `h264blob*.bin` | GPL-3.0 | [E90-CIC/zrodla/silnik](E90-CIC/zrodla/silnik), [instalator-e90](E90-CIC/zrodla/instalator-e90) |
-| CIC: `cicaalive`, `dspload` | PolyForm Noncommercial 1.0.0 | [silnik/cpl/src/dsp](E90-CIC/zrodla/silnik/cpl/src/dsp) |
-| CIC: ekran instalatora / installer screen (`instmenu`) | PolyForm Noncommercial 1.0.0, czcionka / font Inter: OFL 1.1 | [ekran-instalatora-kafelki](E90-CIC/zrodla/ekran-instalatora-kafelki) |
-| CIC: firmware Realtek (`CPL/fw`) | licencja Realtek / Realtek licence | [silnik/com/wireless/realtek](E90-CIC/zrodla/silnik/com/wireless/realtek) |
-| NBT: silnik nbt-aacp 2026.12.29.198 / engine | PolyForm Noncommercial 1.0.0, części / parts GPL-3.0 | [pełny kod autorów / authors' full source](F30-NBT/zrodla/nbt-aacp-2026.12.29.198-cc85eb36-kod.tar.gz), tag [`v2026.12.29.198-cc85eb36`](https://github.com/valinet/nbt-aacp/tree/v2026.12.29.198-cc85eb36) |
-| NBT: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0 | [f30-play](F30-NBT/zrodla/f30-play) |
+| CIC: silnik CarPlay / CarPlay engine (`libcicplay.so`, `CPPlugin.so`, `auxsrc`, `volbar`), skrypty / scripts, `h264blob*.bin` | GPL-3.0 | [CIC-High/zrodla/silnik](CIC-High/zrodla/silnik), [instalator-cic](CIC-High/zrodla/instalator-cic) |
+| CIC: `cicaalive`, `dspload` | PolyForm Noncommercial 1.0.0 | [silnik/cpl/src/dsp](CIC-High/zrodla/silnik/cpl/src/dsp) |
+| CIC: ekran instalatora / installer screen (`instmenu`) | PolyForm Noncommercial 1.0.0, czcionka / font Inter: OFL 1.1 | [ekran-instalatora-kafelki](CIC-High/zrodla/ekran-instalatora-kafelki) |
+| CIC: firmware Realtek (`CPL/fw`) | licencja Realtek / Realtek licence | [silnik/com/wireless/realtek](CIC-High/zrodla/silnik/com/wireless/realtek) |
+| NBT: silnik nbt-aacp 2026.12.29.198 / engine | PolyForm Noncommercial 1.0.0, części / parts GPL-3.0 | [pełny kod autorów / authors' full source](NBT/zrodla/nbt-aacp-2026.12.29.198-cc85eb36-kod.tar.gz), tag [`v2026.12.29.198-cc85eb36`](https://github.com/valinet/nbt-aacp/tree/v2026.12.29.198-cc85eb36) |
+| NBT: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0 | [nbt-play](NBT/zrodla/nbt-play) |
 
 Pełne teksty licencji i spis cudzych składników są w każdym ZIP-ie: `NOTICE`, `LICENSE`, `*-LICENSE.md` (CIC) oraz `NOTICE.md`, `LICENSE.txt`, `LICENSE-GPL-3.0.txt` (NBT).
 The full licence texts and the list of third-party components are in each ZIP, in the files named above.
@@ -22,13 +22,13 @@ Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky
 
 ## Zmiany względem oryginałów / Changes to the originals (28-29.12.2026)
 
-- **CIC:** nowy ekran i skrypty instalatora, przypisywanie przycisku, poprawka startu, wybór telefonu, pasek głośności autorów (PR 360), własna ikona. Łatki / patches: [e90-play/zmiany](E90-CIC/zrodla/e90-play/zmiany).
+- **CIC:** nowy ekran i skrypty instalatora, przypisywanie przycisku, poprawka startu, wybór telefonu, pasek głośności autorów (PR 360), własna ikona. Łatki / patches: [cic-play/zmiany](CIC-High/zrodla/cic-play/zmiany).
 - **NBT:** nowy ekran instalatora, polskie teksty, własne ikony. Programy radia bez zmian / head unit programs unchanged.
 
 ## Czego tu nie ma / Not included
 
 - Oprogramowania BMW, obrazu radia i klucza MFi firmy Apple. / BMW software, head unit images or Apple MFi identities.
 - Paczka NBT zawiera testowy certyfikat Android Auto (`cert.pem`, `key.pem`), taki sam jak w publicznych wydaniach autorów. / The NBT package has the Android Auto test certificate from the authors' public releases.
-- Biblioteki pobierane przy budowaniu CIC (mbed TLS, FAAD2, lwIP, Monocypher): adresy i dokładne wersje są w / libraries fetched by the CIC build, with exact versions, are in [buduj.py](E90-CIC/zrodla/e90-play/buduj.py).
+- Biblioteki pobierane przy budowaniu CIC (mbed TLS, FAAD2, lwIP, Monocypher): adresy i dokładne wersje są w / libraries fetched by the CIC build, with exact versions, are in [buduj.py](CIC-High/zrodla/cic-play/buduj.py).
 
 BMW, iDrive, Apple, CarPlay, Android Auto: znaki towarowe ich właścicieli / trademarks of their owners.

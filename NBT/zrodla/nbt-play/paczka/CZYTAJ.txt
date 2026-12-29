@@ -1,0 +1,30 @@
+NBT Play: instalator CarPlay do radia NBT
+@TEST@TYLKO DO NBT. Nie uzywac w radiu CIC.
+
+1. Rozpakuj caly ZIP.
+2. Windows: kliknij URUCHOM-Windows.cmd. Mac: URUCHOM-Mac.command.
+3. W przegladarce otworzy sie ekran z kaflami.
+   Mac blokuje plik jako pobrany z internetu? Otworz Terminal, wpisz: sh i spacja,
+   przeciagnij URUCHOM-Mac.command do okna Terminala i nacisnij Enter.
+   Pierwszy start na Macu wymaga internetu i trwa okolo 1 minuty.
+4. W aucie: prostownik na akumulator, zaplon wlaczony, kabel ENET.
+
+UWAGA
+- Kolejne wgranie kasuje jedna z dwoch wersji w radiu. Instalator pokaze ktora i zapyta.
+- Usun CarPlay: dopoki w radiu jest wersja 154, usuwanie moze zamknac dostep przez kabel
+  (port 31). Instalator to sprawdzi i zatrzyma. Nie uzywaj wtedy Odinstaluj w menu radia.
+- Menu iDrive dziala, a CarPlay nie: w menu CarPlay otworz Ustawienia, System, Informacje
+  i uruchom radio z drugiego slotu.
+
+RATUNEK, gdy iDrive zle wstaje: pusty plik disable_aacp.txt na pendrive FAT32,
+wloz do auta i uruchom radio ponownie. CarPlay sie wtedy nie zaladuje.
+
+Created by Skupek02, based on the nbt-aacp engine
+https://github.com/valinet/nbt-aacp
+Zmiany wzgledem oryginalu: nowy ekran instalatora, polskie teksty menu, ikony.
+Programy radia sa niezmienione, wersja @WERSJA@.
+
+Licencje: PolyForm Noncommercial 1.0.0 (LICENSE.txt), czesci GPL-3.0
+(LICENSE-GPL-3.0.txt), szczegoly w NOTICE.md. Tylko uzytek niekomercyjny.
+Required Notice: Copyright (c) 2026 the NBT Android Auto contributors
+Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)

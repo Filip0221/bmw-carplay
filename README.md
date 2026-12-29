@@ -22,11 +22,9 @@
 |---|---|---|
 | **Jak rozpoznać** | iDrive 3, szeroki ekran 8,8", nawigacja Professional (opcja `609`) | iDrive 4. W `Menu > Nawigacja > OPTION > Wersja systemu nawigacji` ostatni wiersz zaczyna się od `NBT_` |
 | **Nie pasuje do** | CIC Mid/Business (mały ekran), NBT, EVO | CIC, NBT EVO, EntryNav |
-| **Pobierz** | [E90-Play-pendrive.zip](E90-CIC/E90-Play-pendrive.zip?raw=true) | [F30-Play-TEST-198.zip](F30-NBT/F30-Play-TEST-198.zip?raw=true) |
-| **Podgląd w przeglądarce** | [E90-symulator.html](E90-CIC/E90-symulator.html) | [F30-symulator.html](F30-NBT/F30-symulator.html) |
+| **Pobierz** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-198.zip](NBT/NBT-Play-TEST-198.zip?raw=true) |
+| **Podgląd w przeglądarce** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
 | **Instrukcja** | [CIC](#cic-pl) | [NBT](#nbt-pl) |
-
-Nazwy plików i folderów mają w sobie E90 i F30, ale chodzi o radio: `E90` to paczka do CIC High, `F30` to paczka do NBT. Tak samo czytaj napis „tylko do E90” w plikach z paczki.
 
 Nie wiesz, które masz radio? **Nie wgrywaj niczego**, najpierw zapytaj.
 
@@ -46,7 +44,7 @@ W jakich autach to sprawdzono: [Testowane](#testowane).
 Lista zgodnych wersji radia: [cpl/README.md autorów](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds).
 
 ### Instalacja, około 15 minut
-1. Rozpakuj `E90-Play-pendrive.zip` i skopiuj **zawartość** na pusty pendrive. Plik `copie_scr.sh` ma być od razu na pendrivie, nie w folderze.
+1. Rozpakuj `CIC-Play-pendrive.zip` i skopiuj **zawartość** na pusty pendrive. Plik `copie_scr.sh` ma być od razu na pendrivie, nie w folderze.
 2. Tylko przy pierwszym CarPlay: utwórz na pendrivie folder `MFI` i włóż do niego swoje dwa pliki klucza.
 3. Włącz zapłon, poczekaj, aż radio całkiem wstanie. Włóż pendrive do portu USB **w schowku**.
 4. Poczekaj na ekran z kafelkami, najwyżej 2 minuty. Gałką wybierz **Zainstaluj CarPlay** albo **Aktualizuj CarPlay** i wciśnij.
@@ -77,7 +75,7 @@ Potem podłącz iPhone'a dobrym, krótkim kablem do portu w schowku i zaakceptuj
 Klucz MFi nie jest potrzebny.
 
 ### Uruchom instalator na komputerze
-1. Rozpakuj cały `F30-Play-TEST-198.zip`.
+1. Rozpakuj cały `NBT-Play-TEST-198.zip`.
 2. **Windows:** kliknij dwa razy `URUCHOM-Windows.cmd`.
    **Mac:** otwórz Terminal, wpisz `sh` i spację, przeciągnij tam plik `URUCHOM-Mac.command` i naciśnij Enter. Pierwszy raz potrzebny jest internet, trwa to około 1 minuty.
 3. W przeglądarce otworzy się ekran z kafelkami.
@@ -114,8 +112,8 @@ Potem przytrzymaj **BACK**, wciśnij **OPTION** i wejdź w `Ustawienia > Połąc
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-3-E90`: **niesprawdzona**. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
-| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony | `F30-Play-TEST-198`: **niesprawdzona** |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-3-CIC`: **niesprawdzona**. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
+| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony | `NBT-Play-TEST-198`: **niesprawdzona** |
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
 - **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
@@ -152,11 +150,9 @@ The installer screens are in Polish. The names you need are given below with the
 |---|---|---|
 | **How to tell** | iDrive 3, wide 8.8" screen, Navigation Professional (option `609`) | iDrive 4. In `Menu > Navigation > OPTION > Navigation system version` the last line starts with `NBT_` |
 | **Does not fit** | CIC Mid/Business (small screen), NBT, EVO | CIC, NBT EVO, EntryNav |
-| **Download** | [E90-Play-pendrive.zip](E90-CIC/E90-Play-pendrive.zip?raw=true) | [F30-Play-TEST-198.zip](F30-NBT/F30-Play-TEST-198.zip?raw=true) |
-| **Preview in a browser** | [E90-symulator.html](E90-CIC/E90-symulator.html) | [F30-symulator.html](F30-NBT/F30-symulator.html) |
+| **Download** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-198.zip](NBT/NBT-Play-TEST-198.zip?raw=true) |
+| **Preview in a browser** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
 | **Instructions** | [CIC](#cic-en) | [NBT](#nbt-en) |
-
-File and folder names contain E90 and F30, but they mean the head unit: `E90` is the package for CIC High, `F30` is the package for NBT. Read the note "tylko do E90" (E90 only) inside the package the same way.
 
 Not sure which head unit you have? **Do not install anything**, ask first.
 
@@ -176,7 +172,7 @@ Which cars this was tried in: [Tested](#tested).
 Supported head unit builds: [the authors' cpl/README.md](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds).
 
 ### Install, about 15 minutes
-1. Unzip `E90-Play-pendrive.zip` and copy its **contents** to an empty stick. `copie_scr.sh` must be at the root of the stick, not in a folder.
+1. Unzip `CIC-Play-pendrive.zip` and copy its **contents** to an empty stick. `copie_scr.sh` must be at the root of the stick, not in a folder.
 2. First CarPlay only: make a folder named `MFI` on the stick and put your two identity files in it.
 3. Turn the ignition on and wait until the head unit has fully started. Plug the stick into the **glovebox** USB port.
 4. Wait up to 2 minutes for the tile screen. With the knob choose **Zainstaluj CarPlay** (Install) or **Aktualizuj CarPlay** (Update) and press.
@@ -207,7 +203,7 @@ Then connect the iPhone to the glovebox port with a good, short cable and tap Tr
 No MFi identity is needed.
 
 ### Start the installer on the computer
-1. Unzip all of `F30-Play-TEST-198.zip`.
+1. Unzip all of `NBT-Play-TEST-198.zip`.
 2. **Windows:** double-click `URUCHOM-Windows.cmd`.
    **Mac:** open Terminal, type `sh` and a space, drag `URUCHOM-Mac.command` into the window and press Enter. The first start needs internet and takes about 1 minute.
 3. A screen with tiles opens in the browser.
@@ -244,8 +240,8 @@ Then hold **BACK**, press **OPTION** and open the settings, then the connections
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-3-E90`: **not tested**. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
-| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested | `F30-Play-TEST-198`: **not tested** |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-3-CIC`: **not tested**. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
+| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested | `NBT-Play-TEST-198`: **not tested** |
 
 **What the engine authors report** (their releases, not my packages):
 - **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.
