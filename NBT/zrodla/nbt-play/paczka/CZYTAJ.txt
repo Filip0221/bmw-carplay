@@ -1,4 +1,4 @@
-NBT Play: instalator CarPlay do radia NBT
+NBT Play: instalator CarPlay i Android Auto do radia NBT
 @TEST@TYLKO DO NBT. Nie uzywac w radiu CIC.
 
 1. Rozpakuj caly ZIP.

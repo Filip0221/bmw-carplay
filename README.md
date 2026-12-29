@@ -70,7 +70,7 @@ Potem podłącz iPhone'a dobrym, krótkim kablem do portu w schowku i zaakceptuj
 2. **Komputer** z Windows albo Mac.
 3. **Prostownik** na akumulator. Zanik prądu podczas wgrywania może uszkodzić radio.
 4. Do sposobu A: **kabel ENET** i odblokowany dostęp SSH do radia. Do sposobu B: **pendrive FAT32**.
-5. Do CarPlay bez kabla: karta USB **TP-Link Archer T3U Nano** albo **T2U Nano** (bez „B”).
+5. Do CarPlay lub Android Auto bez kabla: karta USB **TP-Link Archer T3U Nano** albo **T2U Nano** (bez „B”).
 
 Klucz MFi nie jest potrzebny.
 
@@ -95,6 +95,16 @@ Klucz MFi nie jest potrzebny.
 
 Potem przytrzymaj **BACK**, wciśnij **OPTION** i wejdź w `Ustawienia > Połączenia`. Wybierz przewodowe albo bezprzewodowe i zaznacz swój telefon. Pierwsze połączenie może potrwać 3 minuty.
 
+### Android Auto (telefon z Androidem)
+
+Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie doinstalowujesz. **W moich autach Android Auto nie było sprawdzane.** Autorzy mają [zgłoszenia z innych aut z NBT](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md).
+
+1. **Po kablu:** podłącz telefon dobrym, krótkim kablem USB, który przesyła dane, i odblokuj go.
+   **Bez kabla:** sparuj telefon z Bluetooth auta. Potrzebna jest karta USB z listy wyżej.
+2. Przytrzymaj **BACK**, wciśnij **OPTION** i wejdź w `Ustawienia > Połączenia`.
+3. Wybierz `Po kablu (USB)` albo `Bezprzewodowo (Bluetooth i Wi-Fi)` i zaznacz swój telefon.
+4. Zaakceptuj pytania o Android Auto na telefonie. Pierwsze połączenie może potrwać 3 minuty.
+
 ### Zagrożenia
 1. **Nie używaj „Odinstaluj” w menu radia ani „Usuń CarPlay”, gdy w radiu działa wersja `2026.12.25.154` lub starsza.** Może to zamknąć dostęp przez kabel (port 31). Najpierw wgraj tę paczkę i zrestartuj radio, dopiero potem usuwaj.
 2. **Każde wgranie nadpisuje jedną z dwóch wersji w radiu.** Zanim wgrasz drugi raz, sprawdź, czy obecna działa.
@@ -113,7 +123,7 @@ Potem przytrzymaj **BACK**, wciśnij **OPTION** i wejdź w `Ustawienia > Połąc
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
 | **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-3-CIC`: **niesprawdzona**. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
-| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony | `NBT-Play-TEST-198`: **niesprawdzona** |
+| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony. Android Auto: niesprawdzone | `NBT-Play-TEST-198`: **niesprawdzona** |
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
 - **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
@@ -198,7 +208,7 @@ Then connect the iPhone to the glovebox port with a good, short cable and tap Tr
 2. **A computer** with Windows or macOS.
 3. **A battery charger** on the car. Losing power during the install can damage the head unit.
 4. For way A: **an ENET cable** and SSH access unlocked on the head unit. For way B: **a FAT32 USB stick**.
-5. For wireless CarPlay: a **TP-Link Archer T3U Nano** or **T2U Nano** (without the "B") USB adapter.
+5. For wireless CarPlay or Android Auto: a **TP-Link Archer T3U Nano** or **T2U Nano** (without the "B") USB adapter.
 
 No MFi identity is needed.
 
@@ -223,6 +233,16 @@ No MFi identity is needed.
 
 Then hold **BACK**, press **OPTION** and open the settings, then the connections page (`Ustawienia > Połączenia`). Choose wired or wireless and tick your phone. The first connection can take 3 minutes.
 
+### Android Auto (Android phones)
+
+The NBT package also does Android Auto. It is part of the authors' engine, so there is nothing extra to install. **Android Auto has not been tested in my cars.** The authors have [reports from other cars with an NBT](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md).
+
+1. **Wired:** connect the phone with a good, short USB data cable and unlock it.
+   **Wireless:** pair the phone with the car's Bluetooth. You need a USB adapter from the list above.
+2. Hold **BACK**, press **OPTION** and open settings, connections (`Ustawienia > Połączenia`).
+3. Choose wired, `Po kablu (USB)`, or wireless, `Bezprzewodowo (Bluetooth i Wi-Fi)`, and tick your phone.
+4. Accept the Android Auto questions on the phone. The first connection can take 3 minutes.
+
 ### Risks
 1. **Do not use "Uninstall" in the head unit's menu or "Usuń CarPlay" (Remove CarPlay) while version `2026.12.25.154` or older is running.** It may close the access over the cable (port 31). Install this package and restart first, then remove.
 2. **Every install overwrites one of the two versions in the head unit.** Before you install a second time, check that the current one works.
@@ -241,7 +261,7 @@ Then hold **BACK**, press **OPTION** and open the settings, then the connections
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
 | **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-3-CIC`: **not tested**. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
-| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested | `NBT-Play-TEST-198`: **not tested** |
+| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested. Android Auto: not tested | `NBT-Play-TEST-198`: **not tested** |
 
 **What the engine authors report** (their releases, not my packages):
 - **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.

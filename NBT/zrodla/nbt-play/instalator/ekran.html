@@ -77,7 +77,7 @@ async function api(sciezka,dane){
 function pokaz(html,akcje={}){E.innerHTML=html;E.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>akcje[b.dataset.id]&&akcje[b.dataset.id]());
   const f=E.querySelector('[data-start],.kafel,input');if(f)f.focus({preventScroll:true})}
 
-function menu(){pokaz(`<h1>NBT Play</h1><p class="pod">CarPlay w radiu NBT  ·  silnik ${W.wersja}${W.testowa?'  ·  <span style="color:var(--zolty)">wersja testowa</span>':''}</p><div class="kafle">
+function menu(){pokaz(`<h1>NBT Play</h1><p class="pod">CarPlay i Android Auto w radiu NBT  ·  silnik ${W.wersja}${W.testowa?'  ·  <span style="color:var(--zolty)">wersja testowa</span>':''}</p><div class="kafle">
  ${kafel('kabel',ik('wgraj','var(--zielony)'),'Wgraj przez kabel','*Kabel ENET, około 20 minut')}${kafel('usb',ik('usb','var(--niebieski)'),'Nagraj pendrive','*Bez komputera w aucie')}${kafel('ust',ik('ust','var(--stal)'),'Wygląd','*Teksty w menu radia i ikona auta')}${kafel('serwis',ik('info','var(--pomarancz)'),'Serwis','*Wersja w radiu, logi i restart')}${kafel('usun',ik('usun','var(--czerwony)'),'Usuń CarPlay','*Najpierw zapytam, nic nie zniknie od razu')}</div>${HINT}`,
  {kabel:()=>dostep('wgraj'),usb:()=>pendrive(false),ust:wyglad,serwis,usun})}
 
@@ -138,7 +138,7 @@ function pytanie(w){const port=w.zgoda==='port',d={...zleceni,zgoda:w.zgoda};
  {w:async()=>{await api('menu',{}).catch(()=>{});menu()},k:()=>start(d)})}
 function koniec(s){cancelAnimationFrame(klatka);if(s.stan==='pytanie')return pytanie(s.wynik);const w=s.wynik||{},ok=s.stan==='gotowe',a=s.akcja||zleceni.akcja;let t=['wgraj','usun'].includes(a)?'Gotowe: CarPlay':'Gotowe',o='',dod='',wiecej='';
  if(!ok){t=NIE[a]||'Nie udało się';o=esc(s.blad)}
- else if(s.akcja==='wgraj'){o=`Wersja ${esc(w.wersja)} czeka w radiu. Ruszy po ponownym uruchomieniu.`;dod='<ol><li>Kliknij „Uruchom radio ponownie”.</li><li>Zostaw włączony zapłon przez 3 minuty, radio sprawdza wtedy nową wersję.</li><li>Przytrzymaj BACK, aby otworzyć CarPlay.</li></ol>';wiecej='<button class="p g" data-id="r" data-start>Uruchom radio ponownie</button>'}
+ else if(s.akcja==='wgraj'){o=`Wersja ${esc(w.wersja)} czeka w radiu. Ruszy po ponownym uruchomieniu.`;dod='<ol><li>Kliknij „Uruchom radio ponownie”.</li><li>Zostaw włączony zapłon przez 3 minuty, radio sprawdza wtedy nową wersję.</li><li>Przytrzymaj BACK, aby otworzyć CarPlay lub Android Auto.</li></ol>';wiecej='<button class="p g" data-id="r" data-start>Uruchom radio ponownie</button>'}
  else if(s.akcja==='pendrive'){o='Pendrive możesz teraz bezpiecznie wysunąć.';dod=`<ol><li>Włóż go do portu USB w aucie przy włączonym zapłonie.</li><li>W iDrive otwórz Ustawienia, potem Aktualizacja oprogramowania.</li><li>Po aktualizacji wyjmij pendrive i uruchom radio ponownie: przytrzymaj gałkę głośności około 30 s.</li></ol>`}
  else if(s.akcja==='sprawdz'){const v=x=>esc((w.wersje||{})[x]||'pusty')+(w.dziala===x?' (działa)':'');o=`Slot A: ${v('a')}<br>Slot B: ${v('b')}`}
  else if(s.akcja==='logi')o='Plik: '+esc(w.plik)+'<br>Nie publikuj go, może zawierać dane auta i telefonu.';
