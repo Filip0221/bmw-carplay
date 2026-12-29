@@ -1,0 +1,42 @@
+# BMW CarPlay: jeden instalator do CIC High i NBT
+
+Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku: nagrywa pendrive (CIC albo NBT), a do NBT wgrywa też kablem ENET. **Niesprawdzony w aucie.**
+
+| Plik | Co robi |
+|---|---|
+| `program/Program.cs` | start, strona na `127.0.0.1` z losowym kluczem, zamykanie |
+| `program/Zadania.cs` | lista wszystkiego, co można zlecić z ekranu |
+| `program/Pendrive.cs` | szukanie, formatowanie i nagrywanie pendrive'a |
+| `program/Radio.cs` | połączenie SSH z NBT i bezpiecznik ścieżek |
+| `program/Nbt.cs` | wgrywanie, usuwanie i sloty w NBT |
+| `program/Paczki.cs` | wbudowane pliki CIC i NBT, sumy, nazwa wersji |
+| `program/PlikAktualizacji.cs` | `UPD12345.BIN` do NBT |
+| `program/Logi.cs` | logi z NBT z zatartymi danymi osobowymi |
+| `ekran/` | ekrany (`ekran.js`, `ekran.css`) i podgląd bez programu (`symulator.js`) |
+| `buduj.py` | składa dane i buduje programy |
+| `test/testuj.py` | próby na udawanym radiu i pendrivie |
+| `BMW-CarPlay-podglad.html` | gotowy podgląd: pobierz i otwórz w przeglądarce |
+
+Licencja kodu programu: GPL-3.0. Pliki do radia w środku mają swoje licencje: [LICENCJE.md](../LICENCJE.md).
+
+**Budowanie** (Python 3 i .NET SDK 10, w tym folderze): `python3 buduj.py ../CIC-High/CIC-Play-pendrive.zip ../NBT/NBT-Play-TEST-198.zip wyjscie`. Sama strona i podgląd: dopisz `--tylko-dane`.
+
+## Zabezpieczenia
+1. Lista pokazuje tylko nośniki wymienne. Formatowanie wymaga zgody na dokładnie ten dysk (litera, nazwa, rozmiar).
+2. Każdy plik jest odczytywany z pendrive'a i porównywany. Plik, który uruchamia radio, dostaje swoją nazwę na końcu.
+3. Stare pliki idą do `STARE-1`, `STARE-2`. Plik startowy drugiego radia też, więc pendrive pasuje zawsze do jednego.
+4. NBT: pytanie przed skasowaniem starej wersji i blokada usuwania, które mogłoby zamknąć port 31.
+5. Klucza MFi nie ma w programie, a `buduj.py` odmówi, gdy znajdzie go w paczce CIC.
+
+## Niesprawdzone
+Auto, prawdziwe radio NBT, formatowanie prawdziwego pendrive'a.
+
+## Android Auto
+
+- **NBT:** jest w tym samym silniku co CarPlay, więc nic nie trzeba wybierać.
+- **CIC:** osobna wtyczka. Ekran wyboru pokazuje się sam, gdy paczka CIC ma w korzeniu `SKLADNIKI.json`, np. `{"carplay": ["CPL/"], "android": ["AAP/"]}` (początki ścieżek, reszta jest wspólna). Bez tego pliku program wgrywa tylko CarPlay.
+- Kluczy i certyfikatów nie ma w programie. Użytkownik wskazuje własne pliki, a `buduj.py` zatrzyma się, gdy znajdzie je w paczce.
+
+---
+
+**English:** one installer for CIC High and NBT, written in C# (.NET 10), for Windows and macOS. Build it with the command above. The code is GPL-3.0; the head unit files inside keep their own licences. Not tested in a car.

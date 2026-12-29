@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Buduje instalator BMW CarPlay (jeden program do CIC High i NBT).
+
+  python3 buduj.py CIC-Play-pendrive.zip NBT-Play-TEST-198.zip WYJSCIE [--tylko-dane] [--system win-x64 ...]
+
+Oba ZIP-y są z publicznego repo bmw-carplay. Potrzebny jest .NET SDK 10. Kolejność:
+  1. dane/cic.zip, dane/nbt.zip: pliki do radia ze spisem sum SHA-256
+  2. dane/ekran.html: strona z ekran/ w jednym pliku, a obok podglad.html, który działa bez programu
+  3. gotowe programy dla każdego systemu w WYJSCIE
+"""
+import argparse
+import base64
+import hashlib
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+TU = Path(__file__).resolve().parent
+DANE = TU / 'dane'
+SYSTEMY = {'win-x64': 'Windows', 'osx-arm64': 'Mac-M1-i-nowsze', 'osx-x64': 'Mac-Intel'}
+
+
+def zapisz_zip(cel, pliki, spis):
+    """ZIP z jednakową datą: te same pliki dają zawsze ten sam program."""
+    spis['sumy'] = {n: hashlib.sha256(d).hexdigest() for n, d in sorted(pliki.items())}
+    pliki = dict(pliki, **{'spis.json': json.dumps(spis, ensure_ascii=False, indent=1).encode()})
+    with zipfile.ZipFile(cel, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for nazwa, dane in sorted(pliki.items()):
+            z.writestr(zipfile.ZipInfo(nazwa, (2026, 1, 1, 0, 0, 0)), dane, zipfile.ZIP_DEFLATED)
+
+
+def dane_cic(paczka):
+    with zipfile.ZipFile(paczka) as z:
+        pliki = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
+    if 'copie_scr.sh' not in pliki or 'INSTMENU/instmenu' not in pliki:
+        sys.exit('To nie jest paczka CIC Play: ' + str(paczka))
+    if any(n.upper().startswith('MFI/') or n.lower().endswith(('.pk8', '.p7b')) for n in pliki):
+        sys.exit('W paczce CIC jest klucz MFi. Nie wolno go dołączać do programu.')
+    if any(b'PRIVATE KEY-----' in d and n.upper().endswith(('.KEY', '.PEM', '.CRT')) for n, d in pliki.items()) or 'AAHU.KEY' in map(str.upper, pliki):
+        sys.exit('W paczce CIC jest klucz Android Auto. Nie wolno go dołączać do programu.')
+    spis = {'radio': 'CIC'}
+    if 'SKLADNIKI.json' in pliki:           # paczka z Android Auto: {"carplay": ["CPL/"], "android": ["AAP/"]}, początki ścieżek
+        spis['skladniki'] = json.loads(pliki.pop('SKLADNIKI.json'))
+        for wtyczka in ('carplay', 'android'):
+            if not all(any(n.startswith(p) for n in pliki) for p in spis['skladniki'][wtyczka] or ['?']):
+                sys.exit('SKLADNIKI.json nie pasuje do plików w paczce: ' + wtyczka)
+    zapisz_zip(DANE / 'cic.zip', {'pliki/' + n: d for n, d in pliki.items()}, spis)
+    return pliki['VERSION'].decode().strip(), 'skladniki' in spis
+
+
+def dane_nbt(paczka):
+    """Programy autorów bez zmian. Polskie teksty przygotowuje polski.py z paczki NBT Play, raz, przy budowaniu."""
+    with zipfile.ZipFile(paczka) as z:
+        glowny = z.namelist()[0].split('/')[0] + '/program/'
+        if glowny + 'silnik/payload/manifest.json' not in z.namelist():
+            sys.exit('To nie jest paczka NBT Play: ' + str(paczka))
+        ladunek = lambda n: z.read(glowny + 'silnik/payload/' + n)
+        manifest = json.loads(ladunek('manifest.json'))
+        pliki = {'pliki/' + w['source']: ladunek(w['source']) for w in manifest['files']}
+        for w in manifest['files']:
+            if hashlib.sha256(pliki['pliki/' + w['source']]).hexdigest() != w['sha256']:
+                sys.exit('Uszkodzony plik w paczce NBT: ' + w['source'])
+        for i in '123':
+            pliki['ikony/ikona-%s.png' % i] = z.read(glowny + 'ikony/ikona-%s.png' % i)
+        (DANE / 'polski.py').write_bytes(z.read(glowny + 'polski.py'))
+    opis = importlib.util.spec_from_file_location('polski', DANE / 'polski.py')
+    polski = importlib.util.module_from_spec(opis)
+    opis.loader.exec_module(polski)
+    (DANE / 'polski.py').unlink()
+    zrodlo = {w['target'].rsplit('/', 1)[1]: pliki['pliki/' + w['source']] for w in manifest['files']}
+    for wariant, ogonki in (('polskie', True), ('bez-ogonkow', False)):
+        pliki['teksty/%s/NbtAndroidAuto_ALL_Texts.zip' % wariant] = polski.baza_tekstow(zrodlo['NbtAndroidAuto_ALL_Texts.zip'], ogonki)
+        pliki['teksty/%s/NbtAndroidAuto.xml' % wariant] = polski.opis_xml(zrodlo['NbtAndroidAuto.xml'], ogonki)
+    zapisz_zip(DANE / 'nbt.zip', pliki, {'radio': 'NBT', 'wersja': manifest['version'], 'pliki': [
+        {k: w[k] for k in ('source', 'target', 'mode')} for w in manifest['files']]})
+    return manifest['version'].split('-')[0], {i: pliki['ikony/ikona-%s.png' % i] for i in '123'}
+
+
+def licencje(cic, nbt):
+    """LICENCJE.txt: licencje wszystkiego, co jest w programie, w jednym pliku."""
+    czesci = [('Ten program / this program', (TU / 'licencje/PROGRAM.txt').read_text(encoding='utf-8'))]
+    with zipfile.ZipFile(cic) as z:
+        czesci += [('CIC: ' + n, z.read(n).decode('utf-8-sig')) for n in sorted(z.namelist())
+                   if '/' not in n and ('LICEN' in n or 'NOTICE' in n or 'OFL' in n)]
+    with zipfile.ZipFile(nbt) as z:
+        czesci += [('NBT: ' + n.split('/')[1], z.read(n).decode('utf-8-sig')) for n in sorted(z.namelist())
+                   if n.count('/') == 1 and ('LICEN' in n or 'NOTICE' in n)]
+    czesci += [('.NET: ' + p.stem, p.read_text(encoding='utf-8')) for p in sorted((TU / 'licencje').glob('*-MIT.txt'))]
+    return '\n'.join('%s\n%s\n%s\n\n%s\n' % ('=' * 100, t, '=' * 100, d.strip()) for t, d in czesci)
+
+
+def ekran(wersje, ikony, z_symulatorem):
+    """Jeden plik HTML: czcionka, ikony, styl i skrypt w środku, więc nic nie jest pobierane z internetu."""
+    czytaj = lambda n: (TU / 'ekran' / n).read_text(encoding='utf-8')
+    b64 = lambda d: base64.b64encode(d).decode()
+    czcionki = ''.join('@font-face{font-family:InterPlay;font-weight:%d;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % (
+        waga, b64((TU / 'ekran/czcionka' / ('Inter-%s.woff2' % nazwa)).read_bytes()))
+        for waga, nazwa in ((400, 'Regular'), (500, 'Medium'), (600, 'SemiBold')))
+    js = czytaj('ekran.js').replace('/*WERSJE*/null', json.dumps(wersje)).replace(
+        '/*IKONY*/null', json.dumps({i: 'data:image/png;base64,' + b64(d) for i, d in ikony.items()}))
+    return (czytaj('ekran.html').replace('/*CZCIONKI*/', czcionki).replace('/*STYL*/', czytaj('ekran.css'))
+            .replace('/*SKRYPT*/', js + (czytaj('symulator.js') if z_symulatorem else '') + '\nstart();'))
+
+
+def program(system, wyjscie):
+    cel = wyjscie / 'tmp' / system
+    subprocess.run(['dotnet', 'publish', str(TU / 'program'), '-c', 'Release', '-r', system, '-o', str(cel), '-v', 'q', '--nologo'], check=True)
+    plik, = [p for p in cel.iterdir() if p.stem == 'BMW-CarPlay' and p.suffix in ('', '.exe')]
+    return plik
+
+
+def spakuj(system, plik, wyjscie):
+    nazwa = 'BMW-CarPlay-' + SYSTEMY.get(system, system)
+    folder = wyjscie / nazwa
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir()
+    shutil.copy2(plik, folder / plik.name)
+    shutil.copy2(TU / 'paczka/CZYTAJ.txt', folder)
+    shutil.copy2(DANE / 'LICENCJE.txt', folder)
+    if system.startswith('osx'):
+        shutil.copy2(TU / 'paczka/URUCHOM-Mac.command', folder)
+    with zipfile.ZipFile(wyjscie / (nazwa + '.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(folder.rglob('*')):
+            wpis = zipfile.ZipInfo.from_file(p, nazwa + '/' + p.name)
+            wpis.create_system = 3                      # prawa Uniksa, inaczej Mac nie uruchomi programu
+            wpis.external_attr = (0o100755 if p.suffix in ('', '.command', '.exe') else 0o100644) << 16
+            wpis.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(wpis, p.read_bytes())
+    print(nazwa + '.zip', (wyjscie / (nazwa + '.zip')).stat().st_size // 1000000, 'MB')
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('cic'); a.add_argument('nbt'); a.add_argument('wyjscie', type=Path)
+    a.add_argument('--tylko-dane', action='store_true')
+    a.add_argument('--system', nargs='+', default=list(SYSTEMY))
+    o = a.parse_args()
+    shutil.rmtree(DANE, ignore_errors=True)
+    DANE.mkdir()
+    o.wyjscie.mkdir(parents=True, exist_ok=True)
+    cic, android = dane_cic(o.cic)
+    nbt, ikony = dane_nbt(o.nbt)
+    wersje = {'cic': cic, 'nbt': nbt, 'cicAndroid': android}
+    (DANE / 'ekran.html').write_text(ekran(wersje, ikony, False), encoding='utf-8')
+    (o.wyjscie / 'BMW-CarPlay-podglad.html').write_text(ekran(wersje, ikony, True), encoding='utf-8')
+    (DANE / 'LICENCJE.txt').write_text(licencje(o.cic, o.nbt), encoding='utf-8')
+    print('dane gotowe:', wersje)
+    if not o.tylko_dane:
+        for system in o.system:
+            spakuj(system, program(system, o.wyjscie.resolve()), o.wyjscie)
+
+
+if __name__ == '__main__':
+    main()

@@ -10,6 +10,7 @@
 | CIC: ekran instalatora / installer screen (`instmenu`) | PolyForm Noncommercial 1.0.0, czcionka / font Inter: OFL 1.1 | [ekran-instalatora-kafelki](CIC-High/zrodla/ekran-instalatora-kafelki) |
 | CIC: Android Auto, AAPlugin 1.1.3 (`AAP`, `aa.sh`) | PolyForm Noncommercial 1.0.0; mbed TLS: Apache 2.0 | [kod autora / author's source](https://github.com/josemalm32/bmw-cic-androidauto/tree/1.1.3), [aa.sh](CIC-High/zrodla/instalator-cic/skrypty/aa.sh) |
 | CIC: firmware Realtek (`CPL/fw`) | licencja Realtek / Realtek licence | [silnik/com/wireless/realtek](CIC-High/zrodla/silnik/com/wireless/realtek) |
+| Instalator na komputer / computer installer (`BMW-CarPlay`) | GPL-3.0; SSH.NET, BouncyCastle, .NET: MIT; czcionka / font Inter: OFL 1.1; pliki do radia w środku jak w tej tabeli / head unit files inside as listed here | [instalator-komputer](instalator-komputer) |
 | NBT: silnik nbt-aacp 2026.12.29.198 / engine | PolyForm Noncommercial 1.0.0, części / parts GPL-3.0 | [pełny kod autorów / authors' full source](NBT/zrodla/nbt-aacp-2026.12.29.198-cc85eb36-kod.tar.gz), tag [`v2026.12.29.198-cc85eb36`](https://github.com/valinet/nbt-aacp/tree/v2026.12.29.198-cc85eb36) |
 | NBT: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0, czcionka / font Inter: OFL 1.1 (`CZCIONKA-OFL.txt`) | [nbt-play](NBT/zrodla/nbt-play) |
 

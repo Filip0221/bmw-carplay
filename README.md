@@ -3,9 +3,9 @@
 [Polski](#polski) · [English](#english)
 
 > [!WARNING]
-> **Te paczki nie były jeszcze sprawdzone w aucie.** Sprawdzono je tylko na komputerze. Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
+> **Te paczki i instalator nie były jeszcze sprawdzone w aucie ani na prawdziwym pendrivie.** Sprawdzono je tylko na komputerze. Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
 >
-> **These packages have not been tested in a car yet**, only on a computer. A failed install can leave the head unit unusable. You do this at your own risk.
+> **These packages and the installer have not been tested in a car or with a real USB stick yet**, only on a computer. A failed install can leave the head unit unusable. You do this at your own risk.
 
 ---
 
@@ -32,12 +32,33 @@ Podgląd: pobierz plik i otwórz go w przeglądarce. Niczego nie instaluje.
 
 W jakich autach to sprawdzono: [Testowane](#testowane).
 
+## 2. Najprościej: jeden instalator na komputer
+
+Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC High i NBT, ma w środku wszystkie pliki, nic nie trzeba doinstalować.
+
+| Komputer | Pobierz |
+|---|---|
+| **Windows 10/11** | [BMW-CarPlay-Windows.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Windows.zip) |
+| **Mac M1 i nowsze** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-M1-i-nowsze.zip) |
+| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-Intel.zip) |
+
+1. Rozpakuj ZIP.
+2. **Windows:** kliknij dwa razy `BMW-CarPlay.exe`. Gdy pojawi się „System Windows ochronił ten komputer”, kliknij **Więcej informacji**, potem **Uruchom mimo to**. Program nie ma płatnego podpisu.
+   **Mac:** otwórz Terminal, wpisz `sh` i spację, przeciągnij tam plik `URUCHOM-Mac.command` i naciśnij Enter.
+3. Wybierz radio i rób to, co na ekranie.
+
+**Hasło do radia nie jest potrzebne**, gdy w NBT wybierzesz pendrive. Kabel ENET jest dla osób, które mają już dostęp SSH do swojego radia.
+
+Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
+
+Niesprawdzone: auto, prawdziwy pendrive i jego formatowanie, Mac z procesorem Intel. Poniżej jest ten sam proces ręcznie, bez instalatora.
+
 <a name="cic-pl"></a>
-## 2. Instalacja w radiu CIC High (np. E90)
+## 3. Ręcznie: radio CIC High (np. E90)
 
 ### Co musisz mieć
 1. **Zakodowane radio:** `REMOTE_HMI = aktiv` i `SVS = aktiv` (BimmerCode, NCS Expert).
-2. **Klucz MFi**, jeśli to pierwszy CarPlay w tym radiu: pliki `certificate.p7b` i `identity.pk8`. **Nie ma ich tutaj i nie mogę ich dać.** Zobacz [FAQ autorów](https://github.com/wdijahah/bmw-cic-mmi/blob/main/FAQ.md#where-do-i-get-the-carplay-mfi-files). Jeśli CarPlay już działa w tym radiu, klucz w nim jest i nic nie robisz.
+2. **Klucz MFi**, jeśli to pierwszy CarPlay w tym radiu: pliki `certificate.p7b` i `identity.pk8`. **Nie ma ich tutaj i nie mogę ich dać.** Jeśli CarPlay już działa w tym radiu, klucz w nim jest i nic nie robisz.
 3. **Pendrive FAT32.**
 4. Do CarPlay bez kabla: karta USB z chipem **RTL8821CU**, np. TP-Link Archer **T2UB** Nano (z literą „B”).
 
@@ -62,8 +83,18 @@ Potem podłącz iPhone'a dobrym, krótkim kablem do portu w schowku i zaakceptuj
 | Przeszkadza przycisk, pasek głośności lub poprawka startu | Skopiuj odpowiedni plik z `WYLACZNIKI` do `CPLSET` i wgraj jeszcze raz |
 | Chcesz wrócić | Wgraj [wydanie autorów](https://github.com/wdijahah/bmw-cic-mmi/releases) albo wybierz **Odinstaluj CarPlay** na ekranie instalatora |
 
+### Android Auto w CIC (telefon z Androidem)
+
+W paczce CIC możesz wybrać CarPlay, Android Auto albo oba. Działa jedna wtyczka naraz. **W aucie niesprawdzone.** Według [autora](https://github.com/josemalm32/bmw-cic-androidauto) działa mikrofon i Asystent Google.
+
+1. **Potrzebny jest własny certyfikat Android Auto:** pliki PEM `AAHU.CRT` i `AAHU.KEY`. **Nie ma ich tutaj i nie mogę ich dać.** Bez nich wgrywanie Android Auto nie ruszy.
+2. Instalator na komputer zapyta o te pliki. Ręcznie: skopiuj je do głównego folderu pendrive'a, obok `copie_scr.sh`.
+3. W radiu wybierz **Zainstaluj Android Auto** albo **Zainstaluj oba**.
+4. Tylko po kablu: wyjmij kartę Wi-Fi z USB i podłącz telefon. Android Auto jest w `CD/Multimedia > Android Auto`.
+5. Po wgraniu skasuj `AAHU.KEY` z pendrive'a.
+
 <a name="nbt-pl"></a>
-## 3. Instalacja w radiu NBT (np. F30)
+## 4. Ręcznie: radio NBT (np. F30)
 
 ### Co musisz mieć
 1. **Zakodowane radio:** `REMOTE_HMI` aktywne w HU_NBT. `TERMINAL_UI` zostaw bez zmian: jego włączenie wyłączało ekran w kilku autach.
@@ -80,14 +111,14 @@ Klucz MFi nie jest potrzebny.
    **Mac:** otwórz Terminal, wpisz `sh` i spację, przeciągnij tam plik `URUCHOM-Mac.command` i naciśnij Enter. Pierwszy raz potrzebny jest internet, trwa to około 1 minuty.
 3. W przeglądarce otworzy się ekran z kafelkami.
 
-### Sposób A: kabel ENET, około 20 minut (zalecany, pokazuje błędy)
+### Sposób A: kabel ENET, około 20 minut (tylko gdy masz hasło do swojego radia)
 1. Podłącz prostownik, włącz zapłon, połącz komputer z autem kablem ENET.
 2. Kliknij **Wgraj przez kabel** i wpisz hasło `root` swojego radia.
 3. Instalator pokaże, którą starą wersję nadpisze. Potwierdź i nie odłączaj kabla.
 4. Gdy pojawi się „Gotowe”, uruchom radio ponownie przyciskiem na ekranie.
 5. Zostaw włączony zapłon na **3 minuty**. Radio sprawdza wtedy nową wersję.
 
-### Sposób B: pendrive, bez komputera w aucie
+### Sposób B: pendrive, bez hasła i bez komputera w aucie (zalecany)
 1. Kliknij **Nagraj pendrive** i wybierz pendrive.
 2. W aucie: `Menu > Ustawienia > Aktualizacja oprogramowania`. Radio pokaże błąd, np. „Operacja obecnie niedostępna”. Tak ma być.
 3. Wyjmij pendrive, zamknij auto i odejdź z kluczykiem na **30 minut**.
@@ -116,13 +147,13 @@ Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie do
 3. **Nic nie pomaga:** radio trzeba wgrać od nowa przez E-Sys, u kogoś, kto to robi.
 
 <a name="testowane"></a>
-## 4. Testowane
+## 5. Testowane
 
 **Obecne paczki z tego repo nie były jeszcze wgrane do żadnego auta.** Tabela pokazuje, co działało w moich autach w innych wersjach.
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-3-CIC`: **niesprawdzona**. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-4-CIC`: **niesprawdzona**, także Android Auto. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
 | **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony. Android Auto: niesprawdzone | `NBT-Play-TEST-198`: **niesprawdzona** |
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
@@ -131,17 +162,17 @@ Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie do
 
 Udało się w Twoim aucie albo nie? Napisz na Instagramie model, radio i wersję, dopiszę do listy.
 
-## 5. Co jest czyje
+## 6. Co jest czyje
 
 Created by **Skupek02** · based on the **bmw-cic-mmi** engine (CIC) and the **nbt-aacp** engine (NBT).
 
-- **CIC, silnik:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens i współautorzy.
+- **CIC, silnik:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens i współautorzy. Android Auto: [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto).
 - **NBT, silnik:** [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), JayJay3071, nanaisu i współautorzy.
-- **Moje:** ekrany instalatorów z kafelkami, skrypty instalatora CIC, przypisywanie przycisku i poprawka startu w CIC, polskie teksty i ikony w NBT, symulatory.
+- **Moje:** instalator na komputer (Windows i Mac), ekrany instalatorów z kafelkami, skrypty instalatora CIC, przypisywanie przycisku i poprawka startu w CIC, polskie teksty i ikony w NBT, symulatory.
 
 **Nie wolno na tym zarabiać:** ani sprzedawać, ani brać pieniędzy za instalację. Szczegóły i kod źródłowy: [LICENCJE.md](LICENCJE.md).
 
-Nie wrzucaj do internetu klucza `MFI`, pliku `fs0.img` ani logów z auta. Mogą zawierać VIN i dane telefonu.
+Nie wrzucaj do internetu klucza `MFI`, plików `AAHU`, pliku `fs0.img` ani logów z auta. Mogą zawierać VIN i dane telefonu.
 
 ---
 
@@ -150,7 +181,7 @@ Nie wrzucaj do internetu klucza `MFI`, pliku `fs0.img` ani logów z auta. Mogą 
 
 **Have a question, or something does not work?** Message me on Instagram: [@Skupek02](https://www.instagram.com/skupek02). I am happy to help with the install, free of charge. Tell me the head unit (CIC or NBT), its version and the car model, but do not send your `MFI` files or `fs0.img`.
 
-The installer screens are in Polish. The names you need are given below with their translation.
+The computer installer is in Polish and English. The screens in the head unit and the older NBT Play installer are in Polish. The names you need are given below with their translation.
 
 ## 1. Check which head unit you have
 
@@ -170,12 +201,33 @@ Preview: download the file and open it in a browser. It installs nothing.
 
 Which cars this was tried in: [Tested](#tested).
 
+## 2. The easiest way: one installer for your computer
+
+It asks which head unit you have, guides you step by step and writes the USB stick itself. It covers CIC High and NBT, contains all the files, and needs nothing else installed. It is in Polish and English.
+
+| Computer | Download |
+|---|---|
+| **Windows 10/11** | [BMW-CarPlay-Windows.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Windows.zip) |
+| **Mac M1 and newer** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-M1-i-nowsze.zip) |
+| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](https://github.com/Filip0221/bmw-carplay/releases/latest/download/BMW-CarPlay-Mac-Intel.zip) |
+
+1. Unzip it.
+2. **Windows:** double-click `BMW-CarPlay.exe`. If "Windows protected your PC" appears, click **More info**, then **Run anyway**. The program has no paid signature.
+   **Mac:** open Terminal, type `sh` and a space, drag `URUCHOM-Mac.command` into the window and press Enter.
+3. Choose your head unit and follow the screen.
+
+**You do not need the head unit password** if you choose the USB stick on an NBT. The ENET cable is for people who already have SSH access to their own head unit.
+
+Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
+
+Not tested: a car, a real USB stick and its formatting, a Mac with an Intel processor. Below is the same process by hand, without the installer.
+
 <a name="cic-en"></a>
-## 2. Installing on a CIC High head unit (e.g. E90)
+## 3. By hand: CIC High head unit (e.g. E90)
 
 ### What you need
 1. **Coding:** `REMOTE_HMI = aktiv` and `SVS = aktiv` (BimmerCode, NCS Expert).
-2. **An MFi identity** if this is the first CarPlay in this head unit: `certificate.p7b` and `identity.pk8`. **They are not here and I cannot provide them.** See the [authors' FAQ](https://github.com/wdijahah/bmw-cic-mmi/blob/main/FAQ.md#where-do-i-get-the-carplay-mfi-files). If CarPlay already works in this head unit, the identity is already in it.
+2. **An MFi identity** if this is the first CarPlay in this head unit: `certificate.p7b` and `identity.pk8`. **They are not here and I cannot provide them.** If CarPlay already works in this head unit, the identity is already in it.
 3. **A FAT32 USB stick.**
 4. For wireless CarPlay: a USB adapter with the **RTL8821CU** chip, e.g. TP-Link Archer **T2UB** Nano (with the "B").
 
@@ -200,8 +252,18 @@ Then connect the iPhone to the glovebox port with a good, short cable and tap Tr
 | You don't want the assigned button, the volume bar or the start fix | Copy `przycisk.off`, `volbar.off` or `start.off` from `WYLACZNIKI` to `CPLSET` and install again |
 | You want to go back | Install the [authors' release](https://github.com/wdijahah/bmw-cic-mmi/releases), or choose **Odinstaluj CarPlay** (Uninstall) on the installer screen |
 
+### Android Auto on the CIC (Android phones)
+
+With the CIC package you can choose CarPlay, Android Auto or both. One plug-in runs at a time. **Not tested in a car.** According to its [author](https://github.com/josemalm32/bmw-cic-androidauto) the microphone and Google Assistant work.
+
+1. **You need your own Android Auto certificate:** the PEM files `AAHU.CRT` and `AAHU.KEY`. **They are not here and I cannot provide them.** Without them the Android Auto install does not start.
+2. The computer installer asks for these files. By hand: copy them to the root of the stick, next to `copie_scr.sh`.
+3. In the head unit choose **Zainstaluj Android Auto** (Install Android Auto) or **Zainstaluj oba** (Install both).
+4. Cable only: take the Wi-Fi adapter out of the USB port and connect the phone. Android Auto is in `CD/Multimedia > Android Auto`.
+5. After the install delete `AAHU.KEY` from the stick.
+
 <a name="nbt-en"></a>
-## 3. Installing on an NBT head unit (e.g. F30)
+## 4. By hand: NBT head unit (e.g. F30)
 
 ### What you need
 1. **Coding:** `REMOTE_HMI` active in HU_NBT. Leave `TERMINAL_UI` as it is: switching it on turned the screen black in several cars.
@@ -218,14 +280,14 @@ No MFi identity is needed.
    **Mac:** open Terminal, type `sh` and a space, drag `URUCHOM-Mac.command` into the window and press Enter. The first start needs internet and takes about 1 minute.
 3. A screen with tiles opens in the browser.
 
-### Way A: ENET cable, about 20 minutes (recommended, it shows errors)
+### Way A: ENET cable, about 20 minutes (only if you have your head unit's password)
 1. Connect the charger, turn the ignition on, connect the computer to the car with the ENET cable.
 2. Click **Wgraj przez kabel** (Install over cable) and enter your head unit's `root` password.
 3. The installer shows which old version it will overwrite. Confirm, and leave the cable connected.
 4. When it says **Gotowe** (Done), restart the head unit with the button on the screen.
 5. Leave the ignition on for **3 minutes** while the head unit checks the new version.
 
-### Way B: USB stick, no computer in the car
+### Way B: USB stick, no password and no computer in the car (recommended)
 1. Click **Nagraj pendrive** (Write USB stick) and choose the stick.
 2. In the car: `Menu > Settings > Software update`. The head unit shows an error such as "Operation currently not available". That is expected.
 3. Take the stick out, lock the car and stay away with the key for **30 minutes**.
@@ -254,13 +316,13 @@ The NBT package also does Android Auto. It is part of the authors' engine, so th
 3. **Nothing helps:** the head unit has to be flashed again with E-Sys by someone who does that.
 
 <a name="tested"></a>
-## 4. Tested
+## 5. Tested
 
 **The current packages in this repository have not been installed in any car yet.** The table shows what worked in my cars with other versions.
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-3-CIC`: **not tested**. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-4-CIC`: **not tested**, Android Auto included. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
 | **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested. Android Auto: not tested | `NBT-Play-TEST-198`: **not tested** |
 
 **What the engine authors report** (their releases, not my packages):
@@ -269,16 +331,16 @@ The NBT package also does Android Auto. It is part of the authors' engine, so th
 
 Did it work in your car, or not? Send me the model, head unit and version on Instagram and I will add it to the list.
 
-## 5. Who made what
+## 6. Who made what
 
 Created by **Skupek02** · based on the **bmw-cic-mmi** engine (CIC) and the **nbt-aacp** engine (NBT).
 
-- **CIC engine:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens and contributors.
+- **CIC engine:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens and contributors. Android Auto: [josemalm32/bmw-cic-androidauto](https://github.com/josemalm32/bmw-cic-androidauto).
 - **NBT engine:** [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), JayJay3071, nanaisu and contributors.
-- **Mine:** the tile installer screens, the CIC install scripts, the button assignment and start fix for CIC, the Polish texts and icons for NBT, the simulators.
+- **Mine:** the computer installer (Windows and macOS), the tile installer screens, the CIC install scripts, the button assignment and start fix for CIC, the Polish texts and icons for NBT, the simulators.
 
 **Noncommercial use only:** do not sell it and do not charge for installing it. Details and source code: [LICENCJE.md](LICENCJE.md).
 
-Never post your `MFI` files, `fs0.img` or logs from the car. They can contain the VIN and phone data.
+Never post your `MFI` or `AAHU` files, `fs0.img` or logs from the car. They can contain the VIN and phone data.
 
 This project is not affiliated with BMW, Apple or Google.

@@ -1,0 +1,18 @@
+BMW CarPlay: instalator na komputer. Created by Skupek02, 2026.
+
+PL: Kod instalatora (program/, ekran/, buduj.py) jest na licencji GNU GPL w wersji 3.
+Pliki do radia w środku programu mają swoje licencje, niżej w tym pliku. Część z nich (PolyForm Noncommercial 1.0.0)
+nie pozwala na użycie komercyjne, dlatego na całości nie wolno zarabiać.
+Kod źródłowy plików do radia i zmian: https://github.com/Filip0221/bmw-carplay
+
+EN: The installer code is licensed under the GNU GPL version 3. The head unit files inside have their own licences,
+listed below. Some of them (PolyForm Noncommercial 1.0.0) do not allow commercial use, so the whole may not be sold.
+Source code of the head unit files and changes: https://github.com/Filip0221/bmw-carplay
+
+Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
+Required Notice: Install menu by jmalm and scrypt_tokens
+Required Notice: Copyright (c) 2026 the NBT Android Auto contributors
+Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
+
+BMW, iDrive, Apple, CarPlay, Android Auto: znaki towarowe ich właścicieli / trademarks of their owners.
+Nie ma tu oprogramowania BMW ani klucza MFi firmy Apple. / No BMW software and no Apple MFi identity is included.
