@@ -43,8 +43,8 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 | **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip?raw=true) |
 
 1. Rozpakuj ZIP.
-2. **Windows:** kliknij dwa razy `BMW-CarPlay.exe`. Gdy pojawi się „System Windows ochronił ten komputer”, kliknij **Więcej informacji**, potem **Uruchom mimo to**. Program nie ma płatnego podpisu.
-   **Mac:** otwórz Terminal, wpisz `sh` i spację, przeciągnij tam plik `URUCHOM-Mac.command` i naciśnij Enter.
+2. **Windows:** kliknij dwa razy `BMW-CarPlay.exe`. Gdy pojawi się „System Windows ochronił ten komputer”, kliknij **Więcej informacji**, potem **Uruchom mimo to**. Wersja na Windows nie ma płatnego podpisu.
+   **Mac** (macOS 14 lub nowszy): kliknij dwa razy **BMW CarPlay** i raz potwierdź **Otwórz**. Program jest podpisany i sprawdzony przez Apple.
 3. Wybierz radio i rób to, co na ekranie.
 
 **Hasło do radia nie jest potrzebne**, gdy w NBT wybierzesz pendrive. Kabel ENET jest dla osób, które mają już dostęp SSH do swojego radia.
@@ -212,8 +212,8 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 | **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip?raw=true) |
 
 1. Unzip it.
-2. **Windows:** double-click `BMW-CarPlay.exe`. If "Windows protected your PC" appears, click **More info**, then **Run anyway**. The program has no paid signature.
-   **Mac:** open Terminal, type `sh` and a space, drag `URUCHOM-Mac.command` into the window and press Enter.
+2. **Windows:** double-click `BMW-CarPlay.exe`. If "Windows protected your PC" appears, click **More info**, then **Run anyway**. The Windows version has no paid signature.
+   **Mac** (macOS 14 or newer): double-click **BMW CarPlay** and confirm **Open** once. The program is signed and notarized by Apple.
 3. Choose your head unit and follow the screen.
 
 **You do not need the head unit password** if you choose the USB stick on an NBT. The ENET cable is for people who already have SSH access to their own head unit.

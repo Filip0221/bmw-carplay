@@ -573,6 +573,6 @@ document.addEventListener('keydown', e => {
   const o = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (i >= 0 && o) { e.preventDefault(); kafle[(i + o + kafle.length) % kafle.length].focus(); }
 });
-// Program kończy się sam, gdy przez 5 minut nikt go nie pyta. Otwarta karta daje znać, że dalej jest potrzebny.
+// Program kończy się sam, gdy przez 5 minut nikt go nie pyta. Otwarte okno daje znać, że dalej jest potrzebny.
 if (KLUCZ !== null) setInterval(() => api('stan').catch(() => { }), 20000);
 function start() { poczatek(); }

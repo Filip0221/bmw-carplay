@@ -8,7 +8,7 @@ using BmwCarPlay;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 
-// Program otwiera ekran w przeglądarce, a sam robi całą pracę. Słucha tylko na tym komputerze (127.0.0.1),
+// Program pokazuje ekrany we własnym oknie (Mac) albo w oknie Edge bez paska adresu (Windows), a sam robi całą pracę. Słucha tylko na tym komputerze (127.0.0.1),
 // a adres ma losowy klucz, więc inna strona ani program z sieci nie wyda mu polecenia.
 var klucz = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(24));
 var praca = new Praca();
@@ -66,16 +66,22 @@ serwer.MapPost("/api/zamknij", async z =>
     serwer.Lifetime.StopApplication();
 });
 
-await serwer.StartAsync();
+serwer.StartAsync().GetAwaiter().GetResult();          // bez await: okno na Macu musi powstać w głównym wątku
 var adres = serwer.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
 gospodarz = new Uri(adres).Authority;
 adres += "/?k=" + klucz;
 
-Console.WriteLine($"BMW CarPlay: instalator otwiera się w przeglądarce / the installer opens in the browser.\n  {adres}");
+Console.WriteLine($"BMW CarPlay: instalator działa / the installer is running.\n  {adres}");
 if (Ustawienia.PlikAdresu is { } plikAdresu) File.WriteAllText(plikAdresu, adres);
-else OtworzOkno(adres);
+if (OperatingSystem.IsMacOS() && (Ustawienia.PlikAdresu == null || Ustawienia.OknoDoProb))
+{
+    serwer.Lifetime.ApplicationStopping.Register(OknoMac.Zamknij);
+    OknoMac.Pokaz(adres, () => praca.Zajety);
+    return;
+}
+if (Ustawienia.PlikAdresu == null) OtworzOkno(adres);
 
-// Zamknięta karta: po 5 minutach program sam się kończy, ale nigdy w trakcie pracy.
+// Windows, zamknięte okno: po 5 minutach program sam się kończy, ale nigdy w trakcie pracy.
 _ = Task.Run(async () =>
 {
     while (true)
@@ -105,7 +111,7 @@ static void OtworzOkno(string adres)
         catch (System.ComponentModel.Win32Exception) { }       // Edge odinstalowany: zwykła przeglądarka
         Process.Start(new ProcessStartInfo(adres) { UseShellExecute = true });
     }
-    else Process.Start(OperatingSystem.IsMacOS() ? "open" : "xdg-open", adres);
+    else Process.Start("xdg-open", adres);
 }
 
 namespace BmwCarPlay
@@ -119,6 +125,9 @@ namespace BmwCarPlay
         public static string? PlikAdresu => Zmienna("ADRES");
         public static string KorzenRadia => Zmienna("KORZEN") ?? "";
         public static string? PendriveDoProb => Zmienna("PENDRIVE");
+        public static bool OknoDoProb => Zmienna("OKNO") != null;
+        public static string? SkryptDoProb => Zmienna("SKRYPT");
+        public static string? PlikDoProb => Zmienna("PLIK");
         public static string FormatDoProb => Zmienna("FORMAT") ?? "FAT32";
         /// <summary>Po ilu sekundach bez żadnego bajtu przerywamy pracę z radiem.</summary>
         public static int LimitCiszy => int.Parse(Zmienna("CISZA") ?? "60");

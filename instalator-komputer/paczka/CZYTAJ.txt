@@ -8,17 +8,11 @@ WINDOWS
 2. Windows pokaże "System Windows ochronił ten komputer"? Kliknij "Więcej informacji",
    potem "Uruchom mimo to". Program nie ma płatnego podpisu.
 
-MAC
-1. Rozpakuj ZIP.
-2. Otwórz Terminal, wpisz: sh i spację, przeciągnij tam plik URUCHOM-Mac.command i naciśnij Enter.
-3. Gdy Mac zapyta o dostęp do dysku wymiennego, kliknij OK.
-
 Program zapyta o radio i poprowadzi dalej. Nic nie trzeba instalować, internet nie jest potrzebny.
 Zamknięcie okna kończy program po 5 minutach.
 
 ENGLISH
 Windows: unzip, double-click BMW-CarPlay.exe. If SmartScreen appears: "More info", "Run anyway".
-Mac: open Terminal, type sh and a space, drag URUCHOM-Mac.command into the window, press Enter.
 The program asks which head unit you have and guides you from there. You do this at your own risk.
 
 Created by Skupek02, based on the bmw-cic-mmi (CIC) and nbt-aacp (NBT) engines.

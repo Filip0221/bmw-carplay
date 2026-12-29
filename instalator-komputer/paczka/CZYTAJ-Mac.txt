@@ -1,0 +1,22 @@
+BMW CarPlay: instalator do radia CIC High i NBT, wersja na Maca
+Installer for CIC High and NBT head units, Mac version (English below)
+
+Robisz to na własne ryzyko.
+
+1. Rozpakuj ZIP.
+2. Kliknij dwa razy "BMW CarPlay". Mac zapyta raz, czy otworzyć program pobrany z internetu: kliknij Otwórz.
+3. Instalator zapyta o radio i poprowadzi dalej.
+4. Gdy Mac zapyta o dostęp do dysku wymiennego, kliknij OK.
+
+Program jest podpisany i sprawdzony przez Apple. Nic nie trzeba instalować, internet nie jest potrzebny.
+Zamknięcie okna kończy program.
+
+ENGLISH
+Unzip, double-click "BMW CarPlay" and click Open when macOS asks once about a downloaded app.
+The installer asks which head unit you have and guides you from there.
+Click OK if macOS asks for access to a removable volume. Signed and notarized by Apple.
+You do this at your own risk.
+
+Created by Skupek02, based on the bmw-cic-mmi (CIC) and nbt-aacp (NBT) engines.
+https://github.com/wdijahah/bmw-cic-mmi   https://github.com/valinet/nbt-aacp
+Only noncommercial use. Licences: LICENCJE.txt

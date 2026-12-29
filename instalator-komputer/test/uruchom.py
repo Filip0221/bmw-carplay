@@ -10,10 +10,14 @@ if os.name == 'nt':
     polecenie = [str(T / paczka.stem / 'BMW-CarPlay.exe')]
 else:
     subprocess.run(['ditto', '-xk', str(paczka), str(T)], check=True)
-    program = T / paczka.stem / 'BMW-CarPlay'
-    print(subprocess.run(['codesign', '-dv', str(program)], capture_output=True, text=True).stderr)
-    subprocess.run(['xattr', '-w', 'com.apple.quarantine', '0081;00000000;Safari;', str(program)], check=True)      # jak po pobraniu
-    polecenie = ['sh', str(T / paczka.stem / 'URUCHOM-Mac.command')]
+    app = T / paczka.stem / 'BMW CarPlay.app'
+    polecenie = [str(app / 'Contents/MacOS/BMW-CarPlay')]
+    if (app / 'Contents/_CodeSignature').exists():      # podpisana wersja: Apple musi ją przepuścić mimo kwarantanny
+        subprocess.run(['xattr', '-wr', 'com.apple.quarantine', '0081;00000000;Safari;', str(app)], check=True)
+        for spr in (['spctl', '--assess', '--type', 'execute', '-vv'], ['xcrun', 'stapler', 'validate'], ['codesign', '--verify', '--deep', '--strict', '-v']):
+            w = subprocess.run(spr + [str(app)], capture_output=True, text=True)
+            print(w.stdout + w.stderr); assert w.returncode == 0, spr
+            assert spr[0] != 'spctl' or 'Notarized Developer ID' in w.stderr + w.stdout
 
 
 def uruchom(**ustawienia):

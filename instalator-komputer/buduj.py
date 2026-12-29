@@ -118,16 +118,21 @@ def spakuj(system, plik, wyjscie):
     folder = wyjscie / nazwa
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
-    shutil.copy2(plik, folder / plik.name)
-    shutil.copy2(TU / 'paczka/CZYTAJ.txt', folder)
     shutil.copy2(DANE / 'LICENCJE.txt', folder)
-    if system.startswith('osx'):
-        shutil.copy2(TU / 'paczka/URUCHOM-Mac.command', folder)
+    if system.startswith('osx'):            # zwykły program na Maca; podpis Apple dochodzi osobno, na Macu
+        srodek = folder / 'BMW CarPlay.app/Contents'
+        (srodek / 'MacOS').mkdir(parents=True)
+        shutil.copy2(plik, srodek / 'MacOS' / plik.name)
+        shutil.copy2(TU / 'paczka/Info.plist', srodek)
+        shutil.copy2(TU / 'paczka/CZYTAJ-Mac.txt', folder / 'CZYTAJ.txt')
+    else:
+        shutil.copy2(plik, folder / plik.name)
+        shutil.copy2(TU / 'paczka/CZYTAJ.txt', folder)
     with zipfile.ZipFile(wyjscie / (nazwa + '.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
-        for p in sorted(folder.rglob('*')):
-            wpis = zipfile.ZipInfo.from_file(p, nazwa + '/' + p.name)
+        for p in sorted(p for p in folder.rglob('*') if p.is_file()):
+            wpis = zipfile.ZipInfo.from_file(p, nazwa + '/' + p.relative_to(folder).as_posix())
             wpis.create_system = 3                      # prawa Uniksa, inaczej Mac nie uruchomi programu
-            wpis.external_attr = (0o100755 if p.suffix in ('', '.command', '.exe') else 0o100644) << 16
+            wpis.external_attr = (0o100755 if p.suffix in ('', '.exe') else 0o100644) << 16
             wpis.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(wpis, p.read_bytes())
     print(nazwa + '.zip', (wyjscie / (nazwa + '.zip')).stat().st_size // 1000000, 'MB')
