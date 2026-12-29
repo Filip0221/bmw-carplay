@@ -13,13 +13,18 @@ Autorów (wdijahah/bmw-cic-mmi i współautorzy), bez zmian albo z małymi zmian
 - obsługa gałki w ekranie instalatora (instmenu, josemalm32 i scrypt_tokens)
 - STARE-INSTALATORY
 
+Android Auto (josemalm32, https://github.com/josemalm32/bmw-cic-androidauto), wydanie 1.1.3:
+- folder AAP: programy autora bez zmian
+- INSTMENU/aa.sh: przeróbka jego instalatora: polskie teksty, postęp na ekranie z kafelkami,
+  sprawdzenie certyfikatu i plików przed pierwszą zmianą, wspólny restart z CarPlay
+
 W silniku zmienione jest tylko to: przypisany przycisk pyta nas przed radiem, powrót na ekran CarPlay po starcie, wiersz
 "Przypisz przycisk" w menu. Reszta jest nietknięta.
 
 Nazwy copie_scr.sh, jego miejsca i kodowania nie da się zmienić: radio
 szuka dokładnie takiego pliku.
 
-Licencje: LICENSE i NOTICE (GPL v3), INSTMENU-LICENSE.md i INSTMENU-NOTICE.md
+Licencje: LICENSE i NOTICE (GPL v3), INSTMENU-LICENSE.md i INSTMENU-NOTICE.md, AAPLUGIN-LICENSE.md i AAPLUGIN-NOTICE.md
 (PolyForm Noncommercial: nie wolno na tym zarabiać), czcionka Inter:
-INSTMENU-CZCIONKA-OFL.txt.
+INSTMENU-CZCIONKA-OFL.txt. mbed TLS w Android Auto (Apache 2.0): MBEDTLS-LICENSE.txt.
 Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)

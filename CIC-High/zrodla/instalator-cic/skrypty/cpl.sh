@@ -77,20 +77,6 @@ przerwij() {
 }
 
 # ---- 1 ----
-sprawdz_paczke() {
-    [ -s "$PACZKA/LISTA.TXT" ] || { echo "brak CPL/LISTA.TXT"; return 1; }
-    ZLE=0
-    while read ILE NAZWA; do
-        case "$ILE" in '' | *[!0-9]*) continue ;; esac
-        NAZWA=${NAZWA%[!A-Za-z0-9._-]}      # koniec wiersza z Windowsa
-        rozmiar "$E90_PEN/$NAZWA"
-        if [ "$ROZMIAR" != "$ILE" ]; then
-            echo "zly rozmiar: $NAZWA (jest ${ROZMIAR:-brak pliku}, ma byc $ILE)"
-            ZLE=1
-        fi
-    done <"$PACZKA/LISTA.TXT"
-    return $ZLE
-}
 sprawdz_miejsce() {
     POTRZEBA=3500               # obraz DSP i zapas, KB
     for F in libcicplay.so CPPlugin.xml auxsrc volbar cicaalive dspload; do
@@ -107,6 +93,12 @@ sprawdz_miejsce() {
 # Dekoder obrazu CarPlay zalezy od oprogramowania DSP w radiu. dspload wklada do obrazu plik $DOM/h264blob.bin, wiec ten
 # jeden trafia na miejsce wczesniej; dzialajace radio korzysta z gotowego obrazu, nie z niego.
 przygotuj_dsp() {
+    # Dziala Android Auto: DSP widzi jego obraz zamiast fabrycznego. Odlaczenie jest do restartu radia.
+    if "$DSPLOAD" linked "$DYSK/aap/dvd_dm642_aa.bin"; then
+        echo "odlaczam obraz DSP Android Auto"
+        : >"$E90_RESTART"
+        "$DSPLOAD" off || return 1
+    fi
     DEKODER=$PACZKA/h264blob.bin
     for NR in 2363004 2362340 2362232 2026684; do
         "$DSPLOAD" image "$NR" && DEKODER=$PACZKA/h264blob_$NR.bin
@@ -287,7 +279,7 @@ instaluj() {
     echo "instalacja CarPlay" >"$E90_PEN/CPLINSTALL.TXT" || exit 80
     exec >>"$E90_PEN/CPLINSTALL.TXT" 2>&1
     krok 2 "Sprawdzam pendrive"
-    sprawdz_paczke || przerwij "Paczka niepełna. Skopiuj ją jeszcze raz"
+    sprawdz_liste "$PACZKA/LISTA.TXT" || przerwij "Paczka niepełna. Skopiuj ją jeszcze raz"
     pomocnik || przerwij "Uszkodzony plik CPL/dspload"
     krok 8 "Sprawdzam miejsce w radiu"
     for D in "$DOM" "$DOM/mfi" "$DOM/icons" "$DOM/fw"; do

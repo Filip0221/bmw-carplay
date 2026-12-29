@@ -3,7 +3,7 @@
 # Uruchamia go copie_scr.sh z /tmp, folder pendrive'a jest w E90_PEN. Raport: INSTALL.TXT.
 #
 # Umowa z ekranem (program instmenu, autorzy jmalm i scrypt_tokens), wszystko w /tmp:
-#   inst_choice    wybor kierowcy: cpl, uncpl, unaa, cancel albo nic
+#   inst_choice    wybor kierowcy: both, cpl, aa, uncpl, unaa, cancel albo nic
 #   inst_progress  "SEG od do plik TYTUL": postep czytany z podanego pliku; "PROCENT TEKST"
 #   inst_logs      COPYING, potem DONE ile albo ERR ile
 #   e90_dziala     numer procesu, ktory teraz pracuje: dopoki zyje, kolko na ekranie sie kreci
@@ -21,6 +21,7 @@ CZESC=/tmp/e90_postep
 logi_w_tle() {
     echo COPYING >"$LOGI"
     zbierz_logi
+    zbierz_logi_aa
     if [ "$ZLYCH" = 0 ]; then echo "DONE $LOGOW" >"$LOGI"; else echo "ERR $LOGOW" >"$LOGI"; fi
 }
 
@@ -45,10 +46,10 @@ zrestartuj() {
     utrwal
 }
 
-# wykonaj SKRYPT TYTUL [argument]: skrypt dziala z /tmp, jego postep widac na pasku.
+# wykonaj SKRYPT TYTUL ARGUMENT [OD DO]: skrypt dziala z /tmp, jego postep widac na pasku, na odcinku od OD do DO procent.
 wykonaj() {
     rm -f /tmp/e90_postep
-    echo "SEG 0 100 $CZESC $2" >"$PASEK"
+    echo "SEG ${4:-0} ${5:-100} $CZESC $2" >"$PASEK"
     if [ ! -s "$E90_PEN/INSTMENU/$1" ] || ! cp "$E90_PEN/INSTMENU/$1" /tmp/e90_czesc.sh; then
         echo "nie da sie odczytac INSTMENU/$1"
         echo "ERR Brak pliku INSTMENU/$1 na pendrivie" >"$CZESC"
@@ -73,6 +74,12 @@ wykonaj() {
     esac
     return $KONIEC
 }
+# Oba: najpierw samo sprawdzenie Android Auto, zeby brak certyfikatu nie wyszedl dopiero po wgraniu CarPlay.
+oba() {
+    wykonaj aa.sh "ANDROID AUTO" sprawdz 0 5 || return $?
+    wykonaj cpl.sh CARPLAY "" 5 50 || return $?
+    wykonaj aa.sh "ANDROID AUTO" "" 50 100
+}
 
 start() {
     echo "CIC Play" >"$E90_PEN/INSTALL.TXT" || exit 80
@@ -82,11 +89,17 @@ start() {
     [ -f "$E90_PEN/VERSION" ] && read WERSJA <"$E90_PEN/VERSION"
     echo "paczka ${WERSJA:-bez pliku VERSION}, pendrive $E90_PEN"
 
-    [ -d "$E90_PEN/CPL" ] && [ -s "$E90_PEN/INSTMENU/cpl.sh" ] || {
-        echo "na pendrivie nie ma folderu CPL: skopiuj cala paczke"
+    # Na pendrivie moze byc CarPlay, Android Auto albo oba. Usuwanie dziala zawsze.
+    MA=
+    [ -s "$E90_PEN/CPL/LISTA.TXT" ] && [ -s "$E90_PEN/INSTMENU/cpl.sh" ] && MA=cpl
+    [ -s "$E90_PEN/AAP/LISTA.TXT" ] && [ -s "$E90_PEN/INSTMENU/aa.sh" ] && MA="$MA aa"
+    echo "na pendrivie: ${MA:-nic}"
+    [ -n "$MA" ] || {
+        echo "nie ma ani folderu CPL, ani AAP: skopiuj cala paczke"
         utrwal
         exit 81
     }
+    rm -f "$E90_PEN/AAINSTALL.TXT"
     JEST=
     [ -f "$WTYCZKI/CPL/CPPlugin.so" ] && JEST="has-cpl"
     [ -f "$WTYCZKI/AAP/AAPlugin.so" ] && JEST="$JEST has-aa"
@@ -101,7 +114,7 @@ start() {
     fi
     INST_STICK=$E90_PEN
     export INST_STICK
-    LD_LIBRARY_PATH=/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH "$EKRAN" cpl $JEST </dev/null >/dev/null 2>&1 &
+    LD_LIBRARY_PATH=/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH "$EKRAN" $MA $JEST </dev/null >/dev/null 2>&1 &
     PID_EKRAN=$!
     logi_w_tle &
     PID_LOGI=$!
@@ -113,14 +126,16 @@ start() {
 
     KOD=0
     case "$CO" in
-    cpl | uncpl | unaa)
+    both | cpl | aa | uncpl | unaa)
         echo "0 FINISHING THE LOG COPY" >"$PASEK"
         echo "$PID_LOGI" >"$DZIALA"
         wait "$PID_LOGI"            # nikt inny nie rusza logow, dopoki sie kopiuja
         ;;
     esac
     case "$CO" in
+    both) oba || KOD=$? ;;
     cpl) wykonaj cpl.sh CARPLAY || KOD=$? ;;
+    aa) wykonaj aa.sh "ANDROID AUTO" || KOD=$? ;;
     uncpl) wykonaj uninstall.sh CARPLAY cpl || KOD=$? ;;
     unaa) wykonaj uninstall.sh "ANDROID AUTO" aa || KOD=$? ;;
     *)

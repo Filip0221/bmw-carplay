@@ -73,7 +73,7 @@ usun() {
     fi
     utrwal
     echo "usuniete: $NAZWA"
-    krok 100 "$NAZWA usunięty"
+    krok 100 "Usunięte: $NAZWA"
     exit 0
 }
 usun "$1"

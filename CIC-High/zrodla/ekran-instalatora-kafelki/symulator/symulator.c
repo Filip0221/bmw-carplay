@@ -21,7 +21,7 @@ static void gf_draw_rect(int c, int x, int y, int X, int Y) {
 #include "../ekran/ekran.h"
 
 enum { G_MENU, G_UST, G_ODINST, G_TEL, G_RESTART, G_KONIEC, G_POSTEP, G_KOPIA, G_ZAMKNIETE, G_START };
-static int gdzie = G_START, jest = 1, autostart = 1, prawa, czas = 5, telefony = 1, zmiana, edycja, blad;
+static int gdzie = G_START, jest = 1, jest_aa, cert = 1, co, autostart = 1, prawa, czas = 5, telefony = 1, zmiana, edycja, blad;
 static int proc, krok, usuwa, ms, ms_logi, ms_kolka;
 static char t_czas[48];
 static screen s;
@@ -40,8 +40,11 @@ static void menu(int g, int sel) {
     if (g == G_MENU) {
         nowy(SCR_MENU, T_TITLE);
         strcpy(s.sub, T_VERSION "  ·  " T_SUPPORT_YES);
+        poz(jest && jest_aa ? T_UPDATE_BOTH : T_INSTALL_BOTH);
         poz(jest ? T_UPDATE_CPL : T_INSTALL_CPL);
+        poz(jest_aa ? T_UPDATE_AA : T_INSTALL_AA);
         if (jest) poz(T_UNINSTALL_CPL);
+        if (jest_aa) poz(T_UNINSTALL_AA);
         poz(T_CONFIG); poz(T_CLOSE);
     } else if (g == G_UST) {
         nowy(SCR_MENU, T_CONFIG);
@@ -49,19 +52,20 @@ static void menu(int g, int sel) {
         poz(autostart ? T_AUTOOPEN_ON : T_AUTOOPEN_OFF); poz(prawa ? T_DRIVE_RHD : T_DRIVE_LHD); poz(t_czas);
         if (jest) poz(T_CLEAR_PAIRING);
         poz(T_EXTRACT_FS0); poz(T_BACK);
-    } else if (g == G_ODINST) { nowy(SCR_MENU, T_UNINSTALL_CPL); poz(T_BACK); poz(T_UNINSTALL); }
+    } else if (g == G_ODINST) { nowy(SCR_MENU, co ? T_UNINSTALL_AA : T_UNINSTALL_CPL); poz(T_BACK); poz(T_UNINSTALL); }
     else if (g == G_TEL) { nowy(SCR_MENU, T_CLEAR_PAIRING); poz(T_BACK); poz(T_CLEAR); }
     else { nowy(SCR_MENU, T_RESTART_TITLE); poz(T_RESTART_NOW); poz(T_RESTART_LATER); }
     s.sel = sel;
 }
 static void info(int g, const char *t, const char *l) { gdzie = g; nowy(SCR_MSG, t); strcpy(s.line1, l); }
-static void postep_start(int u) { gdzie = G_POSTEP; usuwa = u; proc = 0; krok = 0; nowy(SCR_PROG, "CARPLAY"); strcpy(s.sub, u ? T_UNINSTALLING : jest ? T_UPDATING : T_INSTALLING); strcpy(s.line1, "STARTING"); }
+/* co: 0 CarPlay, 1 Android Auto, 2 oba */
+static void postep_start(int u, int c) { co = c; gdzie = G_POSTEP; usuwa = u; proc = 0; krok = 0; nowy(SCR_PROG, c ? "ANDROID AUTO" : "CARPLAY"); strcpy(s.sub, u ? T_UNINSTALLING : (c == 1 || jest) && (!c || jest_aa) ? T_UPDATING : T_INSTALLING); strcpy(s.line1, "Zaczynam"); }
 
 EKSPORT(piksele) unsigned *piksele(void) { return &px[0][0]; }
 EKSPORT(rysuj) void rysuj(void) { if (gdzie == G_ZAMKNIETE) memset(px, 0, sizeof px); else paint(&s); }
 EKSPORT(stan) int stan(void) { return gdzie; }
-EKSPORT(od_nowa) void od_nowa(int jest_carplay, int z_bledem) {
-    jest = jest_carplay; blad = z_bledem; autostart = 1; prawa = 0; czas = 5; telefony = 1; zmiana = 0; g_buforow = 0; ms_logi = 0;
+EKSPORT(od_nowa) void od_nowa(int jest_carplay, int z_bledem, int jest_android, int certyfikat) {
+    jest = jest_carplay; jest_aa = jest_android; cert = certyfikat; co = 0; blad = z_bledem; autostart = 1; prawa = 0; czas = 5; telefony = 1; zmiana = 0; g_buforow = 0; ms_logi = 0;
     memset(&s, 0, sizeof s);
     info(G_START, T_TITLE, T_LOADING);
 }
@@ -78,9 +82,12 @@ EKSPORT(wcisk) void wcisk(void) {
     if (s.kind != SCR_MENU) return;
     t = s.items[p];
     if (edycja) { zmiana |= jest; menu(G_UST, p); return; }
-    if (!strcmp(t, T_UPDATE_CPL) || !strcmp(t, T_INSTALL_CPL)) postep_start(0);
-    else if (!strcmp(t, T_UNINSTALL_CPL)) menu(G_ODINST, 0);
-    else if (!strcmp(t, T_UNINSTALL)) postep_start(1);
+    if (!strcmp(t, T_UPDATE_CPL) || !strcmp(t, T_INSTALL_CPL)) postep_start(0, 0);
+    else if (!strcmp(t, T_UPDATE_AA) || !strcmp(t, T_INSTALL_AA)) postep_start(0, 1);
+    else if (!strcmp(t, T_UPDATE_BOTH) || !strcmp(t, T_INSTALL_BOTH)) postep_start(0, 2);
+    else if (!strcmp(t, T_UNINSTALL_CPL)) { co = 0; menu(G_ODINST, 0); }
+    else if (!strcmp(t, T_UNINSTALL_AA)) { co = 1; menu(G_ODINST, 0); }
+    else if (!strcmp(t, T_UNINSTALL)) postep_start(1, co);
     else if (!strcmp(t, T_CONFIG)) menu(G_UST, 0);
     else if (!strcmp(t, T_CLOSE)) { if (zmiana) menu(G_RESTART, 0); else info(G_KONIEC, T_TITLE, T_NOTHING_CHANGED); }
     else if (!strcmp(t, T_BACK)) { if (gdzie == G_TEL) menu(G_UST, 3); else menu(G_MENU, 0); }
@@ -96,9 +103,11 @@ EKSPORT(wcisk) void wcisk(void) {
 }
 /* Czas w radiu jest inny: tutaj wszystko trwa kilka sekund. */
 EKSPORT(czas_mija) int czas_mija(int d) {
-    static const struct { int p; const char *t; } inst[] = {{5, "SAVING LOGS"}, {15, "PATCHING DSP"}, {30, "COPYING FILES"},
-        {70, "SETTINGS"}, {80, "INSTALLING PLUGIN"}, {95, "READING CIC INFO"}, {100, "DONE - RESTARTING CIC"}},
-        usun[] = {{20, "REMOVING PLUGIN"}, {60, "REMOVING FILES"}, {100, "DONE - RESTARTING CIC"}};
+    static const struct { int p; const char *t; } cpl[] = {{8, "Sprawdzam miejsce w radiu"}, {15, "Przygotowuję obraz i dźwięk"}, {45, "Kopiuję pliki"},
+        {65, "Przygotowuję wtyczkę"}, {75, "Włączam nową wersję"}, {85, "Zapisuję ustawienia"}, {100, "CarPlay jest zainstalowany"}},
+        aa[] = {{2, "Sprawdzam pendrive"}, {20, "Kopiuję pliki"}, {30, "Kopiuję pliki obrazu i dźwięku"}, {45, "Przygotowuję obraz"},
+        {70, "Instaluję wtyczkę"}, {95, "Sprawdzam ustawienia radia"}, {100, "Android Auto jest zainstalowane"}},
+        usun[] = {{20, "Usuwam wtyczkę"}, {60, "Usuwam pliki"}, {100, "DONE - RESTARTING CIC"}};
     int zm = 0;
     ms += d;
     if (s.kind == SCR_MENU && gdzie != G_ZAMKNIETE && ms_logi < 4000) {
@@ -113,14 +122,20 @@ EKSPORT(czas_mija) int czas_mija(int d) {
     if (gdzie == G_TEL && s.kind == SCR_MSG && ms > 3000) { menu(G_UST, 3); return 1; }
     if (gdzie == G_KONIEC && ms > 3000) { gdzie = G_ZAMKNIETE; return 1; }
     if (gdzie == G_POSTEP) {
-        int n = usuwa ? 3 : 7, sp;
+        int n = usuwa ? 3 : co == 2 ? 14 : 7, sp, a = co == 1 || (co == 2 && krok >= 7), k = krok % 7;
         s.praca = 1; ms_kolka += d; sp = ms_kolka / 200; s.czas = ms / 1000;
         if (sp != s.spin) { s.spin = sp; zm = 1; }
         if (krok < n && !s.err && ms > 900) {
+            int brak = !usuwa && co && !cert && !jest_aa;       /* w radiu tez nie ma: nic sie nie zaczyna */
             ms = 0;
-            if (blad && krok == 3) { s.err = 1; s.pct = 0; strcpy(s.sub, usuwa ? T_UNINSTALL_FAILED : jest ? T_UPDATE_FAILED : T_INSTALL_FAILED); strcpy(s.line1, "CARPLAY INSTALL STOPPED - SEE CPLINSTALL.TXT"); return 1; }
-            s.pct = usuwa ? usun[krok].p : inst[krok].p;
-            strcpy(s.line1, usuwa ? usun[krok].t : inst[krok].t);
+            if (brak || (blad && krok == 3)) {
+                s.err = 1; s.pct = 0; strcpy(s.sub, usuwa ? T_UNINSTALL_FAILED : (co == 1 || jest) && (!co || jest_aa) ? T_UPDATE_FAILED : T_INSTALL_FAILED);
+                strcpy(s.line1, brak ? "Brak AAHU.CRT i AAHU.KEY na pendrivie" : co ? "Błąd 82. Szczegóły: AAINSTALL.TXT" : "Kopiowanie na dysk się nie udało"); return 1;
+            }
+            if (!usuwa) strcpy(s.title, a ? "ANDROID AUTO" : "CARPLAY");
+            s.pct = usuwa ? usun[krok].p : a ? aa[k].p : cpl[k].p;
+            if (co == 2) s.pct = a ? 50 + s.pct / 2 : 5 + s.pct * 45 / 100;
+            strcpy(s.line1, usuwa ? usun[krok].t : a ? aa[k].t : cpl[k].t);
             if (++krok == n) { strcpy(s.sub, T_DONE); strcpy(s.title, T_TITLE); }
             return 1;
         }

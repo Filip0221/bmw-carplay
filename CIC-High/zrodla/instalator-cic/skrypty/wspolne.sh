@@ -60,7 +60,7 @@ wolne() {
 # Program pomocniczy do /tmp, sprawdzony. DSPLOAD: jego sciezka.
 pomocnik() {
     DSPLOAD=
-    for SKAD in "$E90_PEN/CPL/dspload" "$DYSK/cpl/dspload"; do
+    for SKAD in "$E90_PEN/CPL/dspload" "$E90_PEN/AAP/dspload" "$DYSK/cpl/dspload" "$DYSK/aap/dspload"; do
         [ -s "$SKAD" ] || continue
         if cp "$SKAD" /tmp/e90_dspload && chmod 755 /tmp/e90_dspload && /tmp/e90_dspload verify /tmp/e90_dspload "$SKAD"; then
             DSPLOAD=/tmp/e90_dspload
@@ -71,6 +71,45 @@ pomocnik() {
     return 1
 }
 taki_sam() { "$DSPLOAD" verify "$1" "$2"; }
+
+# sprawdz_liste PLIK: wiersze "ROZMIAR SCIEZKA". 1: czegos na pendrivie brakuje albo jest urwane.
+sprawdz_liste() {
+    [ -s "$1" ] || { echo "brak $1"; return 1; }
+    ZLE=0
+    while read ILE NAZWA; do
+        case "$ILE" in '' | *[!0-9]*) continue ;; esac
+        NAZWA=${NAZWA%[!A-Za-z0-9._-]}      # koniec wiersza z Windowsa
+        rozmiar "$E90_PEN/$NAZWA"
+        if [ "$ROZMIAR" != "$ILE" ]; then
+            echo "zly rozmiar: $NAZWA (jest ${ROZMIAR:-brak pliku}, ma byc $ILE)"
+            ZLE=1
+        fi
+    done <"$1"
+    return $ZLE
+}
+
+# Certyfikat Android Auto: wlasna para kierowcy z pendrive'a albo ta, ktora juz jest w radiu. Paczka go nie ma.
+# 1: nie ma czego uzyc, powod dla kierowcy w CERT_BLAD (na ekranie miesci sie 60 znakow).
+ma_wiersz() { # ma_wiersz PLIK SLOWO: jest wiersz "-----BEGIN ... SLOWO-----"
+    while read WIERSZ || [ -n "$WIERSZ" ]; do
+        case "$WIERSZ" in *"-----BEGIN "*"$2-----"*) return 0 ;; esac
+    done <"$1"
+    return 1
+}
+certyfikat() {
+    CERT_BLAD=
+    if [ -s "$E90_PEN/AAHU.CRT" ] && [ -s "$E90_PEN/AAHU.KEY" ]; then
+        ma_wiersz "$E90_PEN/AAHU.CRT" CERTIFICATE || CERT_BLAD="AAHU.CRT na pendrivie to nie certyfikat PEM"
+        ma_wiersz "$E90_PEN/AAHU.KEY" "PRIVATE KEY" || CERT_BLAD="AAHU.KEY na pendrivie to nie klucz PEM"
+    elif [ -f "$E90_PEN/AAHU.CRT" ] || [ -f "$E90_PEN/AAHU.KEY" ]; then
+        CERT_BLAD="Na pendrivie muszą być oba: AAHU.CRT i AAHU.KEY"
+    elif [ ! -s "$DYSK/aap/hu.crt" ] || [ ! -s "$DYSK/aap/hu.key" ]; then
+        CERT_BLAD="Brak AAHU.CRT i AAHU.KEY na pendrivie"
+    fi
+    [ -z "$CERT_BLAD" ] && return 0
+    echo "certyfikat: $CERT_BLAD"
+    return 1
+}
 
 # Logi z radia na pendrive: CPLOGS/<pierwszy wolny numer 1-30>. Z radia znikaja dopiero po skopiowaniu.
 # LOGOW: ile plikow, ZLYCH: ilu sie nie udalo.
@@ -108,6 +147,28 @@ zbierz_logi() {
     done
     utrwal
     echo "logi: $LOGOW plikow, bledow $ZLYCH"
+    return 0
+}
+# Logi Android Auto: AALOGS/<pierwszy wolny numer>. Po zbierz_logi, dolicza do LOGOW i ZLYCH.
+zbierz_logi_aa() {
+    CEL=
+    for F in "$DYSK"/aap/logs/*; do
+        [ -f "$F" ] || continue
+        if [ -z "$CEL" ]; then
+            folder "$E90_PEN/AALOGS" || { ZLYCH=$((ZLYCH + 1)); return 1; }
+            NR=1
+            while [ "$NR" -le 30 ] && [ -d "$E90_PEN/AALOGS/$NR" ]; do NR=$((NR + 1)); done
+            CEL="$E90_PEN/AALOGS/$NR"
+            if [ "$NR" -gt 30 ] || ! mkdir "$CEL"; then
+                echo "logi Android Auto zostaja w radiu: folder AALOGS jest pelny albo nie da sie w nim pisac"
+                ZLYCH=$((ZLYCH + 1))
+                return 1
+            fi
+            echo "logi Android Auto -> AALOGS/$NR"
+        fi
+        if cp "$F" "$CEL/" && rm -f "$F"; then LOGOW=$((LOGOW + 1)); else ZLYCH=$((ZLYCH + 1)); fi
+    done
+    utrwal
     return 0
 }
 

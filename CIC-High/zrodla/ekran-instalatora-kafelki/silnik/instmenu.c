@@ -1124,6 +1124,9 @@ static void main_menu_screen(screen *s, const item *it, int n, int support) {
     snprintf(s->sub, sizeof s->sub, "%s  ·  %s", T_VERSION, im_support_text(support));
 }
 
+/* HmiMain, ktore zna CarPlay, a nie zna go AAPlugin 1.1.3 (Skupek02). Porownanie list: instalator-cic/test/profile.py. */
+static int aa_zna(const char *profil) { return strncmp(profil, "B1107-501-1123O", 15) != 0; }
+
 static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
     item mainv[IM_MAX_ITEMS], cfgv[IM_MAX_ITEMS], askv[2], rsv[2];
     const item *items;
@@ -1167,6 +1170,11 @@ static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
     else say("build: HmiMain's build name not found (code %d)", rc);
     if ((prof = im_build_profile(&k.io)) != 0) {
         say("build: CarPlay's HmiMain profile %s", prof->name);
+        if (has_aa && !aa_zna(prof->name)) {
+            say("build: Android Auto does not know this HmiMain: not offered");
+            if (has_cpl) nmain = main_menu_build(has_cpl, 0, inst_cpl, inst_aa, mainv);
+            else { support = IM_SUPPORT_BUILD; nmain = unsupported_menu_build(mainv); }
+        }
         /* the build's own name, else the profile's (a build whose name is not found in memory) */
         if (im_build_update_recommended(bname[0] ? bname : prof->name)) {
             say("build: before B1107 (older USB host driver): a software update is recommended");

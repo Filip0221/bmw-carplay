@@ -1,4 +1,4 @@
-CIC PLAY - CarPlay do radia CIC High, wersja 2026.12.29-3-CIC
+CIC PLAY - CarPlay i Android Auto do radia CIC High, wersja 2026.12.29-4-CIC
 Tylko do radia CIC High. Nie wkładać do NBT.
 Sprawdzone na komputerze i w emulatorze procesora radia. W aucie jeszcze nie.
 
@@ -8,11 +8,29 @@ i kodowanie. Bez nich CarPlay się nie połączy.
 1. Włącz zapłon i radio, włóż pendrive CARPLAY.
 2. Poczekaj na ekran z kafelkami, najwyżej 2 minuty.
 3. Gałką wybierz "Aktualizuj CarPlay" i wciśnij. Nie gaś auta.
+   Android Auto: najpierw przeczytaj część ANDROID AUTO niżej.
 4. Radio samo się zrestartuje. Wyjmij pendrive.
-5. Nie kasuj pendrive'a: są na nim logi (CPLOGS, INSTALL.TXT, CPLINSTALL.TXT).
+5. Nie kasuj pendrive'a: są na nim logi (CPLOGS, AALOGS, INSTALL.TXT).
    Nie wrzucaj logów do internetu: mogą mieć dane auta i telefonu.
 
+ANDROID AUTO (wtyczka AAPlugin 1.1.3, autor josemalm32)
+Potrzebny jest Twój własny certyfikat Android Auto i klucz do niego.
+Nie ma ich w paczce i nie mogę ich dać. Bez nich telefon się nie połączy,
+a instalator nie zacznie wgrywania Android Auto.
+1. Włóż swoje pliki na pendrive obok copie_scr.sh, pod nazwami
+   AAHU.CRT (certyfikat) i AAHU.KEY (klucz), oba w formacie PEM.
+2. W aucie wybierz "Zainstaluj Android Auto" albo "Zainstaluj oba".
+3. Po restarcie wyjmij pendrive i skasuj z niego AAHU.KEY.
+4. Wyjmij kartę Wi-Fi z portu USB i podłącz telefon kablem.
+   Android Auto działa tylko po kablu.
+5. Otwórz CD/Multimedia > Android Auto.
+Obie wtyczki mogą być w radiu, ale nie działają naraz. Zanim przełączysz,
+rozłącz pierwszy telefon. Radio musi mieć kodowanie REMOTE_HMI = aktiv.
+Usunięcie samego Android Auto: "Odinstaluj Android Auto". CarPlay zostaje.
+Gdy radio nie jest zgodne, instalator nic nie zmienia.
+
 CO JEST NOWE
+0. Android Auto do wyboru: samo, razem z CarPlay albo wcale.
 1. Strona Apple CarPlay wygląda jak dotąd: zwykła lista BMW.
 2. Pasek głośności w stylu radia, znika po 3 sekundach.
 3. Ustawienia > "Przypisz przycisk": wciśnij wiersz, potem w 10 sekund
@@ -44,3 +62,19 @@ STARE-INSTALATORY/CZYTAJ.txt. Gdy gałka nie reaguje, zrestartuj radio.
 POWRÓT DO POPRZEDNIEJ WERSJI
 Wgraj wydanie autorów: https://github.com/wdijahah/bmw-cic-mmi/releases
 USUNIĘCIE CARPLAY: w ekranie instalatora "Odinstaluj CarPlay".
+
+ENGLISH, IN SHORT
+CIC High head units only. Not tested in a car yet. Free, not for sale.
+1. Copy the contents of the ZIP to an empty FAT32 stick.
+2. Android Auto needs your own certificate and key: AAHU.CRT and AAHU.KEY
+   (PEM) at the root of the stick. They are not included and I cannot
+   provide them. Without them Android Auto is not installed.
+3. Ignition on, stick in, wait up to 2 minutes for the tiles. Turn and press:
+     Zainstaluj / Aktualizuj oba            Install / Update both
+     Zainstaluj / Aktualizuj CarPlay        Install / Update CarPlay
+     Zainstaluj / Aktualizuj Android Auto   Install / Update Android Auto
+     Odinstaluj CarPlay / Android Auto      Uninstall
+     Ustawienia, Zamknij, Wróć              Settings, Close, Back
+4. Keep the ignition on until the head unit restarts by itself.
+5. Android Auto is wired only: unplug the Wi-Fi card, use a cable.
+   Only one of the two can run at a time.

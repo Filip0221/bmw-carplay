@@ -19,7 +19,7 @@ button:hover{background:#f4f5f8}button:focus-visible{outline:3px solid #3a82f0;o
 const B="@WASM@",$=i=>document.getElementById(i),x=$('c').getContext('2d');let e,ost=0,kol=0;
 const wasi=new Proxy({},{get:()=>()=>0});
 function maluj(){e.rysuj();x.putImageData(new ImageData(new Uint8ClampedArray(e.memory.buffer,e.piksele(),1280*480*4),1280,480),0,0);$('off').style.display=e.stan()==8?'flex':'none'}
-function start(){e.od_nowa($('j').checked?1:0,$('b').checked?1:0);maluj()}
+function start(){e.od_nowa($('j').checked?1:0,$('b').checked?1:0,0,1);maluj()}
 function ob(d){e.obrot(d);maluj()}function wc(){if(e.stan()==8)start();else{e.wcisk();maluj()}}
 WebAssembly.instantiate(Uint8Array.from(atob(B),c=>c.charCodeAt(0)),{wasi_snapshot_preview1:wasi}).then(m=>{e=m.instance.exports;if(e._initialize)e._initialize();start();
 $('l').onclick=()=>ob(-1);$('p').onclick=()=>ob(1);$('ok').onclick=wc;$('n').onclick=$('n2').onclick=start;$('j').onchange=$('b').onchange=start;

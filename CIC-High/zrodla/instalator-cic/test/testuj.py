@@ -2,6 +2,7 @@
 """Sprawdza instalatory na udawanym radiu (folder zamiast /mnt i /tmp, zastepcze mount, dspload, ekran).
 python3 testuj.py [mksh|ksh93 ...]   mksh jest najblizszy powloce z CIC (pdksh).
 Przerywa instalacje przy KAZDEJ operacji na plikach i sprawdza, czy radio ma cala stara albo cala nowa wersje."""
+from concurrent import futures
 import os, pathlib, re, shutil, signal, subprocess, sys, tempfile
 S = pathlib.Path(__file__).resolve().parent.parent / 'skrypty'
 ZASTEPCZE = {
@@ -41,6 +42,9 @@ verify) /usr/bin/cmp -s "$2" "$3";;
 image) [ "$2" = "$(cat $R/dsp)" ];;
 blob) ! grep -q zly "$2";;
 patch) grep -qs niepasuje $R/mnt/hbdebug/cpl/h264blob.bin && exit 6; [ -f $R/dsp-nieznany ] && exit 3; { echo "OBRAZ"; cat $R/mnt/hbdebug/cpl/h264blob.bin 2>/dev/null; true; } >"$2";;
+linked) [ "$2" = "$(cat $R/podlaczony 2>/dev/null)" ];;
+off) echo x >>$R/dsp-off; rm -f $R/podlaczony;;
+words|hdwords) echo "$1" >>"$2";;
 sysreboot) echo x >>$R/restart;;
 esac'''
 EKRAN = '''#!/bin/bash
@@ -52,9 +56,11 @@ while :; do case "$(cat $R/tmp/inst_logs 2>/dev/null)" in DONE*|ERR*) break;; es
 W=$(cat $R/wybor); [ "$W" = config ] && { : >$R/tmp/inst_reboot; W=cancel; }
 echo $W >$R/tmp/inst_choice; [ $W = cancel ] && exit 0
 for i in $(seq 3000); do [ -f $R/restart ] && exit 0; L=$(cat $R/tmp/inst_progress 2>/dev/null); case "$L" in 100*) exit 0;; SEG*) set -- $L; L=$(cat "$4" 2>/dev/null); case "$L" in 100*|ERR*) echo "$L" >$R/na-ekranie; exit 0;; esac;; esac; /bin/sleep 0.01; done; exit 9'''
+AA_PLIKI = ['libcicaa.so', 'libaahmi.so', 'texts.bin', 'cicaalive', 'aadsp', 'AAPlugin.so', 'AAPlugin.xml']
 PLIKI = ['libcicplay.so', 'CPPlugin.xml', 'auxsrc', 'volbar', 'cicaalive']
 class Radio:
-    def __init__(s, powloka, stare=True):
+    wczytana = True
+    def __init__(s, powloka, stare=True, aa=False):
         s.R = pathlib.Path(tempfile.mkdtemp(prefix='cic-')); s.powloka = powloka; R = s.R
         (R / 'b').mkdir(); (R / 'tmp').mkdir()
         for n, t in ZASTEPCZE.items(): s.pisz(f'b/{n}', t, 0o755)
@@ -70,9 +76,10 @@ class Radio:
         (s.P / 'VERSION').write_text('test\n'); (s.P / 'CPLSET/logs.on').write_text('1\n'); (s.P / 'CPLSET/switches.list').write_bytes(b'maxfps.txt\r\nautostart.off\r\n'); (s.P / 'CPLSET/maxfps.txt').write_text('30'); (s.P / 'ICONS/i.png').write_text('png')
         s.pisz(s.P / 'CPL/dspload', DSPLOAD.replace('@R@', str(R)), 0o755); s.pisz(s.P / 'INSTMENU/instmenu', EKRAN.replace('@R@', str(R)), 0o755)
         for f in S.glob('*.sh'):
-            t = re.sub(r'(?<![\w}])/(mnt|tmp)/', lambda m: f'{R}/{m[1]}/', f.read_text()).replace('PATH=/bin:', f'PATH={R}/b:/bin:').replace('/bin/sync', 'sync')
+            t = re.sub(r'(?<![\w}])/(mnt|tmp|dev/shmem)/', lambda m: f'{R}/{m[1]}/', f.read_text().replace('! type rmdir >/dev/null 2>&1', 'true')).replace('PATH=/bin:', f'PATH={R}/b:/bin:').replace('/bin/sync', 'sync')
             if f.name == 'copie_scr.plain.sh': s.pisz('start', t)
             else: (s.P / 'INSTMENU' / f.name).write_text(t)
+        if aa: s.dodaj_aa(DSPLOAD)
         s.lista()
         if stare:
             for d in ('mfi', 'icons', 'fw', 'logs'): (s.D / d).mkdir(parents=True)
@@ -81,20 +88,28 @@ class Radio:
             (s.D / 'mfi/identity.pk8').write_text('klucz'); (s.D / 'mfi/certificate.p7b').write_text('cert'); (s.D / 'logs/plugin.log').write_text('log'); (s.D / 'autostart.off').write_text(''); (s.D / 'state.txt').write_text('moje'); (s.D / 'przycisk.txt').write_text('1 4\n'); (s.D / 'icons/stara.png').write_text('x')
             (s.F / 'CPL').mkdir(); [(s.F / f'CPL/CPPlugin.{n}').write_text(f'stara wtyczka {n}\n') for n in ('so', 'manifest')]
     def pisz(s, n, t, prawa=0o644): p = s.R / n; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t); p.chmod(prawa)
+    def dodaj_aa(s, dspload):
+        A = s.P / 'AAP'; (A / 'cpldsp').mkdir(parents=True); s.pisz('dsp', '2363004'); (s.P / 'CPL/h264blob_2363004.bin').write_text('dekoder\n'); (s.R / 'dev/shmem').mkdir(parents=True)
+        for n in AA_PLIKI: (A / n).write_text(f'nowy {n}\n')
+        (A / 'AAPlugin.manifest').write_text('<id>0</id> nowy\n'); (A / 'cpldsp/hd.on').write_text('2363004\n'); (A / 'cpldsp/h264blob_2363004.bin').write_text('dekoder AA\n')
+        t = dspload.replace('@R@', str(s.R)); s.pisz(A / 'dspload', t, 0o755); s.pisz(A / 'cpldsp/dspload', t.replace('hbdebug/cpl', 'hbdebug/aap'), 0o755)
+        (s.P / 'AAHU.CRT').write_text('-----BEGIN CERTIFICATE-----\nproba\n'); (s.P / 'AAHU.KEY').write_text('Bag Attributes\r\n-----BEGIN RSA PRIVATE KEY-----\r\nproba\r\n')
     def lista(s):
+        if (s.P / 'AAP').exists(): (s.P / 'AAP/LISTA.TXT').write_text(''.join(f'{f.stat().st_size} {f.relative_to(s.P)}\n' for f in sorted((s.P / 'AAP').rglob('*')) if f.is_file() and f.name != 'LISTA.TXT'))
         w = sorted(f for d in ('CPL', 'INSTMENU') for f in (s.P / d).rglob('*') if f.is_file() and f.name != 'LISTA.TXT')
         (s.P / 'CPL/LISTA.TXT').write_text(''.join(f'{f.stat().st_size} {f.relative_to(s.P)}\n' for f in w))
     def jedz(s, przerwij=0, brak=0, wybor=None):
         for n in ('ile', 'przerwij', 'brak'): s.pisz(n, str(dict(ile=0, przerwij=przerwij, brak=brak)[n]))
-        for n in ('restart', 'galka', 'na-ekranie', 'przerwane', 'zapis-ro', 'zamek'): (s.R / n).unlink(missing_ok=True)
-        shutil.rmtree(s.R / 'tmp'); (s.R / 'tmp').mkdir()
+        for n in ('restart', 'dsp-off', 'galka', 'na-ekranie', 'przerwane', 'zapis-ro', 'zamek'): (s.R / n).unlink(missing_ok=True)
+        shutil.rmtree(s.R / 'tmp'); (s.R / 'tmp').mkdir(); shutil.rmtree(s.R / 'dev', ignore_errors=True); (s.R / 'dev/shmem').mkdir(parents=True)
         s.pisz('flash', 'ro')
+        if (s.F / 'AAP/AAPlugin.so').exists() and s.wczytana: s.pisz('dev/shmem/aap.loaded', '1.1.3\n')     # radio wlaczone, wtyczka sie wczytala
         if wybor: s.pisz('wybor', wybor)
         p = subprocess.Popen(['/usr/bin/' + s.powloka, '-c', f'echo $$ >{s.R}/grupa; exec /usr/bin/{s.powloka} {s.R}/start {s.P}'], start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         try: o = p.communicate(timeout=60)[0].decode()
         except subprocess.TimeoutExpired: os.killpg(p.pid, signal.SIGKILL); raise SystemExit(f'ZAWIESZENIE {s.R}\n' + s.raport())
         s.kod = p.returncode; return o
-    def raport(s): return ''.join(f'--- {n}\n' + (s.P / n).read_text(errors='replace') for n in ('INSTALL.TXT', 'CPLINSTALL.TXT') if (s.P / n).exists())
+    def raport(s): return ''.join(f'--- {n}\n' + (s.P / n).read_text(errors='replace') for n in ('INSTALL.TXT', 'CPLINSTALL.TXT', 'AAINSTALL.TXT') if (s.P / n).exists())
     def jest(s, n): return (s.R / n).exists()
     def ekran(s): return (s.R / 'na-ekranie').read_text().strip() if s.jest('na-ekranie') else ''
     def pary(s): return [(s.D / n, s.P / 'CPL' / n) for n in PLIKI + ['dspload', 'fw/a.bin']], [(s.F / f'CPL/CPPlugin.{n}', s.P / f'CPL/CPPlugin.{n}') for n in ('so', 'manifest')]
@@ -111,6 +126,8 @@ class Radio:
     def resztki(s): return [str(f.relative_to(s.R)) for f in (s.R / 'mnt').rglob('*') if f.suffix in ('.new', '.stary')]
     def koniec(s): shutil.rmtree(s.R)
 zle = 0
+def rownolegle(f, n):
+    with futures.ThreadPoolExecutor(2 * (os.cpu_count() or 2)) as p: return list(p.map(f, range(1, n + 1)))
 def ok(co, w, r=None):
     global zle; print('OK  ' if w else 'ZLE ', co)
     if not w:
@@ -158,24 +175,26 @@ def proby(sh):
     r = Radio(sh); r.pisz('dsp', '2363004'); r.jedz(); ok('inny DSP: jego dekoder', (r.D / 'h264blob.bin').read_text() == 'dekoder C1A\n', r); r.koniec()
     r = Radio(sh); (r.P / 'CPL/h264blob.bin').write_text('niepasuje\n'); r.lista(); r.jedz(); ok('dekoder nie pasuje: obraz bez niego', (r.D / 'dvd_dm642_cpl.bin').read_text() == 'OBRAZ\n' and not (r.D / 'h264blob.bin').exists(), r); r.koniec()
     # brak miejsca przy N-tej operacji
-    r = Radio(sh); r.jedz(); n = int((r.R / 'ile').read_text()); r.koniec(); licz = {}
-    for i in range(1, n + 1):
+    r = Radio(sh); r.jedz(); n = int((r.R / 'ile').read_text()); r.koniec()
+    def pelny(i):
         r = Radio(sh); r.jedz(brak=i); st = r.stan(); w = not st.startswith('ZLE') and st in ('stare', 'nowe') and not r.resztki() and (r.R / 'flash').read_text().strip() == 'ro'
-        licz[st] = licz.get(st, 0) + 1
         if not w: ok(f'brak miejsca od operacji {i}: {st} {r.resztki()}', False, r)
-        r.jedz(); 
-        if r.stan() != 'nowe' or r.resztki(): ok(f'po braku miejsca od {i} ponowna instalacja', False, r)
-        r.koniec()
-    if sum(licz.values()) == n: ok(f'dysk pelny od kazdej z {n} operacji: cala stara albo cala nowa wersja {licz}, potem instaluje sie normalnie', True)
-    licz = {}
-    for i in range(1, n + 1):
-        r = Radio(sh); r.jedz(przerwij=i); st = r.stan(); licz[st.split()[0]] = licz.get(st.split()[0], 0) + 1
-        if not r.jest('przerwane') or st.startswith('ZLE'): ok(f'przerwane przy {i}: {st}', False, r)
         r.jedz()
-        if r.stan() != 'nowe' or r.resztki() or r.jest('zapis-ro'): ok(f'po przerwaniu przy {i} ponowna instalacja {r.stan()} {r.resztki()}', False, r)
-        r.koniec()
-    ok(f'zasilanie odciete przy kazdej z {n} operacji: zaden plik nie jest urwany {licz}, ponowna instalacja naprawia', True)
+        if r.stan() != 'nowe' or r.resztki(): w = False; ok(f'po braku miejsca od {i} ponowna instalacja', False, r)
+        r.koniec(); return st, w
+    def odciete(i):
+        r = Radio(sh); r.jedz(przerwij=i); st = r.stan().split()[0]; w = r.jest('przerwane') and st != 'ZLE'
+        if not w: ok(f'przerwane przy {i}: {st}', False, r)
+        r.jedz()
+        if r.stan() != 'nowe' or r.resztki() or r.jest('zapis-ro'): w = False; ok(f'po przerwaniu przy {i} ponowna instalacja {r.stan()} {r.resztki()}', False, r)
+        r.koniec(); return st, w
+    for f, co in ((pelny, 'dysk pelny od kazdej z {} operacji: cala stara albo cala nowa wersja'), (odciete, 'zasilanie odciete przy kazdej z {} operacji: zaden plik nie jest urwany')):
+        w = rownolegle(f, n); stany = [x[0] for x in w]
+        if all(x[1] for x in w): ok(f'{co.format(n)} { {s: stany.count(s) for s in set(stany)} }, ponowna instalacja naprawia', True)
 if __name__ == '__main__':
+  import testuj_aa
   skladnia()
+  for sh in sys.argv[1:] or ['mksh', 'ksh93']: testuj_aa.proby(sh)
+  zle += testuj_aa.t.zle
   for sh in sys.argv[1:] or ['mksh', 'ksh93']: proby(sh)
   print(f'BLEDY: {zle}' if zle else 'Wszystko dobrze (0 bledow)'); sys.exit(zle != 0)
