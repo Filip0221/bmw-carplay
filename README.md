@@ -1,4 +1,4 @@
-# CarPlay w BMW: E90 (CIC) i F30 (NBT)
+# CarPlay w BMW z radiem CIC lub NBT
 
 [Polski](#polski) · [English](#english)
 
@@ -12,11 +12,11 @@
 <a name="polski"></a>
 # Polski
 
-**Masz pytanie albo coś nie działa?** Napisz do mnie na Instagramie: [@Skupek02](https://www.instagram.com/skupek02). Chętnie doradzę przy instalacji, za darmo. Podaj model auta i wersję radia, ale nie wysyłaj klucza `MFI` ani `fs0.img`.
+**Masz pytanie albo coś nie działa?** Napisz do mnie na Instagramie: [@Skupek02](https://www.instagram.com/skupek02). Chętnie doradzę przy instalacji, za darmo. Podaj radio (CIC lub NBT), jego wersję i model auta, ale nie wysyłaj klucza `MFI` ani `fs0.img`.
 
 ## 1. Sprawdź, które masz radio
 
-**Pliki do jednego radia nie pasują do drugiego. Nie mieszaj ich.**
+**Liczy się radio, nie model auta.** Ten sam model mógł wyjść z fabryki z różnymi radiami. Pliki do jednego radia nie pasują do drugiego. Nie mieszaj ich.
 
 | | CIC High (np. E90) | NBT (np. F30) |
 |---|---|---|
@@ -24,12 +24,18 @@
 | **Nie pasuje do** | CIC Mid/Business (mały ekran), NBT, EVO | CIC, NBT EVO, EntryNav |
 | **Pobierz** | [E90-Play-pendrive.zip](E90-CIC/E90-Play-pendrive.zip?raw=true) | [F30-Play-TEST-198.zip](F30-NBT/F30-Play-TEST-198.zip?raw=true) |
 | **Podgląd w przeglądarce** | [E90-symulator.html](E90-CIC/E90-symulator.html) | [F30-symulator.html](F30-NBT/F30-symulator.html) |
-| **Instrukcja** | [E90](#e90-pl) | [F30](#f30-pl) |
+| **Instrukcja** | [CIC](#cic-pl) | [NBT](#nbt-pl) |
+
+Nazwy plików i folderów mają w sobie E90 i F30, ale chodzi o radio: `E90` to paczka do CIC High, `F30` to paczka do NBT. Tak samo czytaj napis „tylko do E90” w plikach z paczki.
+
+Nie wiesz, które masz radio? **Nie wgrywaj niczego**, najpierw zapytaj.
 
 Podgląd: pobierz plik i otwórz go w przeglądarce. Niczego nie instaluje.
 
-<a name="e90-pl"></a>
-## 2. Instalacja w E90 (CIC High)
+W jakich autach to sprawdzono: [Testowane](#testowane).
+
+<a name="cic-pl"></a>
+## 2. Instalacja w radiu CIC High (np. E90)
 
 ### Co musisz mieć
 1. **Zakodowane radio:** `REMOTE_HMI = aktiv` i `SVS = aktiv` (BimmerCode, NCS Expert).
@@ -58,8 +64,8 @@ Potem podłącz iPhone'a dobrym, krótkim kablem do portu w schowku i zaakceptuj
 | Przeszkadza przycisk, pasek głośności lub poprawka startu | Skopiuj odpowiedni plik z `WYLACZNIKI` do `CPLSET` i wgraj jeszcze raz |
 | Chcesz wrócić | Wgraj [wydanie autorów](https://github.com/wdijahah/bmw-cic-mmi/releases) albo wybierz **Odinstaluj CarPlay** na ekranie instalatora |
 
-<a name="f30-pl"></a>
-## 3. Instalacja w F30 (NBT)
+<a name="nbt-pl"></a>
+## 3. Instalacja w radiu NBT (np. F30)
 
 ### Co musisz mieć
 1. **Zakodowane radio:** `REMOTE_HMI` aktywne w HU_NBT. `TERMINAL_UI` zostaw bez zmian: jego włączenie wyłączało ekran w kilku autach.
@@ -101,13 +107,29 @@ Potem przytrzymaj **BACK**, wciśnij **OPTION** i wejdź w `Ustawienia > Połąc
 2. **iDrive działa, CarPlay nie:** w menu CarPlay otwórz `Ustawienia > System > Informacje` i uruchom radio z drugiego slotu.
 3. **Nic nie pomaga:** radio trzeba wgrać od nowa przez E-Sys, u kogoś, kto to robi.
 
-## 4. Co jest czyje
+<a name="testowane"></a>
+## 4. Testowane
 
-Created by **Skupek02** · based on the **bmw-cic-mmi** engine (E90) and the **nbt-aacp** engine (F30).
+**Obecne paczki z tego repo nie były jeszcze wgrane do żadnego auta.** Tabela pokazuje, co działało w moich autach w innych wersjach.
 
-- **E90, silnik:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens i współautorzy.
-- **F30, silnik:** [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), JayJay3071, nanaisu i współautorzy.
-- **Moje:** ekrany instalatorów z kafelkami, skrypty instalatora E90, przypisywanie przycisku i poprawka startu w E90, polskie teksty i ikony w F30, symulatory.
+| Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
+|---|---|---|---|
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-3-E90`: **niesprawdzona**. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
+| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony | `F30-Play-TEST-198`: **niesprawdzona** |
+
+**Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
+- **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
+- **NBT:** [zgłoszenia właścicieli](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md) według modelu i wersji, m.in. F10, F20, F30, F31, F32, F15 i F25.
+
+Udało się w Twoim aucie albo nie? Napisz na Instagramie model, radio i wersję, dopiszę do listy.
+
+## 5. Co jest czyje
+
+Created by **Skupek02** · based on the **bmw-cic-mmi** engine (CIC) and the **nbt-aacp** engine (NBT).
+
+- **CIC, silnik:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens i współautorzy.
+- **NBT, silnik:** [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), JayJay3071, nanaisu i współautorzy.
+- **Moje:** ekrany instalatorów z kafelkami, skrypty instalatora CIC, przypisywanie przycisku i poprawka startu w CIC, polskie teksty i ikony w NBT, symulatory.
 
 **Nie wolno na tym zarabiać:** ani sprzedawać, ani brać pieniędzy za instalację. Szczegóły i kod źródłowy: [LICENCJE.md](LICENCJE.md).
 
@@ -118,13 +140,13 @@ Nie wrzucaj do internetu klucza `MFI`, pliku `fs0.img` ani logów z auta. Mogą 
 <a name="english"></a>
 # English
 
-**Have a question, or something does not work?** Message me on Instagram: [@Skupek02](https://www.instagram.com/skupek02). I am happy to help with the install, free of charge. Tell me the car model and head unit version, but do not send your `MFI` files or `fs0.img`.
+**Have a question, or something does not work?** Message me on Instagram: [@Skupek02](https://www.instagram.com/skupek02). I am happy to help with the install, free of charge. Tell me the head unit (CIC or NBT), its version and the car model, but do not send your `MFI` files or `fs0.img`.
 
 The installer screens are in Polish. The names you need are given below with their translation.
 
 ## 1. Check which head unit you have
 
-**Files for one head unit do not fit the other. Never mix them.**
+**The head unit matters, not the car model.** The same model could leave the factory with different head units. Files for one head unit do not fit the other. Never mix them.
 
 | | CIC High (e.g. E90) | NBT (e.g. F30) |
 |---|---|---|
@@ -132,12 +154,18 @@ The installer screens are in Polish. The names you need are given below with the
 | **Does not fit** | CIC Mid/Business (small screen), NBT, EVO | CIC, NBT EVO, EntryNav |
 | **Download** | [E90-Play-pendrive.zip](E90-CIC/E90-Play-pendrive.zip?raw=true) | [F30-Play-TEST-198.zip](F30-NBT/F30-Play-TEST-198.zip?raw=true) |
 | **Preview in a browser** | [E90-symulator.html](E90-CIC/E90-symulator.html) | [F30-symulator.html](F30-NBT/F30-symulator.html) |
-| **Instructions** | [E90](#e90-en) | [F30](#f30-en) |
+| **Instructions** | [CIC](#cic-en) | [NBT](#nbt-en) |
+
+File and folder names contain E90 and F30, but they mean the head unit: `E90` is the package for CIC High, `F30` is the package for NBT. Read the note "tylko do E90" (E90 only) inside the package the same way.
+
+Not sure which head unit you have? **Do not install anything**, ask first.
 
 Preview: download the file and open it in a browser. It installs nothing.
 
-<a name="e90-en"></a>
-## 2. Installing in an E90 (CIC High)
+Which cars this was tried in: [Tested](#tested).
+
+<a name="cic-en"></a>
+## 2. Installing on a CIC High head unit (e.g. E90)
 
 ### What you need
 1. **Coding:** `REMOTE_HMI = aktiv` and `SVS = aktiv` (BimmerCode, NCS Expert).
@@ -166,8 +194,8 @@ Then connect the iPhone to the glovebox port with a good, short cable and tap Tr
 | You don't want the assigned button, the volume bar or the start fix | Copy `przycisk.off`, `volbar.off` or `start.off` from `WYLACZNIKI` to `CPLSET` and install again |
 | You want to go back | Install the [authors' release](https://github.com/wdijahah/bmw-cic-mmi/releases), or choose **Odinstaluj CarPlay** (Uninstall) on the installer screen |
 
-<a name="f30-en"></a>
-## 3. Installing in an F30 (NBT)
+<a name="nbt-en"></a>
+## 3. Installing on an NBT head unit (e.g. F30)
 
 ### What you need
 1. **Coding:** `REMOTE_HMI` active in HU_NBT. Leave `TERMINAL_UI` as it is: switching it on turned the screen black in several cars.
@@ -209,13 +237,29 @@ Then hold **BACK**, press **OPTION** and open the settings, then the connections
 2. **iDrive works, CarPlay does not:** in the CarPlay menu open settings, system, about (`Ustawienia > System > Informacje`) and start the head unit from the other slot.
 3. **Nothing helps:** the head unit has to be flashed again with E-Sys by someone who does that.
 
-## 4. Who made what
+<a name="tested"></a>
+## 4. Tested
 
-Created by **Skupek02** · based on the **bmw-cic-mmi** engine (E90) and the **nbt-aacp** engine (F30).
+**The current packages in this repository have not been installed in any car yet.** The table shows what worked in my cars with other versions.
 
-- **E90 engine:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens and contributors.
-- **F30 engine:** [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), JayJay3071, nanaisu and contributors.
-- **Mine:** the tile installer screens, the E90 install scripts, the button assignment and start fix in the E90, the Polish texts and icons in the F30, the simulators.
+| Head unit | My car | What was tried in the car | Current package |
+|---|---|---|---|
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-3-E90`: **not tested**. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
+| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested | `F30-Play-TEST-198`: **not tested** |
+
+**What the engine authors report** (their releases, not my packages):
+- **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.
+- **NBT:** [owner reports](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md) by model and version, among them F10, F20, F30, F31, F32, F15 and F25.
+
+Did it work in your car, or not? Send me the model, head unit and version on Instagram and I will add it to the list.
+
+## 5. Who made what
+
+Created by **Skupek02** · based on the **bmw-cic-mmi** engine (CIC) and the **nbt-aacp** engine (NBT).
+
+- **CIC engine:** [wdijahah/bmw-cic-mmi](https://github.com/wdijahah/bmw-cic-mmi), josemalm32, jmalm, scrypt_tokens and contributors.
+- **NBT engine:** [valinet/nbt-aacp](https://github.com/valinet/nbt-aacp), JayJay3071, nanaisu and contributors.
+- **Mine:** the tile installer screens, the CIC install scripts, the button assignment and start fix for CIC, the Polish texts and icons for NBT, the simulators.
 
 **Noncommercial use only:** do not sell it and do not charge for installing it. Details and source code: [LICENCJE.md](LICENCJE.md).
 
