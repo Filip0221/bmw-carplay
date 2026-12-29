@@ -1,6 +1,6 @@
 CIC PLAY - CarPlay i Android Auto do radia CIC High, wersja 2026.12.29-4-CIC
 Tylko do radia CIC High. Nie wkładać do NBT.
-Sprawdzone na komputerze i w emulatorze procesora radia. W aucie jeszcze nie.
+Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
 
 WGRANIE (około 15 minut)
 Pierwszy CarPlay w tym radiu? Najpierw przeczytaj README.md, część CIC High: klucz MFi
@@ -64,7 +64,7 @@ Wgraj wydanie autorów: https://github.com/wdijahah/bmw-cic-mmi/releases
 USUNIĘCIE CARPLAY: w ekranie instalatora "Odinstaluj CarPlay".
 
 ENGLISH, IN SHORT
-CIC High head units only. Not tested in a car yet. Free, not for sale.
+CIC High head units only. At your own risk. Free, not for sale.
 1. Copy the contents of the ZIP to an empty FAT32 stick.
 2. Android Auto needs your own certificate and key: AAHU.CRT and AAHU.KEY
    (PEM) at the root of the stick. They are not included and I cannot

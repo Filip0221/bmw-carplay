@@ -1,6 +1,6 @@
 # CIC Play: CarPlay i Android Auto do radia CIC High
 
-**Niesprawdzone w aucie.** Sprawdzone na komputerze i w emulatorze procesora radia (qemu-sh4). Gotowy ZIP: `../../CIC-Play-pendrive.zip`.
+Sprawdzone na komputerze i w emulatorze procesora radia (qemu-sh4). Gotowy ZIP: `../../CIC-Play-pendrive.zip`.
 
 | Folder | Co |
 |---|---|

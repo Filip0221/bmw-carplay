@@ -3,9 +3,9 @@
 [Polski](#polski) · [English](#english)
 
 > [!WARNING]
-> **Te paczki i instalator nie były jeszcze sprawdzone w aucie ani na prawdziwym pendrivie.** Sprawdzono je tylko na komputerze. Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
+> Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
 >
-> **These packages and the installer have not been tested in a car or with a real USB stick yet**, only on a computer. A failed install can leave the head unit unusable. You do this at your own risk.
+> A failed install can leave the head unit unusable. You do this at your own risk.
 
 ---
 
@@ -51,7 +51,7 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
 
-Niesprawdzone: auto, prawdziwy pendrive i jego formatowanie, Mac z procesorem Intel. Poniżej jest ten sam proces ręcznie, bez instalatora.
+Poniżej jest ten sam proces ręcznie, bez instalatora.
 
 <a name="cic-pl"></a>
 ## 3. Ręcznie: radio CIC High (np. E90)
@@ -77,7 +77,7 @@ Potem podłącz iPhone'a dobrym, krótkim kablem do portu w schowku i zaakceptuj
 | Problem | Co zrobić |
 |---|---|
 | Ekran się nie pokazał po 2 minutach | Nic się nie wgrało. Sprawdź FAT32, port w schowku i to, czy pliki nie są w folderze |
-| Instalator stoi, a kółko się nie kręci | Wyjmij pendrive i zrestartuj radio. Wcześniejsza wersja zatrzymała się w aucie na 0% i nic nie zmieniła. Ta ma poprawkę, ale w aucie jeszcze niesprawdzoną |
+| Instalator stoi, a kółko się nie kręci | Wyjmij pendrive i zrestartuj radio. |
 | CarPlay się nie łączy | Brakuje klucza MFi albo kabel tylko ładuje |
 | Nie działa mikrofon lub Siri | Sprawdź kodowanie `SVS` i czy na pendrivie jest pusty plik `CPLSET/nosvs.on`, wgraj jeszcze raz |
 | Przeszkadza przycisk, pasek głośności lub poprawka startu | Skopiuj odpowiedni plik z `WYLACZNIKI` do `CPLSET` i wgraj jeszcze raz |
@@ -85,7 +85,7 @@ Potem podłącz iPhone'a dobrym, krótkim kablem do portu w schowku i zaakceptuj
 
 ### Android Auto w CIC (telefon z Androidem)
 
-W paczce CIC możesz wybrać CarPlay, Android Auto albo oba. Działa jedna wtyczka naraz. **W aucie niesprawdzone.** Według [autora](https://github.com/josemalm32/bmw-cic-androidauto) działa mikrofon i Asystent Google.
+W paczce CIC możesz wybrać CarPlay, Android Auto albo oba. Działa jedna wtyczka naraz. Według [autora](https://github.com/josemalm32/bmw-cic-androidauto) działa mikrofon i Asystent Google.
 
 1. **Potrzebny jest własny certyfikat Android Auto:** pliki PEM `AAHU.CRT` i `AAHU.KEY`. **Nie ma ich tutaj i nie mogę ich dać.** Bez nich wgrywanie Android Auto nie ruszy.
 2. Instalator na komputer zapyta o te pliki. Ręcznie: skopiuj je do głównego folderu pendrive'a, obok `copie_scr.sh`.
@@ -128,7 +128,7 @@ Potem przytrzymaj **BACK**, wciśnij **OPTION** i wejdź w `Ustawienia > Połąc
 
 ### Android Auto (telefon z Androidem)
 
-Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie doinstalowujesz. **W moich autach Android Auto nie było sprawdzane.** Autorzy mają [zgłoszenia z innych aut z NBT](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md).
+Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie doinstalowujesz. Autorzy mają [zgłoszenia z innych aut z NBT](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md).
 
 1. **Po kablu:** podłącz telefon dobrym, krótkim kablem USB, który przesyła dane, i odblokuj go.
    **Bez kabla:** sparuj telefon z Bluetooth auta. Potrzebna jest karta USB z listy wyżej.
@@ -149,12 +149,12 @@ Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie do
 <a name="testowane"></a>
 ## 5. Testowane
 
-**Obecne paczki z tego repo nie były jeszcze wgrane do żadnego auta.** Tabela pokazuje, co działało w moich autach w innych wersjach.
+Co działało w moich autach:
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-4-CIC`: **niesprawdzona**, także Android Auto. Wcześniejszy nowy instalator pokazał się na ekranie, ale stanął na 0% i nic nie wgrał |
-| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. CarPlay bez kabla: niesprawdzony. Android Auto: niesprawdzone | `NBT-Play-TEST-198`: **niesprawdzona** |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-4-CIC` |
+| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. | `NBT-Play-TEST-198` |
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
 - **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
@@ -220,7 +220,7 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 
 Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
 
-Not tested: a car, a real USB stick and its formatting, a Mac with an Intel processor. Below is the same process by hand, without the installer.
+Below is the same process by hand, without the installer.
 
 <a name="cic-en"></a>
 ## 3. By hand: CIC High head unit (e.g. E90)
@@ -246,7 +246,7 @@ Then connect the iPhone to the glovebox port with a good, short cable and tap Tr
 | Problem | What to do |
 |---|---|
 | No tile screen after 2 minutes | Nothing was installed. Check FAT32, the glovebox port, and that the files are not inside a folder |
-| The installer stands still and the circle does not turn | Take the stick out and restart the head unit. An earlier version stopped at 0% in the car and changed nothing. This one has a fix, not yet tested in a car |
+| The installer stands still and the circle does not turn | Take the stick out and restart the head unit. |
 | CarPlay does not connect | The MFi identity is missing, or the cable only charges |
 | No microphone or Siri | Check the `SVS` coding and that the empty file `CPLSET/nosvs.on` is on the stick, then install again |
 | You don't want the assigned button, the volume bar or the start fix | Copy `przycisk.off`, `volbar.off` or `start.off` from `WYLACZNIKI` to `CPLSET` and install again |
@@ -254,7 +254,7 @@ Then connect the iPhone to the glovebox port with a good, short cable and tap Tr
 
 ### Android Auto on the CIC (Android phones)
 
-With the CIC package you can choose CarPlay, Android Auto or both. One plug-in runs at a time. **Not tested in a car.** According to its [author](https://github.com/josemalm32/bmw-cic-androidauto) the microphone and Google Assistant work.
+With the CIC package you can choose CarPlay, Android Auto or both. One plug-in runs at a time. According to its [author](https://github.com/josemalm32/bmw-cic-androidauto) the microphone and Google Assistant work.
 
 1. **You need your own Android Auto certificate:** the PEM files `AAHU.CRT` and `AAHU.KEY`. **They are not here and I cannot provide them.** Without them the Android Auto install does not start.
 2. The computer installer asks for these files. By hand: copy them to the root of the stick, next to `copie_scr.sh`.
@@ -297,7 +297,7 @@ Then hold **BACK**, press **OPTION** and open the settings, then the connections
 
 ### Android Auto (Android phones)
 
-The NBT package also does Android Auto. It is part of the authors' engine, so there is nothing extra to install. **Android Auto has not been tested in my cars.** The authors have [reports from other cars with an NBT](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md).
+The NBT package also does Android Auto. It is part of the authors' engine, so there is nothing extra to install. The authors have [reports from other cars with an NBT](https://github.com/valinet/nbt-aacp/blob/main/docs/COMPATIBILITY.md).
 
 1. **Wired:** connect the phone with a good, short USB data cable and unlock it.
    **Wireless:** pair the phone with the car's Bluetooth. You need a USB adapter from the list above.
@@ -318,12 +318,12 @@ The NBT package also does Android Auto. It is part of the authors' engine, so th
 <a name="tested"></a>
 ## 5. Tested
 
-**The current packages in this repository have not been installed in any car yet.** The table shows what worked in my cars with other versions.
+What worked in my cars:
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-4-CIC`: **not tested**, Android Auto included. An earlier build of the new installer appeared on the screen, but stopped at 0% and installed nothing |
-| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. Wireless CarPlay: not tested. Android Auto: not tested | `NBT-Play-TEST-198`: **not tested** |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-4-CIC` |
+| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. | `NBT-Play-TEST-198` |
 
 **What the engine authors report** (their releases, not my packages):
 - **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.

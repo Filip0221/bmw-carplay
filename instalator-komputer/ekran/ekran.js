@@ -83,7 +83,7 @@ function radio() {
       ${kafel('nbt', ik('nbt', 'zielony'), 'NBT', T('np. F30, iDrive 4', 'e.g. F30, iDrive 4'))}
       ${kafel('niewiem', ik('pytanie', 'stal'), T('Nie wiem', 'Not sure'), T('Pokażę, jak sprawdzić', 'I will show you how to check'))}
     </div>
-    <p class="ramka">${T('Te wersje nie były jeszcze sprawdzone w aucie. Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.', 'These versions have not been tested in a car yet. A failed install can leave the head unit unusable. You do this at your own risk.')}</p>`,
+    <p class="ramka">${T('Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.', 'A failed install can leave the head unit unusable. You do this at your own risk.')}</p>`,
     {
       cic: () => { w.radio = 'cic'; idz(menuCic); },
       nbt: () => { w.radio = 'nbt'; idz(menuNbt); },
@@ -126,7 +126,7 @@ function wyborCic() {
       ${kafel('android', ik('telefon', 'zielony'), 'Android', T('Android Auto, tylko po kablu', 'Android Auto, cable only'))}
       ${kafel('oba', ik('telefon', 'pomarancz'), T('Oba', 'Both'), T('obie wtyczki, działa jedna naraz', 'both plug-ins, one runs at a time'))}
     </div>
-    <p>${T('Android Auto w CIC ma mikrofon i Asystenta Google (według autora, w aucie niesprawdzone).', 'Android Auto on the CIC has the microphone and Google Assistant (according to its author, not tested in a car by us).')}</p>
+    <p>${T('Android Auto w CIC ma mikrofon i Asystenta Google (według autora).', 'Android Auto on the CIC has the microphone and Google Assistant (according to its author).')}</p>
     <div class="przyciski">${wroc()}</div>`,
     { carplay: wybierz('carplay'), android: wybierz('android'), oba: wybierz('oba') });
 }

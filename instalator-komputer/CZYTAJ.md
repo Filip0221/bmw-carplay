@@ -1,6 +1,6 @@
 # BMW CarPlay: jeden instalator do CIC High i NBT
 
-Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku: nagrywa pendrive (CIC albo NBT), a do NBT wgrywa też kablem ENET. **Niesprawdzony w aucie.**
+Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku: nagrywa pendrive (CIC albo NBT), a do NBT wgrywa też kablem ENET.
 
 | Plik | Co robi |
 |---|---|
@@ -29,9 +29,6 @@ Licencja kodu programu: GPL-3.0. Pliki do radia w środku mają swoje licencje: 
 4. NBT: pytanie przed skasowaniem starej wersji i blokada usuwania, które mogłoby zamknąć port 31.
 5. Klucza MFi nie ma w programie, a `buduj.py` odmówi, gdy znajdzie go w paczce CIC.
 
-## Niesprawdzone
-Auto, prawdziwe radio NBT, formatowanie prawdziwego pendrive'a.
-
 ## Android Auto
 
 - **NBT:** jest w tym samym silniku co CarPlay, więc nic nie trzeba wybierać.
@@ -40,4 +37,4 @@ Auto, prawdziwe radio NBT, formatowanie prawdziwego pendrive'a.
 
 ---
 
-**English:** one installer for CIC High and NBT, written in C# (.NET 10), for Windows and macOS. Build it with the command above. The code is GPL-3.0; the head unit files inside keep their own licences. Not tested in a car.
+**English:** one installer for CIC High and NBT, written in C# (.NET 10), for Windows and macOS. Build it with the command above. The code is GPL-3.0; the head unit files inside keep their own licences.

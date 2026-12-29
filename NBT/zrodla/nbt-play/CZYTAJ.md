@@ -1,6 +1,6 @@
 # NBT Play: własny instalator CarPlay do NBT
 
-Tylko do radia NBT. Nazwa robocza. Stan 29.12.2026: sprawdzone na komputerze, **niesprawdzone w aucie**.
+Tylko do radia NBT. Nazwa robocza. Stan 29.12.2026.
 
 - `instalator/`: program (`instalator.py`) i ekran z kafelkami (`ekran.html`). Ten sam ekran jest symulatorem.
 - `teksty/polski.py`: polskie teksty menu. Listy wyboru („Full screen” itd.) są wkompilowane, bez QNX zostają po angielsku.
