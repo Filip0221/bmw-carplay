@@ -80,7 +80,7 @@ function wyglad(){const t=(v,n,o)=>kafel('t-'+v,ik('logi',v==='oryginalne'?'#787
  const i=(v,o)=>kafel('i-'+v,`<span class="ik"><img src="${IKONY[v-1]}" alt=""></span>`,'Ikona '+v,o,opcje.ikona===v);
  const a={w:menu,p:lista};['polskie','bez-ogonkow','oryginalne'].forEach(v=>a['t-'+v]=()=>{opcje.teksty=v;zapisz();wyglad()});['1','2','3'].forEach(v=>a['i-'+v]=()=>{opcje.ikona=v;zapisz();wyglad()});
  pokaz(`<h1>Teksty w menu radia</h1><div class="kafle">${t('polskie','Polskie','ą, ę, ł')}${t('bez-ogonkow','Bez ogonków','gdy litery się psują')}${t('oryginalne','Oryginalne','angielskie')}</div>
- <h1>Ikona auta w CarPlay</h1><div class="kafle">${i('1','kierownica')}${i('2','napis F30')}${i('3','droga')}</div>
+ <h1>Ikona auta w CarPlay</h1><div class="kafle">${i('1','kierownica')}${i('2','napis NBT')}${i('3','droga')}</div>
  <div class="przyciski"><button class="p g" data-id="w">Gotowe</button><button class="p" data-id="p">Pokaż teksty</button></div>`,a)}
 const bezOg=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L');
 function lista(){pokaz(`<h1>Teksty w radiu</h1><p>Nazwy na listach wyboru, na przykład „Full screen”, zostają po angielsku.</p><div class="lista" tabindex="0"><table><tr><th>Było</th><th>Będzie</th></tr>${TEKSTY.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(opcje.teksty==='oryginalne'?a:opcje.teksty==='polskie'?b:bezOg(b))}</td></tr>`).join('')}</table></div><button class="p" data-id="w" data-start>Wróć</button>`,{w:wyglad})}
