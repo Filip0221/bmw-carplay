@@ -1,0 +1,25 @@
+CO JEST CZYJE
+
+Napisane od nowa (Skupek02):
+- instalatory: INSTMENU/start.sh, wspolne.sh, cpl.sh, uninstall.sh i copie_scr.sh
+- wygląd ekranu instalatora (kafelki, teksty, czcionki, postęp)
+- przypisywanie przycisku i poprawka startu
+- symulator, testy i skrypt budowania
+
+Autorów (wdijahah/bmw-cic-mmi i współautorzy), bez zmian albo z małymi zmianami:
+- silnik CarPlay: CPL/libcicplay.so, CPPlugin.so, auxsrc, cicaalive, dspload, h264blob*.bin
+- strona Apple CarPlay w menu radia (dochodzi jeden wiersz: "Przypisz przycisk")
+- pasek głośności: CPL/volbar (PR 360)
+- obsługa gałki w ekranie instalatora (instmenu, josemalm32 i scrypt_tokens)
+- STARE-INSTALATORY
+
+W silniku zmienione jest tylko to: przypisany przycisk pyta nas przed radiem, powrót na ekran CarPlay po starcie, wiersz
+"Przypisz przycisk" w menu. Reszta jest nietknięta.
+
+Nazwy copie_scr.sh, jego miejsca i kodowania nie da się zmienić: radio
+szuka dokładnie takiego pliku.
+
+Licencje: LICENSE i NOTICE (GPL v3), INSTMENU-LICENSE.md i INSTMENU-NOTICE.md
+(PolyForm Noncommercial: nie wolno na tym zarabiać), czcionka Inter:
+INSTMENU-CZCIONKA-OFL.txt.
+Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)

@@ -1,0 +1,34 @@
+# Licencje i kod źródłowy / Licences and source code
+
+**PL:** To zbiór części na różnych licencjach. Całość można udostępniać za darmo, z zachowaniem podpisów i licencji. Nie wolno na niej zarabiać.
+**EN:** This is a collection of parts under different licences. It may be shared free of charge with all notices and licences kept. Commercial use is not allowed.
+
+| Część / Part | Licencja / Licence | Kod / Source |
+|---|---|---|
+| E90: silnik CarPlay / CarPlay engine (`libcicplay.so`, `CPPlugin.so`, `auxsrc`, `volbar`), skrypty / scripts, `h264blob*.bin` | GPL-3.0 | [E90-CIC/zrodla/silnik](E90-CIC/zrodla/silnik), [instalator-e90](E90-CIC/zrodla/instalator-e90) |
+| E90: `cicaalive`, `dspload` | PolyForm Noncommercial 1.0.0 | [silnik/cpl/src/dsp](E90-CIC/zrodla/silnik/cpl/src/dsp) |
+| E90: ekran instalatora / installer screen (`instmenu`) | PolyForm Noncommercial 1.0.0, czcionka / font Inter: OFL 1.1 | [ekran-instalatora-kafelki](E90-CIC/zrodla/ekran-instalatora-kafelki) |
+| E90: firmware Realtek (`CPL/fw`) | licencja Realtek / Realtek licence | [silnik/com/wireless/realtek](E90-CIC/zrodla/silnik/com/wireless/realtek) |
+| F30: silnik nbt-aacp 2026.12.29.198 / engine | PolyForm Noncommercial 1.0.0, części / parts GPL-3.0 | [pełny kod autorów / authors' full source](F30-NBT/zrodla/nbt-aacp-2026.12.29.198-cc85eb36-kod.tar.gz), tag [`v2026.12.29.198-cc85eb36`](https://github.com/valinet/nbt-aacp/tree/v2026.12.29.198-cc85eb36) |
+| F30: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0 | [f30-play](F30-NBT/zrodla/f30-play) |
+
+Pełne teksty licencji i spis cudzych składników są w każdym ZIP-ie: `NOTICE`, `LICENSE`, `*-LICENSE.md` (E90) oraz `NOTICE.md`, `LICENSE.txt`, `LICENSE-GPL-3.0.txt` (F30).
+The full licence texts and the list of third-party components are in each ZIP, in the files named above.
+
+Required Notice: Copyright (c) 2026 josemalm32 (https://github.com/josemalm32)
+Required Notice: Install menu by jmalm and scrypt_tokens
+Required Notice: Copyright (c) 2026 the NBT Android Auto contributors
+Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
+
+## Zmiany względem oryginałów / Changes to the originals (28-29.12.2026)
+
+- **E90:** nowy ekran i skrypty instalatora, przypisywanie przycisku, poprawka startu, wybór telefonu, pasek głośności autorów (PR 360), własna ikona. Łatki / patches: [e90-play/zmiany](E90-CIC/zrodla/e90-play/zmiany).
+- **F30:** nowy ekran instalatora, polskie teksty, własne ikony. Programy radia bez zmian / head unit programs unchanged.
+
+## Czego tu nie ma / Not included
+
+- Oprogramowania BMW, obrazu radia i klucza MFi firmy Apple. / BMW software, head unit images or Apple MFi identities.
+- Paczka F30 zawiera testowy certyfikat Android Auto (`cert.pem`, `key.pem`), taki sam jak w publicznych wydaniach autorów. / The F30 package has the Android Auto test certificate from the authors' public releases.
+- Biblioteki pobierane przy budowaniu E90 (mbed TLS, FAAD2, lwIP, Monocypher): adresy i dokładne wersje są w / libraries fetched by the E90 build, with exact versions, are in [buduj.py](E90-CIC/zrodla/e90-play/buduj.py).
+
+BMW, iDrive, Apple, CarPlay, Android Auto: znaki towarowe ich właścicieli / trademarks of their owners.

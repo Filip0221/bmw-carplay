@@ -1,0 +1,1547 @@
+diff --git a/NOTICE b/NOTICE
+old mode 100755
+new mode 100644
+index d4e4b6f..ce7a0ec
+--- a/NOTICE
++++ b/NOTICE
+@@ -1,7 +1,7 @@
+ CPL-CIC_Plugin
+ Copyright (C) 2026 CPL-CIC_Plugin contributors
+ 
+-CPL-CIC_Plugin (CPPlugin.so, libcicplay.so, auxsrc, installer scripts: cpl/)
++CPL-CIC_Plugin (CPPlugin.so, libcicplay.so, auxsrc, volbar, installer scripts: cpl/)
+ and the DM642 DSP c64avc H.264 decoder/shim blobs (com/c64avc/) are licensed
+ under the GNU General Public License, version 3 (cpl/LICENSE and
+ com/c64avc/LICENSE; LICENSE in the release zip), except for the separately
+diff --git a/cpl/README.md b/cpl/README.md
+old mode 100755
+new mode 100644
+index 7781d50..3cf1663
+--- a/cpl/README.md
++++ b/cpl/README.md
+@@ -35,6 +35,25 @@ The stick is `out/usb/` (copy its contents to the root of a FAT32 stick); `out/c
+ without the MFi identity, and `out/cic_cpl-recovery.zip` is a stick that uninstalls CarPlay. `--no-blob` builds
+ without the DSP decoder blobs (the TI tools are then not needed).
+ 
++### With GCC 13 instead of the QNX SDK (optional)
++
++With `QNX6_SH4` set to its directory, the build uses the public [ubis/qnx6-sh4-toolchain](https://github.com/ubis/qnx6-sh4-toolchain)
++(GCC 13), which needs no QNX licence. It needs release 13.5.0-2 or newer: older ones lack declarations our sources use.
++Without `QNX6_SH4` the build uses QNX's gcc 3.3.5 as before.
++The DSP decoder still needs the TI tools, so this builds a stick without it, in `cpl/out/usb/`:
++
++```bash
++docker run --rm --platform linux/amd64 -v "$PWD:/cic-repo" -v /path/to/icons:/icons:ro -w /cic-repo \
++    -e QNX6_SH4=/opt/qnx6-sh4 -e ICONS_DIR=/icons \
++    ghcr.io/ubis/qnx6-sh4-toolchain:13.5.0-2 \
++    python3 cpl/tools/build.py --no-blob
++```
++
++Don't install this stick: the installer removes the decoder from the CIC when the stick has none, and CarPlay then has no picture.
++
++Experimental: a build from this repository with GCC 13 has run in one car so far, for a short time. `build.py` refuses a stick whose files
++name the repository's directory, so mount it under a name that is in no source file (`/src` is).
++
+ ## Supported HmiMain builds
+ 
+ | HmiMain build                             | Date       | DSP image | Status |
+@@ -125,7 +144,7 @@ touches; if it cannot be written, the mark stays on the choice before.
+ ## Settings on the CIC (Settings button)
+ 
+ The CarPlay page has four buttons, Connect, Disconnect, Phones and **Settings**, then a blank line and the status line
+-("Waiting" while there is nothing else to say). Settings opens a page with three rows, each with BMW's own checkbox, and
++("Waiting" while there is nothing else to say). Settings opens a page with four rows, each with BMW's own checkbox, and
+ the **Dark mode** row (see [Dark mode](#dark-mode)): pushing a checkbox row switches it on or off, and the page stays
+ open. Back goes to the CarPlay page:
+ 
+@@ -134,13 +153,14 @@ open. Back goes to the CarPlay page:
+ | Logging | `logs.on` (on) | `plugin.log` at once, the session's logs (`cicplay.log` and the rest) from the next Connect |
+ | Auto-open | `autostart.off` (off) | at once |
+ | CIC messages | `popups.on` (on) | the next time CarPlay is shown (see [below](#cic-messages-over-carplay)) |
++| Volume bar | `volbar.off` (off) | at once (see [below](#volume-bar)) |
+ 
+ The tick is how the setting really is: if its file cannot be written or removed, the setting and its tick stay as they
+ were and the line under the rows says "Not saved". If auto-open cannot run, its row says why: "Auto-open (crash)",
+ "(noHMI)", "(noUSB)" or "(pause)"; after a crash and while paused its tick is off. Auto-open is the
+ same switch as **Auto-open** in the install menu's **Config**. Everything else is set from the stick (the install menu or
+-[`CPLSET/`](#settings-on-the-stick-cplset)). A stick installed later also sets these three: `autostart.off` as the stick
+-has it, `logs.on` and `popups.on` only when the stick has them.
++[`CPLSET/`](#settings-on-the-stick-cplset)). A stick installed later also sets these four: `autostart.off` as the stick
++has it, `logs.on`, `popups.on` and `volbar.off` only when the stick has them.
+ 
+ The page is a plain RHMI state. Its rows are `checkbox` components: `model` is a `raBoolModel` (the tick, sent with
+ `PluginApp::updateModel(unsigned, bool)`), `textModel` the text. HmiMain does not move the tick when a row is pushed, it
+@@ -170,6 +190,7 @@ have is removed from the CIC, but not `nosvs.on` on a CIC without the voice cont
+ | `logs.on` | **Logging**, see [Settings](#settings-on-the-cic-settings-button). The stick has one | off |
+ | `autostart.off` | **Auto-open** off, see [Settings](#settings-on-the-cic-settings-button). A stick without it turns Auto-open on | Auto-open on |
+ | `popups.on` | [CIC messages over CarPlay](#cic-messages-over-carplay) | off |
++| `volbar.off` | **Volume bar** off, see [Volume bar](#volume-bar) | Volume bar on |
+ | `apnnav.on` | the experimental navigation prompts on Asian CICs, see [Troubleshooting](#troubleshooting) | off |
+ | `nosvs.on` | makes the CIC act as if its voice control FSC (`00170001.swt`) were there; the `SVS` coding is still needed. The installer creates it by itself on a CIC without that file (`CPLINSTALL.TXT`: `SVS_FSC_MISSING`, then `SWITCH_AUTO nosvs.on`, or `SWITCH_KEEP nosvs.on` when an empty one is there already) | off |
+ | `switches.list` | file names, one per line, that follow the stick both ways as above. Without it `maxfps.txt` and `autostart.off` are not copied at all | (stays on the stick) |
+@@ -188,6 +209,20 @@ fills the whole screen. Off by default.
+ To turn it on, tick **CIC messages** in CarPlay's [Settings](#settings-on-the-cic-settings-button), or put an empty file
+ `popups.on` in `CPLSET/` on the stick before installing.
+ 
++## Volume bar
++
++The CIC shows the volume for 3 seconds after it changes: over CarPlay, the iDrive menus and films, but not over a camera or
++PDC. Muted, it shows a crossed loudspeaker. On by default; to turn it off, untick **Volume bar** in CarPlay's
++[Settings](#settings-on-the-cic-settings-button), or put an empty file `volbar.off` in `CPLSET/` on the stick before
++installing.
++
++`libcicplay.so` is told of each change by HmiMain; it is loaded at the CIC's start for this also with Auto-open off. The
++picture is drawn by a small program of its own, `volbar`, on a hardware layer nobody uses. Over CarPlay it is dark
++while [Dark mode](#dark-mode) has CarPlay dark, otherwise light: also with **Never**, when the iPhone's own look is not
++known. If the CIC does not get through its start twice in a row with it, the setting is switched off.
++In a HmiMain that is not in the [table](#supported-hmimain-builds) and in `B0909-500-0920E` nothing is hooked, and the row says
++"Volume bar (noHMI)".
++
+ ## Languages
+ 
+ The CarPlay page follows the language set on the CIC: the button labels, the settings page with its title and the
+diff --git a/cpl/installer/cpl_install.sh b/cpl/installer/cpl_install.sh
+old mode 100755
+new mode 100644
+index 571bed4..bb859b1
+--- a/cpl/installer/cpl_install.sh
++++ b/cpl/installer/cpl_install.sh
+@@ -3,7 +3,7 @@
+ # CHANGED (1 when anything was installed; copie_scr.sh then reboots once). An error stops the rest of this part
+ # (CPL_INSTALL_STOPPED, CPL_FAILED=1). prog "<pct> <text>" reports each step (copie_scr.sh's: the install menu's bar).
+ #
+-#   HDD   /mnt/hbdebug/cpl         : auxsrc, libcicplay.so, CPPlugin.xml, mfi/certificate.p7b + identity.pk8 (from the stick's MFI/)
++#   HDD   /mnt/hbdebug/cpl         : auxsrc, volbar, libcicplay.so, CPPlugin.xml, mfi/certificate.p7b + identity.pk8 (from the stick's MFI/)
+ #   HDD   /mnt/hbdebug/cpl/icons   : OEM exit icon PNGs + optional label.txt (from the stick's ICONS/, if present)
+ #   HDD   /mnt/hbdebug/cpl         : cicaalive, dspload, h264blob.bin and dvd_dm642_cpl.bin (cpl_dsp below)
+ #   flash Plugins/CPL              : CPPlugin.so .manifest
+@@ -17,14 +17,15 @@
+ #         provides its own CPLSET/nosvs.on.
+ # The AirPlay/lockdown state in /mnt/hbdebug/cpl/state is never touched.
+ 
+-# Switch files the stick sets. logs.on, name.txt, drive.txt, buttons.txt, offdelay.txt, popups.on and apnnav.on are
++# Switch files the stick sets. logs.on, name.txt, drive.txt, buttons.txt, offdelay.txt, popups.on, volbar.off and apnnav.on are
+ # only ever set from the stick, never removed (drive.txt: 0 LHD, 1 RHD; buttons.txt: button remappings; offdelay.txt:
+ # seconds from the car switched off to CarPlay's disconnect; without one on the stick the car keeps what it has).
+ # popups.on: the CIC's popups over a full-screen CarPlay (README, "CIC messages over CarPlay"); also switched on the
+ # CarPlay page's Settings, whose choice a stick without it keeps.
++# volbar.off: no volume bar (README, "Volume bar"); on the Settings page too, as popups.on.
+ # apnnav.on: experimental opt-in switch to patch apnnav in RAM for 0x58 navigation prompts (README); also switched in
+ # the install menu's Config, whose choice a stick without it keeps.
+-CPL_SET_ONLY="logs.on name.txt drive.txt buttons.txt offdelay.txt popups.on apnnav.on"
++CPL_SET_ONLY="logs.on name.txt drive.txt buttons.txt offdelay.txt popups.on volbar.off apnnav.on"
+ CPL_SWITCHES="nosvs.on"
+ [ -f "$USB/CPLSET/switches.list" ] && CPL_SWITCHES="$CPL_SWITCHES $(cat "$USB/CPLSET/switches.list")"
+ 
+@@ -189,6 +190,7 @@ cpl_install() {
+     inst "$CPAY/libcicplay.so" "$CDIR/libcicplay.so" 644 || return 1
+     inst "$CPAY/CPPlugin.xml" "$CDIR/CPPlugin.xml" 644 || return 1
+     inst "$CPAY/auxsrc" "$CDIR/auxsrc" 755 || return 1
++    inst "$CPAY/volbar" "$CDIR/volbar" 755 || return 1
+     # The MFi identity, from the stick's MFI/: certificate.p7b and identity.pk8 (the key, PKCS#8 DER).
+     MFI="$USB/MFI"
+     if [ -f "$MFI/certificate.p7b" ] && [ -f "$MFI/identity.pk8" ]; then
+diff --git a/cpl/src/cic/cpl_i18n.h b/cpl/src/cic/cpl_i18n.h
+old mode 100755
+new mode 100644
+index e1cac61..da35fb4
+--- a/cpl/src/cic/cpl_i18n.h
++++ b/cpl/src/cic/cpl_i18n.h
+@@ -186,20 +186,20 @@ static const struct cpl_tr kCplTr[] = {
+ /* Group 3, only in libcicplay.so: the settings page (the Settings button). Laid out like group 1: a line per
+  * language (en de fr it es nl pt pl ru zh-Hans), CPL_S_WORDS words on each, in CPL_S_* order, separated by '|'. */
+ enum {
+-    CPL_S_LOGS, CPL_S_AUTO, CPL_S_POPUPS, CPL_S_NOT_SAVED, CPL_S_CRASH, CPL_S_NO_HMI, CPL_S_NO_USB, CPL_S_PAUSE, CPL_S_WORDS
++    CPL_S_LOGS, CPL_S_AUTO, CPL_S_POPUPS, CPL_S_NOT_SAVED, CPL_S_CRASH, CPL_S_NO_HMI, CPL_S_NO_USB, CPL_S_PAUSE, CPL_S_VOLBAR, CPL_S_WORDS
+ };
+ static const char kCplSetWords[] =
+     CPL_MSG_S_LOGS "|" CPL_MSG_S_AUTO "|" CPL_MSG_S_POPUPS "|" CPL_MSG_S_NOT_SAVED "|"
+-    CPL_MSG_AUTO_CRASH "|" CPL_MSG_AUTO_NO_HMI "|" CPL_MSG_AUTO_NO_USB "|" CPL_MSG_AUTO_PAUSE "\n"   /* en */
+-    "Protokolle|Autostart|CIC-Meldungen|Nicht gespeichert|Absturz|HMI fehlt|USB fehlt|Pause\n"   /* de */
+-    "Journaux|Ouverture auto|Messages CIC|Non enregistré|plantage|HMI absent|USB absent|pause\n"   /* fr */
+-    "Registri|Avvio automatico|Messaggi CIC|Non salvato|errore|HMI assente|USB assente|pausa\n"   /* it */
+-    "Registros|Autoinicio|Mensajes CIC|No guardado|bloqueo|HMI ausente|USB ausente|pausa\n"   /* es */
+-    "Logbestanden|Auto-openen|CIC-meldingen|Niet opgeslagen|crash|HMI ontbreekt|USB ontbreekt|pauze\n"   /* nl */
+-    "Registos|Início auto|Mensagens CIC|Não guardado|falha|HMI ausente|USB ausente|pausa\n"   /* pt */
+-    "Logi|Autostart|Komunikaty CIC|Nie zapisano|awaria|brak HMI|brak USB|pauza\n"   /* pl */
+-    "Логи|Автооткрытие|Сообщения CIC|Не сохранено|сбой|нет HMI|нет USB|пауза\n"   /* ru */
+-    "日志|自动启动|CIC消息|未保存|崩溃|无HMI|无USB|暂停\n";   /* zh-Hans */
++    CPL_MSG_AUTO_CRASH "|" CPL_MSG_AUTO_NO_HMI "|" CPL_MSG_AUTO_NO_USB "|" CPL_MSG_AUTO_PAUSE "|" CPL_MSG_S_VOLBAR "\n"   /* en */
++    "Protokolle|Autostart|CIC-Meldungen|Nicht gespeichert|Absturz|HMI fehlt|USB fehlt|Pause|Lautstärkeanzeige\n"   /* de */
++    "Journaux|Ouverture auto|Messages CIC|Non enregistré|plantage|HMI absent|USB absent|pause|Barre de volume\n"   /* fr */
++    "Registri|Avvio automatico|Messaggi CIC|Non salvato|errore|HMI assente|USB assente|pausa|Barra del volume\n"   /* it */
++    "Registros|Autoinicio|Mensajes CIC|No guardado|bloqueo|HMI ausente|USB ausente|pausa|Barra de volumen\n"   /* es */
++    "Logbestanden|Auto-openen|CIC-meldingen|Niet opgeslagen|crash|HMI ontbreekt|USB ontbreekt|pauze|Volumebalk\n"   /* nl */
++    "Registos|Início auto|Mensagens CIC|Não guardado|falha|HMI ausente|USB ausente|pausa|Barra de volume\n"   /* pt */
++    "Logi|Autostart|Komunikaty CIC|Nie zapisano|awaria|brak HMI|brak USB|pauza|Pasek głośności\n"   /* pl */
++    "Логи|Автооткрытие|Сообщения CIC|Не сохранено|сбой|нет HMI|нет USB|пауза|Шкала громкости\n"   /* ru */
++    "日志|自动启动|CIC消息|未保存|崩溃|无HMI|无USB|暂停|音量条\n";   /* zh-Hans */
+ 
+ /* Appends settings word (CPL_S_*) in lang to out (at most cap - 1 bytes in all); returns the new length. */
+ static unsigned cpl_set_put(char *out, unsigned len, unsigned cap, int word, int lang) {
+diff --git a/cpl/src/cic/cpl_messages.h b/cpl/src/cic/cpl_messages.h
+old mode 100755
+new mode 100644
+index d959fe8..848c3b2
+--- a/cpl/src/cic/cpl_messages.h
++++ b/cpl/src/cic/cpl_messages.h
+@@ -41,6 +41,7 @@
+ #define CPL_MSG_S_LOGS "Logging"
+ #define CPL_MSG_S_AUTO "Auto-open"
+ #define CPL_MSG_S_POPUPS "CIC messages" /* the CIC's popups over CarPlay (popups.on) */
++#define CPL_MSG_S_VOLBAR "Volume bar" /* volbar.off */
+ #define CPL_MSG_S_NOT_SAVED "Not saved"
+ /* Why auto-open does not run, after its name: "Auto-open (crash)" */
+ #define CPL_MSG_AUTO_CRASH "crash" /* crashed during an auto start */
+diff --git a/cpl/src/cic/cpl_paths.h b/cpl/src/cic/cpl_paths.h
+old mode 100755
+new mode 100644
+index 648f89a..42c88f9
+--- a/cpl/src/cic/cpl_paths.h
++++ b/cpl/src/cic/cpl_paths.h
+@@ -304,6 +304,12 @@
+  * 410 is put in TUI full screen meanwhile (cpl_hmi.cpp, fs_request). Read when CarPlay is shown. */
+ #define CPL_POPUPS_ON CPL_DIR "/popups.on"
+ 
++/* The volume is shown for 3 s after each change (volbar_hook.c). Switch: volbar.off (Volume bar on the Settings page) = not.
++ * CPL_VOLBAR_MARK is only there while that starts: found at two starts in a row, it is switched off. */
++#define CPL_VOLBAR CPL_DIR "/volbar"
++#define CPL_VOLBAR_OFF CPL_DIR "/volbar.off"
++#define CPL_VOLBAR_MARK CPL_DIR "/volbar.run"
++
+ /* Native 1280x480 route, the only CarPlay video route: the phone is offered
+  * 1280x480 (one 1280x480 view area, CPL_WIDE_MM_W x CPL_WIDE_MM_H), and the DSP writes YCbCr 4:2:2 into surfaces of our own on
+  * hardware layer L1 (gf 6), which converts to RGB itself. A Connect is refused
+diff --git a/cpl/src/cic/volbar.h b/cpl/src/cic/volbar.h
+new file mode 100644
+index 0000000..655c397
+--- /dev/null
++++ b/cpl/src/cic/volbar.h
+@@ -0,0 +1,29 @@
++/* The volume bar ("Volume bar" on the Settings page): what libcicplay inside HmiMain (volbar_hook.c) and the bar's own
++ * process (src/volbar/volbar.c) share, and the calls the plugin makes. */
++#ifndef CIC_VOLBAR_H
++#define CIC_VOLBAR_H
++
++#include <semaphore.h>
++
++#define VOLBAR_SHM "/cpl_volbar"
++#define VOLBAR_MAGIC 0x31424c56u
++#define VOLBAR_APP 60               /* in HmiMain's application manager: the application in front (the camera guard reads it too) */
++
++struct volbar_shared {
++    volatile unsigned magic;
++    sem_t sem;                      /* posted when something below has changed */
++    volatile unsigned shows;        /* how often the bar was to be shown: another number, show it */
++    volatile int level, top;        /* what it shows, 0 = muted or no volume */
++    volatile int dark;              /* CarPlay is dark ("Dark mode") */
++    volatile int quit;              /* the bar's process is to end */
++    volatile unsigned pid, app_at, app_vptr;   /* HmiMain and its application manager, for the bar to read; app_at 0: not found */
++};
++
++/* HMI thread, neither ever waits. start: does nothing while it runs. log: one line to plugin.log. */
++void volbar_start(int (*log)(const char *line));
++void volbar_stop(void);
++
++/* cpl_hmi.cpp (Dark mode): 1 when CarPlay was told to be dark, 0 when light or not known. */
++int cpl_hmi_dark(void);
++
++#endif
+diff --git a/cpl/src/cic/volbar_hook.c b/cpl/src/cic/volbar_hook.c
+new file mode 100644
+index 0000000..d08320d
+--- /dev/null
++++ b/cpl/src/cic/volbar_hook.c
+@@ -0,0 +1,489 @@
++/* The volume bar's part inside HmiMain (libcicplay): is told of the volume and of mute by HmiMain itself, and wakes the
++ * bar's process (src/volbar/volbar.c), which draws. Nothing is polled.
++ *
++ * HmiMain has one object per value (CPxyAudioMaster::CVolumeActual and others). A value comes in through entry 8 of the
++ * object's vtable. That entry is replaced by hook(), which calls HmiMain's own function first.
++ *
++ * No addresses of a build in here: the classes are found by name, and an entry is only replaced when the class has the same
++ * base as CPxyVehicle::CDippedBeam (entries 5 and 15 are the base's own). That one is only read: "Dark mode" needs its
++ * entry 8, and CDayNight_ChangeOver's, as HmiMain made them.
++ *
++ * HmiMain does not ask the car for the volume (seen on a CIC: no message until asked, then each step within a few ms). So
++ * its object is looked for once and asked to report changes (entry 15, HmiMain's own function), on the HMI thread: hook()
++ * does it when some value comes in, the car's speed for one. It asks again when the values were silent for a while or the
++ * proxy was not connected, as after the car slept. */
++#include <devctl.h>
++#include <dlfcn.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <process.h>
++#include <pthread.h>
++#include <sched.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/procfs.h>
++#include <sys/wait.h>
++#include <time.h>
++#include <unistd.h>
++
++#include "cpl_paths.h"
++#include "volbar.h"
++
++#define E_ADD 5
++#define E_IN 8
++#define E_NOTIFY 15
++#define AT_PROXY 20                 /* in the object: the proxy it was added to */
++#define AT_FN 28
++#define AT_VALID 100
++#define PROXY_LINK 52
++#define PROXY_STATE 88              /* 0 = not connected; connected is 2 on B1107-501-1123S, 1 on B1003-500-0947B */
++#define TABLE_COUNT 116             /* the connection table's object: how many, and where (8 bytes each, id first) */
++#define TABLE_ENTRIES 132
++#define MUTE_ID 0x08                /* listed next to the source while muted */
++#define OP_STATUS 12                /* MOST: the value */
++#define TOP_DEFAULT 60              /* the highest volume seen; a higher one moves it */
++#define SILENT_MS 5000              /* no value for so long: the car may have slept, ask again */
++#define ASK_GAP_MS 3000
++#define EARLY_GAP_MS 1000           /* until it was asked once: the proxy may not be connected yet */
++#define NO_ANSWER_MS 8000           /* asked, and never a value: again (it comes within some ms) */
++#define ANSWER_MS 2000
++#define WATCH_MS 15000              /* HmiMain still alive so long after it was asked: that was fine */
++
++typedef int (*in_fn)(void *, void *);
++typedef int (*notify_fn)(void *);
++
++/* The volume, the audio connections, and values that come in all the time: they only lend the HMI thread, for asking. */
++enum { K_VOLUME, K_TABLE, K_KINDS, K_ALL = K_KINDS + 4 };
++static const char *const k_class[K_ALL] = {
++    "_ZTVN15CPxyAudioMaster13CVolumeActualE", "_ZTVN20CPxyConnectionMaster27CHighSyncConnectionTableExtE",
++    "_ZTVN11CPxyVehicle9CCarSpeedE", "_ZTVN11CPxyVehicle10CCarSpeed2E",
++    "_ZTVN11CPxyVehicle13CEngineStatusE", "_ZTVN11CPxyVehicle8CMileageE"};
++static struct { uintptr_t vptr, *slot; in_fn orig; volatile uintptr_t object; } H[K_ALL];
++
++static struct volbar_shared *S;
++static int (*g_log)(const char *);
++static pthread_mutex_t g_state = PTHREAD_MUTEX_INITIALIZER;     /* g_on, g_thread, the vtables' entries */
++static int g_on, g_thread;
++static pthread_mutex_t g_in = PTHREAD_MUTEX_INITIALIZER;        /* the values below; held for a few instructions */
++static volatile int g_may_ask, g_asked, g_seen;
++
++static unsigned now_ms(void)
++{
++    struct timespec t;
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return (unsigned)t.tv_sec * 1000u + (unsigned)t.tv_nsec / 1000000u;
++}
++
++/* ---------------- HMI thread: no files, no waiting for anybody ---------------- */
++static int readable(uintptr_t a) { return a >= 0x07000000u && a < 0x70000000u && !(a & 3); }
++static uintptr_t word(uintptr_t a) { return *(volatile uintptr_t *)a; }
++
++static void show(int level)
++{
++    S->level = level;
++    S->dark = cpl_hmi_dark();
++    ++S->shows;
++    sem_post(&S->sem);
++}
++
++/* Turned on at 0 or at the top, the car sends the same value again, to each of HmiMain's objects (seen in a drive's log:
++ * more than one round there, one round everywhere else). So an object that gets the value a second time means the knob,
++ * unless we have just asked. */
++static unsigned g_ask_ms;
++static int turned_on(uintptr_t self, int volume, int changed)
++{
++    static uintptr_t had[8];
++    static unsigned n;
++    unsigned i;
++    if (changed)
++        n = 0;
++    for (i = 0; i < n && had[i] != self; ++i) {}
++    if (i == n) {
++        if (n < sizeof had / sizeof had[0])
++            had[n++] = self;
++        return 0;
++    }
++    had[0] = self;
++    n = 1;                          /* a new round */
++    return (volume == 0 || volume == S->top) && !(g_asked && now_ms() - g_ask_ms < ANSWER_MS);
++}
++
++static int g_volume = -1, g_muted = -1;        /* -1 not known yet: the first is what it was, not a change */
++static void volume_in(uintptr_t self, int v)
++{
++    int was = g_volume, again = turned_on(self, v, v != was);
++    g_volume = v;
++    if (v > S->top)
++        S->top = v;
++    if (was >= 0 && (v != was || again))
++        show(v == was && g_muted == 1 ? 0 : v);
++}
++
++static void table_in(uintptr_t self)
++{
++    uintptr_t a = word(self + TABLE_ENTRIES);
++    int n = *(volatile unsigned char *)(self + TABLE_COUNT), i, muted = 0, was = g_muted;
++    if (!word(self + AT_VALID) || !readable(a))
++        return;
++    for (i = 0; i < n; ++i)
++        muted |= *(volatile unsigned short *)(a + 8 * i) == MUTE_ID;
++    g_muted = muted;
++    if (was >= 0 && muted != was && g_volume >= 0)
++        show(muted ? 0 : g_volume);
++}
++
++/* The volume's proxy: its state, 0 if it is not connected; -1: the object is not what it was. */
++static int proxy_state(void)
++{
++    uintptr_t o = H[K_VOLUME].object, p;
++    if (!o || word(o) != H[K_VOLUME].vptr || !readable(p = word(o + AT_PROXY)))
++        return -1;
++    return word(p + PROXY_LINK) ? (int)(word(p + PROXY_STATE) & 0xff) : 0;
++}
++
++static void ask_if_due(void)
++{
++    static unsigned last_call, last_ask;
++    static int want, asked_in;      /* asked_in: the state it was asked in. HmiMain's function may refuse in 1: again in 2 */
++    unsigned t = now_ms();
++    int c = proxy_state(), go = 0;
++    pthread_mutex_lock(&g_in);
++    if (!g_asked || c <= 0 || c != asked_in || t - last_call > SILENT_MS || (!g_seen && t - last_ask > NO_ANSWER_MS))
++        want = 1;
++    last_call = t;
++    if (want && t - last_ask >= (g_asked ? ASK_GAP_MS : EARLY_GAP_MS)) {
++        last_ask = t;
++        go = c > 0;
++    }
++    if (go) {
++        want = 0;
++        asked_in = c;
++        g_ask_ms = t;               /* before: what comes now is the answer, not the knob */
++        g_asked = 1;
++    }
++    pthread_mutex_unlock(&g_in);
++    if (go)
++        ((notify_fn)((uintptr_t *)(H[K_VOLUME].vptr - 8))[E_NOTIFY])((void *)H[K_VOLUME].object);
++}
++
++static int hook(void *self, void *message)
++{
++    uintptr_t m = (uintptr_t)message, v = *(uintptr_t *)self, data;
++    int k, rc, value = -1;
++    for (k = 0; k < K_ALL && H[k].vptr != v; ++k) {}
++    if (k == K_ALL)
++        return 0;                   /* cannot be: only the classes in H lead here */
++    H[k].object = (uintptr_t)self;
++    /* before HmiMain's function: the message is whole then. One byte, 0 to 60, on every CIC seen */
++    if (k == K_VOLUME && m && *(unsigned char *)(m + 8) == OP_STATUS && word(m + 24) == 1 &&
++        (data = word(m + 16)) >= 0x07000000u && data < 0x70000000u)
++        value = *(unsigned char *)data;
++    rc = H[k].orig(self, message);
++    if (!S->quit && (k == K_TABLE || (value >= 0 && value <= 100))) {
++        pthread_mutex_lock(&g_in);
++        if (k == K_TABLE)
++            table_in((uintptr_t)self);
++        else {
++            g_seen = 1;
++            volume_in((uintptr_t)self, value);
++        }
++        pthread_mutex_unlock(&g_in);
++    }
++    if (!S->quit && g_may_ask)
++        ask_if_due();
++    return rc;
++}
++
++/* ---------------- our own thread ---------------- */
++static void say(const char *text)
++{
++    char b[160];
++    snprintf(b, sizeof b, "volume bar: %s", text);
++    g_log(b);
++}
++
++/* 1: it is over (switched off, or the bar's process has ended). */
++static int wait_ms(int ms)
++{
++    for (; ms > 0 && !S->quit; ms -= 50)
++        usleep(50000);
++    return S->quit;
++}
++
++static int code(uintptr_t a) { return a >= 0x08000000u && a < 0x0a000000u && !(a & 1); }
++
++static int install(void)
++{
++    void *self = dlopen(NULL, RTLD_NOW);
++    uintptr_t *base = self ? (uintptr_t *)dlsym(self, "_ZTVN11CPxyVehicle11CDippedBeamE") : NULL, *app;
++    int k;
++    if (!base || !code(base[E_ADD]) || !code(base[E_NOTIFY]))
++        return 0;
++    pthread_mutex_lock(&g_state);
++    for (k = 0; k < K_ALL && !S->quit; ++k) {
++        uintptr_t *vt = (uintptr_t *)dlsym(self, k_class[k]);
++        if (!vt || vt[E_ADD] != base[E_ADD] || vt[E_NOTIFY] != base[E_NOTIFY] || !code(vt[E_IN]))
++            continue;
++        if (vt[E_IN] != (uintptr_t)hook)
++            H[k].orig = (in_fn)vt[E_IN];
++        H[k].vptr = (uintptr_t)(vt + 2);
++        H[k].slot = vt + E_IN;
++        *H[k].slot = (uintptr_t)hook;          /* one aligned store */
++    }
++    pthread_mutex_unlock(&g_state);
++    app = (uintptr_t *)dlsym(self, "_ZTV22CHmiApplicationManager");
++    S->app_vptr = app ? (unsigned)(uintptr_t)(app + 2) : 0;
++    return H[K_VOLUME].slot != NULL;
++}
++
++static void restore(void)           /* g_state held; orig stays, a call may be on its way through hook() */
++{
++    int k;
++    for (k = 0; k < K_ALL; ++k) {
++        if (H[k].slot && *H[k].slot == (uintptr_t)hook)
++            *H[k].slot = (uintptr_t)H[k].orig;
++        H[k].slot = NULL;
++    }
++}
++
++/* The object that begins with vptr, 0 if there is none: the application manager is one of HmiMain's own variables, a
++ * value's object is on its heap. Read through /proc, so that nothing can fault, and never devices or stacks. */
++#define MAPS 1200
++#define CHUNK 32768
++#define SEARCH_MAX (96u << 20)
++#define SEARCH_PRIO 8
++struct search { procfs_mapinfo map[MAPS]; unsigned chunk[CHUNK / 4], one[AT_VALID / 4 + 1]; };
++
++static unsigned search(unsigned vptr, int app)
++{
++    struct search *s = malloc(sizeof *s);
++    char path[32];
++    unsigned found = 0, sum = 0;
++    int fd, n = 0, i;
++    snprintf(path, sizeof path, "/proc/%d/as", (int)getpid());
++    fd = s ? open(path, O_RDONLY) : -1;
++    if (fd < 0 || devctl(fd, DCMD_PROC_MAPINFO, s->map, sizeof s->map, &n) != EOK)
++        n = 0;
++    if (n > MAPS)
++        n = MAPS;
++    for (i = 0; i < n && sum < SEARCH_MAX && !found && !S->quit; ++i) {
++        const procfs_mapinfo *m = &s->map[i];
++        unsigned at = (unsigned)m->vaddr, end = at + (unsigned)m->size, prot = m->flags & (PROT_READ | PROT_WRITE);
++        if ((m->vaddr >> 32) || (m->size >> 32) || (m->flags & (MAP_PHYS | MAP_STACK)) || prot != (PROT_READ | PROT_WRITE))
++            continue;
++        if (app ? at < 0x08000000u || at >= 0x0a000000u : (m->flags & MAP_TYPE) != MAP_PRIVATE)
++            continue;
++        for (; at < end && !found; at += CHUNK) {
++            unsigned len = end - at < CHUNK ? end - at : CHUNK, o;
++            if (lseek(fd, (off_t)at, SEEK_SET) != (off_t)at || read(fd, s->chunk, len) != (int)len)
++                continue;
++            sum += len;
++            for (o = 0; o + 4 <= len && !found; o += 4) {
++                unsigned w = at + o, *one = s->one;
++                if (s->chunk[o / 4] != vptr || w - (unsigned)(uintptr_t)s < sizeof *s || w - (unsigned)(uintptr_t)H < sizeof H)
++                    continue;
++                /* the copy may be old by now: read again, and still not touched directly */
++                if (lseek(fd, (off_t)w, SEEK_SET) != (off_t)w || read(fd, one, sizeof s->one) != (int)sizeof s->one || one[0] != vptr)
++                    continue;
++                /* copies of old objects are on stacks and in freed memory */
++                if (app ? one[VOLBAR_APP / 4] <= 63 : readable(one[AT_PROXY / 4]) && one[AT_VALID / 4] <= 1 && !(one[AT_FN / 4] & 0xf000))
++                    found = w;
++            }
++            usleep(3000);
++        }
++    }
++    if (fd >= 0)
++        close(fd);
++    if (s)
++        memset(s, 0, sizeof *s);    /* a copy left in freed memory would be found the next time */
++    free(s);
++    return found;
++}
++
++/* It reads up to some tens of MB while the CIC starts: below HmiMain (9 to 12) and io-usb meanwhile. */
++static unsigned find(unsigned vptr, int app)
++{
++    struct sched_param was, low;
++    int policy, rc = pthread_getschedparam(pthread_self(), &policy, &was);
++    unsigned found;
++    if (rc == 0) {
++        low = was;
++        low.sched_priority = SEARCH_PRIO;
++        rc = pthread_setschedparam(pthread_self(), SCHED_RR, &low);
++    }
++    found = search(vptr, app);
++    if (rc == 0)
++        pthread_setschedparam(pthread_self(), policy, &was);
++    return found;
++}
++
++/* CPL_VOLBAR_MARK is there while the hook is new in this start. Found at two starts in a row, HmiMain did not survive it (or
++ * was switched off twice in these seconds): the setting goes off. */
++static int mark(void)
++{
++    char was = 0;
++    int fd = open(CPL_VOLBAR_MARK, O_RDONLY), ok;
++    if (fd >= 0) {
++        if (read(fd, &was, 1) != 1)
++            was = '1';
++        close(fd);
++    }
++    if (was == '2') {
++        fd = open(CPL_VOLBAR_OFF, O_WRONLY | O_CREAT, 0644);
++        if (fd >= 0) {              /* else the mark stays, and with it this answer */
++            fsync(fd);
++            close(fd);
++            unlink(CPL_VOLBAR_MARK);
++        }
++        say("two starts in a row did not finish: switched off");
++        return 0;
++    }
++    fd = open(CPL_VOLBAR_MARK, O_WRONLY | O_CREAT | O_TRUNC, 0644);
++    if (fd < 0)
++        return 0;
++    ok = write(fd, was ? "2" : "1", 1) == 1;
++    fsync(fd);
++    close(fd);
++    return ok;
++}
++
++static int make_shared(void)        /* once in HmiMain's life */
++{
++    struct volbar_shared *s;
++    int fd;
++    if (S)
++        return 0;
++    fd = shm_open(VOLBAR_SHM, O_RDWR, 0);
++    if (fd >= 0) {                  /* an earlier HmiMain's: its bar may still be there */
++        s = mmap(NULL, sizeof *s, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++        close(fd);
++        if (s != MAP_FAILED) {
++            if (s->magic == VOLBAR_MAGIC) {
++                s->quit = 1;
++                sem_post(&s->sem);
++            }
++            munmap(s, sizeof *s);
++        }
++        shm_unlink(VOLBAR_SHM);
++    }
++    fd = shm_open(VOLBAR_SHM, O_RDWR | O_CREAT | O_EXCL, 0600);
++    if (fd < 0)
++        return -1;
++    s = ftruncate(fd, sizeof *s) == 0 ? mmap(NULL, sizeof *s, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) : MAP_FAILED;
++    close(fd);
++    if (s == MAP_FAILED)
++        return -1;
++    memset(s, 0, sizeof *s);
++    if (sem_init(&s->sem, 1, 0) != 0) {
++        munmap(s, sizeof *s);
++        return -1;
++    }
++    s->top = TOP_DEFAULT;
++    s->pid = (unsigned)getpid();
++    s->magic = VOLBAR_MAGIC;
++    S = s;                          /* kept for the process: hook() may use it at any time */
++    return 0;
++}
++
++static void find_app(void)
++{
++    if (S->app_vptr && !S->app_at)
++        S->app_at = find(S->app_vptr, 1);
++}
++
++static void run_once(void)
++{
++    char b[64];
++    int pid, st = 0, r, i;
++    if (!install()) {
++        if (!S->quit)
++            say("HmiMain's volume not recognised, nothing shown");
++        return;
++    }
++    find_app();
++    for (i = 0; i < 30 && !H[K_VOLUME].object; ++i) {           /* made late: look again */
++        if (i && wait_ms(2000))
++            return;
++        H[K_VOLUME].object = find((unsigned)H[K_VOLUME].vptr, 0);
++    }
++    if (!H[K_VOLUME].object) {
++        if (!S->quit)
++            say("HmiMain has no volume object, nothing shown");
++        return;
++    }
++    pid = spawnl(P_NOWAIT, CPL_VOLBAR, CPL_VOLBAR, NULL);
++    if (pid <= 0) {
++        say("its program could not be started");
++        return;
++    }
++    g_may_ask = 1;                  /* from now on hook() asks, now and whenever it is due */
++    for (i = 0; i < 1200 && !g_asked && !wait_ms(100); ++i) {}
++    find_app();
++    if (!S->app_at)
++        say("no application manager, so no telling a camera or PDC: nothing shown");
++    say(g_asked ? "on" : "the volume's proxy is not connected yet");
++    wait_ms(WATCH_MS);
++    unlink(CPL_VOLBAR_MARK);
++    while ((r = waitpid(pid, &st, 0)) < 0 && errno == EINTR) {}
++    if (!S->quit) {
++        snprintf(b, sizeof b, "its program ended by itself, status 0x%x", r < 0 ? -1 : st);
++        say(b);
++    }
++}
++
++static void *run(void *arg)
++{
++    int go = 1;
++    (void)arg;
++    if (make_shared() != 0)
++        say("no shared memory");
++    while (go) {
++        pthread_mutex_lock(&g_state);
++        go = g_on && S;
++        if (go)
++            S->quit = 0;
++        pthread_mutex_unlock(&g_state);
++        if (go && mark()) {
++            run_once();
++            unlink(CPL_VOLBAR_MARK);
++        }
++        pthread_mutex_lock(&g_state);
++        go = go && g_on && S->quit;            /* off and on again meanwhile; not when it ended by itself */
++        if (!go) {
++            restore();
++            if (S)
++                S->quit = 1;
++            g_on = g_thread = 0;
++        }
++        pthread_mutex_unlock(&g_state);
++    }
++    return NULL;
++}
++
++void volbar_start(int (*log)(const char *line))
++{
++    pthread_t t;
++    pthread_mutex_lock(&g_state);
++    g_log = log;
++    g_on = 1;
++    if (!g_thread && pthread_create(&t, NULL, run, NULL) == 0) {
++        pthread_detach(t);
++        g_thread = 1;
++    }
++    pthread_mutex_unlock(&g_state);
++}
++
++void volbar_stop(void)
++{
++    pthread_mutex_lock(&g_state);
++    if (g_on && S) {
++        restore();
++        S->quit = 1;
++        sem_post(&S->sem);
++    }
++    g_on = 0;
++    pthread_mutex_unlock(&g_state);
++}
+diff --git a/cpl/src/plugin/CPPlugin.cpp b/cpl/src/plugin/CPPlugin.cpp
+old mode 100755
+new mode 100644
+index 9b9662f..e2de8b0
+--- a/cpl/src/plugin/CPPlugin.cpp
++++ b/cpl/src/plugin/CPPlugin.cpp
+@@ -135,7 +135,7 @@ enum {
+     MODEL_GAP = 386,         /* the blank line between the buttons and the status */
+     MODEL_BTN_FIRST = 440,   /* 440..442: button labels, in CPL_W_BTN_* order */
+     ACTION_SET_FIRST = 520, ACTION_SET_ROWS = 3,   /* 520..522: Settings and its rows (cicplay_hmi_settings 0..2) */
+-    ACTION_SET_MORE = 525, ACTION_SET_COUNT = 5,   /* 525 Dark mode, 526 CIC messages: cicplay_hmi_settings 3, 4 */
++    ACTION_SET_MORE = 525, ACTION_SET_COUNT = 6,   /* 525 Dark mode, 526 CIC messages, 527 Volume bar: cicplay_hmi_settings 3..5 */
+     PAGE_MAIN = 20, PAGE_MAIN_FIRST = 21,
+     CP_SCREEN = 410, CP_KEYS = 411,
+     CP_EVENT_VISIBLE = 11, CP_PARAM_VISIBLE = 23,
+@@ -954,7 +954,7 @@ static void sh_logs_toggle(void* obj) {
+     }
+     if (sh_hmi) sh_hmi->on_logs(obj, sh_logs);   /* redraws the settings list */
+ }
+-/* The Settings button and its rows (CPPlugin.xml 520..522, 525, 526): all of it in libcicplay (cicplay_hmi_settings), loaded
++/* The Settings button and its rows (CPPlugin.xml 520..522, 525..527): all of it in libcicplay (cicplay_hmi_settings), loaded
+  * here as Connect does. Each action's handler object is its own byte of sh_set_obj, so one stub tells them apart. */
+ static unsigned char sh_set_obj[ACTION_SET_COUNT];
+ static bool onSetting(void* obj, const bmw::Parcel&) {
+@@ -1255,8 +1255,8 @@ static void* ao_thread(void*) {
+         early_usb_seen();
+         /* Not only once io-usb is up: loading takes about 2 s while the CIC starts, and is done by then. Its loop waits
+            for io-usb. */
+-        if (!crash && !off && !lib_failed) {
+-            if (load_hmi(0)) { sh_clog("auto-open: libcicplay loaded"); break; }
++        if (!crash && (!off || !sh_file_exists(CPL_VOLBAR_OFF)) && !lib_failed) {   /* the volume bar is in libcicplay */
++            if (load_hmi(0)) { sh_clog("libcicplay loaded"); break; }
+             lib_failed = 1;
+             sh_clog("auto-open: libcicplay not usable");
+         }
+diff --git a/cpl/src/plugin/CPPlugin.xml b/cpl/src/plugin/CPPlugin.xml
+old mode 100755
+new mode 100644
+index e612180..9a0bc08
+--- a/cpl/src/plugin/CPPlugin.xml
++++ b/cpl/src/plugin/CPPlugin.xml
+@@ -34,6 +34,7 @@
+       <raAction id="522" />
+       <raAction id="525" />
+       <raAction id="526" />
++      <raAction id="527" />
+       <hmiAction id="523" target="600" />
+     </actions>
+     <models>
+@@ -57,6 +58,7 @@
+       <raDataModel id="553" />
+       <raDataModel id="554" />
+       <raDataModel id="555" />
++      <raDataModel id="556" />
+       <raBoolModel id="560" value="FALSE" />
+       <raBoolModel id="561" value="FALSE" />
+       <raBoolModel id="562" value="FALSE" />
+@@ -64,6 +66,7 @@
+       <raBoolModel id="564" value="FALSE" />
+       <raBoolModel id="565" value="FALSE" />
+       <raBoolModel id="566" value="FALSE" />
++      <raBoolModel id="567" value="FALSE" />
+       <raDataModel id="636" />
+       <raDataModel id="637" />
+       <raDataModel id="639" />
+@@ -96,6 +99,7 @@
+           <checkbox id="602" action="521" model="560" textModel="551" />
+           <checkbox id="603" action="522" model="561" textModel="552" />
+           <checkbox id="606" action="526" model="566" textModel="555" />
++          <checkbox id="607" action="527" model="567" textModel="556" />
+           <button id="605" action="525" text="Dark mode" model="554" />
+           <label id="604" text="" model="553">
+             <properties><property id="2" value="false" /></properties>
+diff --git a/cpl/src/plugin/cpl_buttons.h b/cpl/src/plugin/cpl_buttons.h
+old mode 100755
+new mode 100644
+diff --git a/cpl/src/plugin/cpl_hmi.cpp b/cpl/src/plugin/cpl_hmi.cpp
+old mode 100755
+new mode 100644
+index c78526c..55baa40
+--- a/cpl/src/plugin/cpl_hmi.cpp
++++ b/cpl/src/plugin/cpl_hmi.cpp
+@@ -140,6 +140,8 @@ int cicplay_take_request_ui(void);
+ int cicplay_call_state(void);
+ void cicplay_night(int);
+ void cicplay_screen_visible(int);
++void volbar_start(int (*)(const char*));   /* volbar.h */
++void volbar_stop(void);
+ }
+ 
+ namespace {
+@@ -3927,6 +3929,8 @@ static void dark_decide() {
+     if (v < 0 || v == g_dark) return;
+     g_dark = v; cicplay_night(v); clog_val("dark mode: CarPlay dark", v);
+ }
++/* For the volume bar (volbar.h). -1, as with never: nobody knows the phone's own look, so the light one. */
++extern "C" int cpl_hmi_dark(void) { return g_dark == 1; }
+ static void dark_take(int k, char* sig) {
+     DarkSignal& s = g_dark_s[k];
+     int raw = ((int (*)(void*))g_dc[3].at)(sig) ? *(int*)(sig + s.value_at) : -1;
+@@ -6189,24 +6193,25 @@ static int ao_set(int on) {
+     clog("Auto-open off");
+     return 1;
+ }
+-/* ---------------- Settings button and its page (CPPlugin.xml 520..526, 550..561, 566, 600..606) ---------------- */
++/* ---------------- Settings button and its page (CPPlugin.xml 520..527, 550..561, 566, 567, 600..607) ---------------- */
+ /* Main page: Settings (action 520) opens page 600 with its actionEvent (triggerEvent, as page 410 is): Logging (521)
+- * Auto-open (522) and CIC messages (526, popups.on), one press on or off, Dark mode (525, "Dark mode: <choice>"), which opens the "Dark mode" page,
++ * Auto-open (522), CIC messages (526, popups.on) and Volume bar (527, volbar.off), one press on or off, Dark mode (525, "Dark mode: <choice>"), which opens the "Dark mode" page,
+  * and a note that is only there when a change could not be saved. The rows switched by a press are
+  * BMW's checkboxes: model is a raBoolModel, the tick, textModel the text. HmiMain does not move the tick on a press, it
+  * only shows the model, so the tick is what this code last sent: how the setting really is. The page's title is its
+  * hmiState's textModel; its text= is the English one. Runs on the HMI thread (CPPlugin.so's onSetting). */
+ enum {
+-    SET_ACTIONS = 5,                                                           /* 520..522, then 525, 526 (CPPlugin.so's 3, 4) */
++    SET_ACTIONS = 6,                                                           /* 520..522, then 525..527 (CPPlugin.so's 3..5) */
+     SET_M_TITLE = 550, SET_M_LOGS = 551, SET_M_AUTO = 552, SET_M_NOTE = 553, SET_M_DARK = 554,   /* texts */
+-    SET_M_POPUPS = 555,
+-    SET_T_LOGS = 560, SET_T_AUTO = 561, SET_T_POPUPS = 566,                    /* ticks */
++    SET_M_POPUPS = 555, SET_M_VOLBAR = 556,
++    SET_T_LOGS = 560, SET_T_AUTO = 561, SET_T_POPUPS = 566, SET_T_VOLBAR = 567,   /* ticks */
+     SET_EV_PAGE = 524                                                          /* actionEvent 524 -> hmiAction 523 -> page 600 */
+ };
+ static volatile int g_set_auto = 0;      /* auto-open's tick */
+ static volatile int g_set_failed = 0;    /* the last change could not be saved */
+ static volatile int g_set_shown = 0;     /* the page has been filled in once */
+ 
++static int volbar_fits();
+ /* A row's tick; b: the start of its text, a '*' if HmiMain cannot be told the tick. */
+ static unsigned set_tick(void* app, unsigned model, int on, char* b, unsigned cap) {
+     return host_tick(app, model, on) || !on ? 0 : put_cap(b, 0, cap, "* ");
+@@ -6234,6 +6239,16 @@ static void set_send(void* app) {
+     n = set_tick(app, SET_T_POPUPS, file_exists(CPL_POPUPS_ON), b, sizeof b);
+     b[cpl_set_put(b, n, sizeof b, CPL_S_POPUPS, g_lang)] = 0;
+     ui(app, SET_M_POPUPS, b);
++    int fits = volbar_fits();
++    n = set_tick(app, SET_T_VOLBAR, fits && !file_exists(CPL_VOLBAR_OFF), b, sizeof b);
++    n = cpl_set_put(b, n, sizeof b, CPL_S_VOLBAR, g_lang);
++    if (!fits) {
++        n = put_cap(b, n, sizeof b, " (");
++        n = cpl_set_put(b, n, sizeof b, CPL_S_NO_HMI, g_lang);
++        n = put_cap(b, n, sizeof b, ")");
++    }
++    b[n] = 0;
++    ui(app, SET_M_VOLBAR, b);
+     n = tr_append(b, 0, sizeof b, CPL_MSG_DARK_ROW);
+     b[tr_append(b, n, sizeof b, kDarkText[g_dark_mode])] = 0;
+     ui(app, SET_M_DARK, b);
+@@ -6294,7 +6309,22 @@ static int popups_set(int on) {
+     clog(on ? "CIC messages over CarPlay on" : "CIC messages over CarPlay off");
+     return 1;
+ }
+-/* CPPlugin.so's onSetting: i 0..2 = action - 520, 3 = action 525, 4 = 526. Returns 1 when CPPlugin.so is to switch logging (its
++/* The volume bar reads HmiMain's objects at the usual places: only in a HmiMain we know, and not in one with a layout of its
++ * own (B0909-500-0920E). */
++static int volbar_fits() {
++    const IbaProfile* pr = iba_profile_select();
++    return pr && !pr->layout;
++}
++/* Volume bar: volbar.off removed or made, and followed at once. 1 ok, 0 it stays as it is. */
++static int volbar_set(int on) {
++    if (on && !volbar_fits()) return 0;
++    if (on) unlink(CPL_VOLBAR_OFF); else touch(CPL_VOLBAR_OFF, 1);
++    if (file_exists(CPL_VOLBAR_OFF) == on) return 0;
++    clog(on ? "volume bar on" : "volume bar off");
++    if (on) volbar_start(&clog); else volbar_stop();
++    return 1;
++}
++/* CPPlugin.so's onSetting: i 0..2 = action - 520, 3 = action 525, 4 = 526, 5 = 527. Returns 1 when CPPlugin.so is to switch logging (its
+  * file and flag). */
+ static int set_action(void* app, int i) {
+     if (i == 0) {
+@@ -6318,6 +6348,12 @@ static int set_action(void* app, int i) {
+         set_show(app);
+         return 0;
+     }
++    if (i == 5) {                 /* Volume bar */
++        g_set_failed = !volbar_set(!volbar_fits() || file_exists(CPL_VOLBAR_OFF));
++        if (g_set_failed) clog("settings: volbar.off NOT written");
++        set_show(app);
++        return 0;
++    }
+     g_set_failed = !ao_set(!g_set_auto);
+     if (g_set_failed) clog("settings: auto-open NOT written");
+     g_set_auto = !ao_is_off();
+@@ -6574,6 +6610,7 @@ static void hmi_destroy() {
+     if (g_iba_target_live && pthread_self() == g_iba_tid) {
+         typedef void (*Dtor)(void*); ((Dtor)iba_a(0x08d6ed6cUL))(g_iba_target); g_iba_target_live = 0;
+     }
++    volbar_stop();
+     cpl_meta_hmi_stop();   /* the entertainment page's and status bar's texts put back */
+     g_app = 0;
+ }
+@@ -6639,6 +6676,10 @@ extern "C" const cpl_hmi_ops* cicplay_hmi_bind(const cpl_hmi_host* host) {
+     meta_hmi_bind();
+     /* without popups.on nothing of HmiMain's is patched */
+     if (!g_fs.looked && file_exists(CPL_POPUPS_ON)) fs_lookup();
++    if (!file_exists(CPL_VOLBAR_OFF)) {
++        if (volbar_fits()) volbar_start(&clog);
++        else clog("volume bar: not in this HmiMain");
++    }
+ #else
+     if (!g_iba_marshal_ok) iba_capture_pu();
+ #endif
+@@ -6670,7 +6711,7 @@ extern "C" void cicplay_hmi_status(void* app, const char* en) {
+     else status_remember(en);
+ }
+ 
+-/* The Settings button and its rows (CPPlugin.so's onSetting, HMI thread): i = action id - 520, 3 for 525, 4 for 526. Returns 1 when
++/* The Settings button and its rows (CPPlugin.so's onSetting, HMI thread): i = action id - 520, 3..5 for 525..527. Returns 1 when
+  * CPPlugin.so is to switch logging on or off itself (it owns logs.on and its own flag). */
+ extern "C" int cicplay_hmi_settings(void* app, int i) {
+     return app && i >= 0 && i < SET_ACTIONS ? set_action(app, i) : 0;
+diff --git a/cpl/src/plugin/cpl_meta_hmi.cpp b/cpl/src/plugin/cpl_meta_hmi.cpp
+old mode 100755
+new mode 100644
+diff --git a/cpl/src/plugin/cpl_meta_hmi.h b/cpl/src/plugin/cpl_meta_hmi.h
+old mode 100755
+new mode 100644
+diff --git a/cpl/src/volbar/look.h b/cpl/src/volbar/look.h
+new file mode 100644
+index 0000000..eb45536
+--- /dev/null
++++ b/cpl/src/volbar/look.h
+@@ -0,0 +1,125 @@
++/* The bar's picture, 400 x 52 pixels: CarPlay light, CarPlay dark, iDrive. Whole numbers only. */
++#ifndef VOLBAR_LOOK_H
++#define VOLBAR_LOOK_H
++typedef unsigned char u8;
++typedef unsigned int u32;
++#define BAR_W 400
++#define BAR_H 52
++enum look { LOOK_IDRIVE, LOOK_LIGHT, LOOK_DARK };
++#define CLEAR 0u                               /* the screen shows through; nothing else has this colour */
++#define SOLID(c) (0xff000000u | (c))
++static u32 pic[BAR_H][BAR_W];
++static int look_h(enum look k) { return k == LOOK_IDRIVE ? 52 : 46; }
++
++static u32 mix(u32 a, u32 b, int k, int n)     /* k of n parts from a to b */
++{
++    u32 c = 0; int s;
++    for (s = 0; s < 24; s += 8) {
++        int x = a >> s & 255, y = b >> s & 255;
++        c |= (u32)(x + (y - x) * k / n) << s;
++    }
++    return SOLID(c);
++}
++
++/* Shapes are measured in eighths of a pixel, 16 samples a pixel. */
++static int iabs(int v) { return v < 0 ? -v : v; }
++static int in_round(int x, int y, int w, int h, int r) /* a rounded box from 0,0; all in eighths */
++{
++    int dx = x < r ? r - x : x > w - r ? x - (w - r) : 0, dy = y < r ? r - y : y > h - r ? y - (h - r) : 0;
++    return x >= 0 && y >= 0 && x <= w && y <= h && dx * dx + dy * dy <= r * r;
++}
++static int part(int px, int py, int x, int y, int w, int h, int r) /* 0..16 of the pixel is inside; the box in eighths */
++{
++    int i, j, n = 0, l = px * 8 - x, t = py * 8 - y;
++    if (l >= r && l + 8 <= w - r && t >= 0 && t + 8 <= h) return 16;
++    if (l + 8 <= 0 || t + 8 <= 0 || l >= w || t >= h) return 0;
++    for (j = 1; j < 8; j += 2) for (i = 1; i < 8; i += 2) n += in_round(l + i, t + j, w, h, r);
++    return n;
++}
++static void fill(int x, int y, int w, int h, int r, u32 c) /* a rounded box in eighths over what is there */
++{
++    int px, py;
++    for (py = y / 8; py * 8 < y + h && py < BAR_H; ++py)
++        for (px = x / 8; px * 8 < x + w && px < BAR_W; ++px) {
++            int n = part(px, py, x, y, w, h, r);
++            if (n) pic[py][px] = mix(pic[py][px], c, n, 16);
++        }
++}
++
++/* The loudspeaker on a grid of 20 units, 9 eighths of a pixel each: about 22 pixels high. */
++#define UNIT 9
++#define ICON_W 30
++#define ICON_H 23
++static int in_icon(int x, int y, int waves, int muted)
++{
++    int dy = iabs(y - 10 * UNIT), dx, d, i, r;
++    if (x >= 0 && x <= 4 * UNIT && dy <= 3 * UNIT) return 1;
++    if (x >= 4 * UNIT && x <= 10 * UNIT && dy * 6 <= 3 * UNIT * 6 + (x - 4 * UNIT) * 5) return 1;
++    if (muted) {
++        dx = iabs(x - 18 * UNIT);
++        return dx <= 4 * UNIT + 4 && dy <= 4 * UNIT + 4 && iabs(dx - dy) <= 12;
++    }
++    dx = x - 11 * UNIT;
++    if (dx <= 0 || dy > dx) return 0;
++    d = dx * dx + dy * dy;
++    for (i = 0; i < waves; ++i) {
++        r = (3 + 4 * i) * UNIT + 4;
++        if (d >= (r - 8) * (r - 8) && d <= (r + 8) * (r + 8)) return 1;
++    }
++    return 0;
++}
++static void icon(int x, int y, int waves, int muted, u32 c)
++{
++    int px, py, i, j;
++    for (py = 0; py < ICON_H; ++py) for (px = 0; px < ICON_W; ++px) {
++        int n = 0;
++        for (j = 1; j < 8; j += 2) for (i = 1; i < 8; i += 2) n += in_icon(px * 8 + i, py * 8 + j, waves, muted);
++        if (n) pic[y + py][x + px] = mix(pic[y + py][x + px], c, n, 16);
++    }
++}
++
++/* iDrive's own: a progress bar's rows, top to bottom, and a title's text, read off a picture of its CD/Multimedia page */
++static const u32 gold[13] = {0xdfdbce, 0xcabeaa, 0xc2b296, 0xb6a68a, 0xae9a79, 0xa6926d, 0x9e8a61, 0x968259, 0x96794d, 0x967d51,
++    0x967d51, 0x967d51, 0x6d5d39};
++
++static void look_frame(enum look k, u32 back)  /* all but what moves */
++{
++    int x, y, h = look_h(k), r = k == LOOK_IDRIVE ? 6 * 8 : 23 * 8;
++    for (y = 0; y < BAR_H; ++y) for (x = 0; x < BAR_W; ++x) pic[y][x] = CLEAR;
++    /* the outer edge is hard: a pixel is either the bar's or the screen's */
++    for (y = 0; y < h; ++y) for (x = 0; x < BAR_W; ++x) {
++        if (part(x, y, 0, 0, BAR_W * 8, h * 8, r) < 8) continue;
++        pic[y][x] = SOLID(back);
++        if (k == LOOK_IDRIVE) pic[y][x] = mix(0x6e5c3eu, back, part(x, y, 10, 10, BAR_W * 8 - 20, h * 8 - 20, r - 10), 16);
++    }
++}
++
++static void look_paint(enum look k, int v, int top) /* v 0..top; 0 = the crossed loudspeaker */
++{
++    static int framed = -1, icon_was;
++    int x, y, w, waves = !v ? 0 : 1 + (v * 3 > top) + (v * 3 > top * 2);
++    u32 back = k == LOOK_IDRIVE ? 0x141312u : k == LOOK_DARK ? 0x2c2c2eu : 0xfafafcu;
++    u32 ink = k == LOOK_IDRIVE ? 0xccb484u : k == LOOK_DARK ? 0xffffffu : 0x1c1c1eu;
++    if (v > top) v = top;
++    if (framed != (int)k) { look_frame(k, back); framed = (int)k; icon_was = -1; }
++    if (icon_was != waves) {
++        int ix = k == LOOK_IDRIVE ? 18 : 20, iy = k == LOOK_IDRIVE ? 15 : 12;
++        for (y = 0; y < ICON_H; ++y) for (x = 0; x < ICON_W; ++x) pic[iy + y][ix + x] = SOLID(back);
++        icon(ix, iy, waves, !v, SOLID(ink));
++        icon_was = waves;
++    }
++    if (k == LOOK_IDRIVE) {
++        fill(66 * 8, 18 * 8, 312 * 8, 17 * 8, 0, 0x4b4946u);
++        fill(67 * 8, 19 * 8, 310 * 8, 15 * 8, 0, 0x121110u);
++        w = 306 * v / top;
++        for (y = 0; y < 13; ++y)
++            for (x = 0; x < w; ++x) pic[20 + y][69 + x] = SOLID(gold[y]);
++    } else {
++        for (y = 19; y < 27; ++y) for (x = 66; x < 376; ++x) pic[y][x] = SOLID(back); /* its round ends are mixed with this */
++        fill(66 * 8, 19 * 8, 310 * 8, 8 * 8, 32, k == LOOK_DARK ? 0x636366u : 0xd1d1d6u);
++        w = 310 * 8 * v / top;
++        if (w && w < 64) w = 64;               /* never narrower than it is round */
++        if (w) fill(66 * 8, 19 * 8, w, 8 * 8, 32, ink);
++    }
++}
++#endif
+diff --git a/cpl/src/volbar/volbar.c b/cpl/src/volbar/volbar.c
+new file mode 100644
+index 0000000..d44f27d
+--- /dev/null
++++ b/cpl/src/volbar/volbar.c
+@@ -0,0 +1,316 @@
++/* volbar: the volume bar's picture. A process of its own, started by libcicplay inside HmiMain (volbar_hook.c), so HmiMain is
++ * not touched by what goes wrong here. It sleeps until the hook wakes it; only while the bar is up (3 s after the last
++ * change) does it look after its layer.
++ *
++ * The picture is on a hardware layer of its own, one that nobody uses, moved to the front while it is up. HmiMain's menu,
++ * CarPlay, films and the camera are on other layers and are never written to. Under the camera and PDC the bar stays away. */
++#include <fcntl.h>
++#include <semaphore.h>
++#include <stdio.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <time.h>
++#include <unistd.h>
++
++#include "cpl_paths.h"
++#include "volbar.h"
++#include "look.h"
++
++/* libgf.so.1 (no GF headers exist in the SDK; argument order as in lmgr_gf_api.h and libgf's bodies). */
++int gf_dev_attach(void **, const char *, void *);
++int gf_display_attach(void **, void *, int, void *);
++int gf_layer_attach(void **, void *, int, unsigned);
++void gf_layer_detach(void *);
++int gf_layer_query_state(void *, void *);
++void gf_layer_enable(void *);
++void gf_layer_disable(void *);
++void gf_layer_set_surfaces(void *, void **, int);
++void gf_layer_set_src_viewport(void *, int, int, int, int);
++void gf_layer_set_dst_viewport(void *, int, int, int, int);
++void gf_layer_set_blending(void *, const void *);
++void gf_layer_set_chroma(void *, const void *);
++int gf_layer_update(void *, unsigned);
++int gf_display_get_layer_order(void *, unsigned, unsigned *);
++int gf_display_set_layer_order(void *, unsigned *, unsigned);
++int gf_surface_create_layer(void **, void **, int, int, int, int, unsigned, void *, unsigned);
++void gf_surface_free(void *);
++int gf_context_create(void **);
++void gf_context_free(void *);
++int gf_context_set_surface(void *, void *);
++unsigned gf_context_set_fgcolor(void *, unsigned);
++int gf_draw_begin(void *);
++void gf_draw_end(void *);
++int gf_draw_rect(void *, int, int, int, int);
++int gf_draw_flush(void *);
++
++#define LAYERS 8
++#define GF_TRIES 30                 /* one a second */
++#define VIDEO 6                     /* camera, video and CarPlay */
++#define BGRA 0x1420
++#define PASSIVE 1                   /* layermanager owns the layers */
++#define SHOW_MS 3000
++#define TICK_MS 15                  /* while it is up: another level; the layer every LOOK_MS */
++#define LOOK_MS 50
++
++static u32 now_ms(void)
++{
++    struct timespec t;
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return (u32)t.tv_sec * 1000u + (u32)t.tv_nsec / 1000000u;
++}
++
++/* One line to plugin.log, as the plugin's own (cpl_hmi.cpp, clog): only while logging is on. */
++static void say(const char *what, int v)
++{
++    char b[120];
++    int n, f;
++    if (access(CPL_LOGS_ON, F_OK) != 0 || (f = open(CPL_LOGDIR "/plugin.log", O_WRONLY | O_CREAT | O_APPEND, 0644)) < 0)
++        return;
++    n = snprintf(b, sizeof b, "%u volume bar: %s=%d\n", now_ms(), what, v);
++    (void)!write(f, b, n < (int)sizeof b ? n : (int)sizeof b - 1);
++    close(f);
++}
++
++/* ---------------- our layer ---------------- */
++struct state { int on, src[4], dst[4]; };
++static void *disp, *peek[LAYERS], *own, *surf, *ctx;
++static struct state was;
++static int nl, mine = -1, home = -1, shown, bar_y, no_key;
++static u32 drawn[BAR_H][BAR_W];                /* what the surface holds */
++static const u8 opaque[40] __attribute__((aligned(4))) = {[16] = 0xff};
++static const u32 key_off[4] = {0}, key_on[4] = {1, CLEAR};
++static int SX = 1280, SY = 480;
++
++static int look_at(int n, struct state *s)
++{
++    static u32 q[128];
++    int i;
++    for (i = 0; i < 128; ++i) q[i] = 0;
++    if (gf_layer_query_state(peek[n], q) != 0) return -1;
++    s->on = q[0] != 0;
++    for (i = 0; i < 4; ++i) { s->src[i] = (int)q[4 + i]; s->dst[i] = (int)q[8 + i]; }
++    return 0;
++}
++static int bar_x(void) { return (SX - BAR_W) / 2; }
++static int is_ours(const struct state *s)
++{
++    return s->dst[0] == bar_x() && s->dst[2] == bar_x() + BAR_W - 1 && s->dst[3] - s->dst[1] < BAR_H;
++}
++
++static int order(unsigned *o)
++{
++    int i; unsigned seen = 0;
++    if (gf_display_get_layer_order(disp, (unsigned)nl, o) != 0) return -1;
++    for (i = 0; i < nl; ++i) { if (o[i] >= (unsigned)nl) return -1; seen |= 1u << o[i]; }
++    return seen == (1u << nl) - 1 ? 0 : -1;
++}
++static int move_to(int to)                     /* our layer to that place, the last one is the front */
++{
++    unsigned o[LAYERS + 1];
++    int i, at = -1;
++    if (order(o) != 0) return -1;
++    for (i = 0; i < nl; ++i) if (o[i] == (unsigned)mine) at = i;
++    if (at < 0) return -1;
++    if (at == to) return 0;
++    if (home < 0) home = at;
++    for (; at < to; ++at) o[at] = o[at + 1];
++    for (; at > to; --at) o[at] = o[at - 1];
++    o[to] = (unsigned)mine;
++    return gf_display_set_layer_order(disp, o, 0) == 0 ? 1 : -1;
++}
++
++static void let_go(void)                       /* our things only; the layer is off or somebody else's */
++{
++    if (mine >= 0 && home >= 0) move_to(home); /* the order as it was, whoever has the layer now */
++    if (ctx) gf_context_free(ctx);
++    if (surf) gf_surface_free(surf);
++    if (own) gf_layer_detach(own);
++    ctx = surf = own = 0;
++    mine = home = -1;
++}
++
++static int claim(void)                         /* a layer nobody uses */
++{
++    static const int pick[] = {7, 5, 4, 3, 1};
++    u32 i;
++    int n, a, b, c, x, y;
++    struct state s;
++    for (i = 0; i < sizeof pick / sizeof pick[0]; ++i) {
++        n = pick[i];
++        if (n >= nl || look_at(n, &s) != 0 || s.on) continue;
++        a = gf_layer_attach(&own, disp, n, PASSIVE);
++        if (a) { own = 0; continue; }
++        a = gf_surface_create_layer(&surf, &own, 1, 0, BAR_W, BAR_H, BGRA, 0, 1);
++        if (a) surf = 0;
++        b = a ? -1 : gf_context_create(&ctx);
++        if (b) ctx = 0;
++        c = b ? -1 : gf_context_set_surface(ctx, surf);
++        if (c) { say("layer cannot be drawn on, rc", a ? a : b ? b : c); let_go(); continue; }
++        mine = n;
++        was = s;
++        for (y = 0; y < BAR_H; ++y) for (x = 0; x < BAR_W; ++x) drawn[y][x] = 1; /* unknown: draw all of it */
++        say("uses layer", n);
++        return 0;
++    }
++    say("no free layer", nl);
++    return -1;
++}
++
++static void draw(void)                         /* only what is different from the last time, in runs of one colour */
++{
++    int x, y, from; u32 n = 0;
++    if (gf_draw_begin(ctx) != 0) return;
++    for (y = 0; y < BAR_H; ++y)
++        for (x = 0; x < BAR_W; ) {
++            u32 c = pic[y][x];
++            if (drawn[y][x] == c) { ++x; continue; }
++            for (from = x; x < BAR_W && pic[y][x] == c && drawn[y][x] != c; ++x) drawn[y][x] = c;
++            gf_context_set_fgcolor(ctx, c);
++            gf_draw_rect(ctx, from, y, x - 1, y);
++            if (++n % 200 == 0) gf_draw_flush(ctx);
++        }
++    gf_draw_flush(ctx);
++    gf_draw_end(ctx);
++}
++
++static int place(enum look k)
++{
++    int rc, h = look_h(k);
++    bar_y = k == LOOK_IDRIVE ? SY - 24 - h : 18;
++    gf_layer_set_surfaces(own, &surf, 1);
++    gf_layer_set_src_viewport(own, 0, 0, BAR_W - 1, h - 1);
++    gf_layer_set_dst_viewport(own, bar_x(), bar_y, bar_x() + BAR_W - 1, bar_y + h - 1);
++    gf_layer_set_blending(own, opaque);
++    gf_layer_set_chroma(own, no_key ? key_off : key_on);
++    gf_layer_enable(own);
++    rc = gf_layer_update(own, 0);
++    if (rc && !no_key) { no_key = 1; return place(k); } /* no clear corners then */
++    return rc;
++}
++
++static void hide(void)
++{
++    struct state s;
++    int rc;
++    if (!shown) return;
++    shown = 0;
++    if (look_at(mine, &s) == 0 && s.on && !is_ours(&s)) { let_go(); return; } /* somebody else's by now: stays on */
++    gf_layer_disable(own);
++    gf_layer_set_chroma(own, key_off);
++    gf_layer_set_src_viewport(own, was.src[0], was.src[1], was.src[2], was.src[3]);
++    gf_layer_set_dst_viewport(own, was.dst[0], was.dst[1], was.dst[2], was.dst[3]);
++    rc = gf_layer_update(own, 0);
++    if (home >= 0) move_to(home);
++    home = -1;
++    if (rc) say("layer not switched off, rc", rc);
++}
++
++/* The application HmiMain has in front, -1 if not known. Only asked while the bar is up or about to be. */
++static struct volbar_shared *S;
++static int application(void)
++{
++    static int fd = -1;
++    static u32 o[VOLBAR_APP / 4 + 1];
++    char b[40];
++    u32 at = S->app_at;
++    if (!at) return -1;
++    if (fd < 0) {
++        snprintf(b, sizeof b, "/proc/%u/as", S->pid);
++        if ((fd = open(b, O_RDONLY)) < 0) return -1;
++    }
++    if (lseek(fd, (off_t)at, SEEK_SET) != (off_t)at || read(fd, o, sizeof o) != (int)sizeof o || o[0] != S->app_vptr) return -1;
++    return (int)o[VOLBAR_APP / 4];
++}
++
++/* What is on screen: the menus or a film, CarPlay, or a camera or PDC (-1: the bar stays away). Camera, film and CarPlay
++ * share a layer and PDC may have no picture, so only the application tells: 11 parking, PDC, rear and top view, 12 side view,
++ * 13 night vision. Not known (-1): stays away too. */
++static int screen(void)
++{
++    struct state s;
++    int app = application();
++    if (app < 0 || (app >= 11 && app <= 13)) return -1;
++    if (!peek[VIDEO] || look_at(VIDEO, &s) != 0 || !s.on) return LOOK_IDRIVE;
++    if (access(CPL_ROUTE_LOCK, F_OK) == 0 && s.dst[0] == 0 && s.dst[1] == 0 && s.dst[2] >= SX - 2 && s.dst[3] >= SY - 2)
++        return S->dark ? LOOK_DARK : LOOK_LIGHT;
++    return LOOK_IDRIVE;
++}
++
++static int now_look = -2;
++static void show(int v, int top)
++{
++    struct state s;
++    int k = screen(), rc, was_look = now_look;
++    now_look = k;
++    if (k < 0) { hide(); return; }
++    if (mine >= 0 && look_at(mine, &s) == 0 && s.on && !is_ours(&s)) {
++        say("layer taken by somebody else", mine);
++        shown = 0; let_go();
++    }
++    if (mine < 0 && claim() != 0) return;
++    look_paint((enum look)k, v, top);
++    draw();
++    if (shown && k == was_look) return;        /* only another level: the layer shows what is drawn, look_after() the rest */
++    rc = place((enum look)k);
++    if (rc) { say("layer not shown, rc", rc); gf_layer_disable(own); gf_layer_update(own, 0); shown = 0; let_go(); return; }
++    move_to(nl - 1);
++    shown = 1;
++}
++
++static void look_after(int v, int top)         /* while it is up */
++{
++    struct state s;
++    if (screen() != now_look) { show(v, top); return; }
++    if (look_at(mine, &s) != 0) return;
++    if (!s.on || !is_ours(&s)) {
++        now_look = -2;                         /* switched off or changed by somebody: all of it anew */
++        show(v, top);
++        return;
++    }
++    move_to(nl - 1);
++}
++
++static int graphics(void)                      /* 0: ready; -1: not yet; 1: never */
++{
++    static u32 info[128];
++    static void *dev;
++    unsigned o[LAYERS + 1];
++    if (!dev && gf_dev_attach(&dev, 0, info) != 0) { dev = 0; return -1; }
++    memset(info, 0, sizeof info);
++    if (!disp) {
++        if (gf_display_attach(&disp, dev, 0, info) != 0) { disp = 0; return -1; }
++        SX = (int)(info[2] & 0xffff); SY = (int)(info[2] >> 16);
++    }
++    if (SX < 640 || SX > 1280 || SY < 200 || SY > 1024) return 1;
++    while (nl < LAYERS && gf_layer_attach(&peek[nl], disp, nl, PASSIVE) == 0) ++nl;
++    return nl < LAYERS || order(o) != 0 ? -1 : 0;
++}
++
++int main(void)
++{
++    u32 done = 0, until = 0, looked = 0;
++    int i, rc, fd;
++    for (i = 3; i < 200; ++i) close(i);        /* HmiMain's */
++    fd = shm_open(VOLBAR_SHM, O_RDWR, 0);
++    S = fd < 0 ? MAP_FAILED : mmap(NULL, sizeof *S, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    if (S == MAP_FAILED || S->magic != VOLBAR_MAGIC) return 1;
++    close(fd);
++    for (i = 0; (rc = graphics()) < 0 && i < GF_TRIES && !S->quit; ++i) sleep(1); /* early in the CIC's start */
++    if (rc) { say("no graphics, layers", nl); return 2; }
++
++    while (!S->quit) {
++        if (!shown && S->shows == done) { sem_wait(&S->sem); continue; } /* asleep here nearly all of the time */
++        if (S->shows != done) {
++            done = S->shows;
++            show(S->level, S->top);
++            looked = now_ms();
++            until = looked + SHOW_MS;
++        }
++        if (shown && (int)(now_ms() - until) >= 0) hide();
++        if (shown) usleep(TICK_MS * 1000);
++        if (shown && S->shows == done && now_ms() - looked >= LOOK_MS) { looked = now_ms(); look_after(S->level, S->top); }
++    }
++    hide();
++    let_go();
++    return 0;
++}
+diff --git a/cpl/stick/CPLSET/buttons.txt b/cpl/stick/CPLSET/buttons.txt
+old mode 100755
+new mode 100644
+diff --git a/cpl/tools/build.py b/cpl/tools/build.py
+old mode 100755
+new mode 100644
+index e8a1fd9..df82c58
+--- a/cpl/tools/build.py
++++ b/cpl/tools/build.py
+@@ -10,10 +10,11 @@ From aa/ only mbed TLS (default MBEDTLS_DIR) and the encoder for copie_scr.sh (a
+ are used.
+ 
+ Modelled on aa/tools/build.py (AAPlugin's) and uses the same toolchain: the GNU ntosh-* tools
+-of QNX Momentics 6.3.0 SP3 (gcc 3.3.5).
++of QNX Momentics 6.3.0 SP3 (gcc 3.3.5). With QNX6_SH4 set it builds with the public GCC 13 toolchain in that
++directory instead (https://github.com/ubis/qnx6-sh4-toolchain).
+ 
+ Requirements:
+-  * QNX_HOST / QNX_TARGET of the QNX Momentics 6.3.0 SP3 SH4 toolchain
++  * QNX_HOST / QNX_TARGET of the QNX Momentics 6.3.0 SP3 SH4 toolchain (not with QNX6_SH4)
+   * TI_CGT of the TI C6000 7.4.24 compiler for the DM642 H.264 decoder blobs (com/c64avc), unless --no-blob
+   * mbed TLS 3.6.x source tree. MBEDTLS_DIR defaults to ../aa/third_party/mbedtls
+   * ICONS_DIR: CarPlay OEM exit icon PNGs (+ optional label.txt), made by cpl/tools/make_oem_icon.py
+@@ -247,6 +248,26 @@ class Tool:
+         raise SystemExit(f'FAILED: {" ".join(cmd)}\n{r.stdout}{r.stderr}')
+ 
+ 
++class Qnx6Sh4Tool(Tool):
++    """QNX6_SH4: GCC 13 from https://github.com/ubis/qnx6-sh4-toolchain, called with gcc 3.3.5's command lines and the
++    few options it needs on top."""
++    def __init__(self):
++        root = Path(os.environ['QNX6_SH4'])
++        self.bin = root / 'bin'
++        if not (self.bin / 'qnx6-sh4-gcc').exists():
++            raise SystemExit(f'no qnx6-sh4-toolchain in {root} (QNX6_SH4)')
++        self.env = os.environ.copy()
++
++    def run(self, tool, args):
++        tool = tool.replace('ntosh-', 'qnx6-sh4-').replace('-3.3.5', '')
++        if tool == 'qnx6-sh4-g++':
++            args = ['-std=gnu++98', '-fno-threadsafe-statics'] + args
++        if tool in ('qnx6-sh4-gcc', 'qnx6-sh4-g++'):
++            # gcc 3.3.5 hardly used the aliasing rules, and ap_net_lwip.c bends them
++            args = ['-fno-strict-aliasing'] + args
++        return super().run(tool, args)
++
++
+ def stub_lib(t, out, soname, names):
+     """Link-only shared object exporting `names` (the real library is on the car)."""
+     asm = out / (soname + '.s')
+@@ -286,6 +307,8 @@ SFUNCS = ('__sdivsi3_i4', '__udivsi3_i4', '__sdivsi3', '__udivsi3', '__movstr',
+ 
+ 
+ def libgcc_sfuncs(t, b):
++    if isinstance(t, Qnx6Sh4Tool):
++        return []    # its gcc links libgcc in, and its libc.so.2 offers none of these helpers
+     lib = t.host / 'usr/lib/gcc-lib/sh-unknown-nto-qnx6.3.0/3.3.5/pic/libgcc.a'
+     d = b / 'obj/libgcc'
+     d.mkdir(parents=True, exist_ok=True)
+@@ -442,10 +465,14 @@ def build_plugin(t, b):
+         if p['soname'] == 'libc.so.2':
+             continue
+         libs.append(stub_lib(t, stubs, p['soname'], set(p['symbols'])))
+-    libs += [t.target / 'shle/lib/libc.so.2',
+-             t.host / 'usr/lib/gcc-lib/sh-unknown-nto-qnx6.3.0/3.3.5/pic/libgcc.a']
+     out = b / 'CPPlugin.so'
+-    t.run('ntosh-ld', ['-EL', '-shared', '-soname', 'CPPlugin.so', '-z', 'defs', '-o', out, o] + libs)
++    if isinstance(t, Qnx6Sh4Tool):
++        # Through gcc: it adds the linker script, startup code and options QNX 6.3's loader needs, libgcc and libc.
++        t.run('ntosh-gcc-3.3.5', ['-m4', '-ml', '-shared', '-Wl,-z,defs', '-Wl,-soname,CPPlugin.so', '-o', out, o] + libs)
++    else:
++        libs += [t.target / 'shle/lib/libc.so.2',
++                 t.host / 'usr/lib/gcc-lib/sh-unknown-nto-qnx6.3.0/3.3.5/pic/libgcc.a']
++        t.run('ntosh-ld', ['-EL', '-shared', '-soname', 'CPPlugin.so', '-z', 'defs', '-o', out, o] + libs)
+     # As libcicplay.so: HmiMain's loader needs only the dynamic symbols (pluginAppInfo and the imports).
+     t.run('ntosh-strip', ['--strip-unneeded', out])
+     # libc.so.2 exports the sfuncs and comes before libgcc.a, so an import would bind to HmiMain's PLT stub on B1107-501-1121A.
+@@ -487,6 +514,28 @@ def build_cicaalive(t, b):
+     return out
+ 
+ 
++# What src/volbar/volbar.c calls of libgf.so.1.
++GF_SYMBOLS = (
++    'gf_dev_attach gf_display_attach gf_layer_attach gf_layer_detach gf_layer_query_state gf_layer_enable gf_layer_disable '
++    'gf_layer_set_surfaces gf_layer_set_src_viewport gf_layer_set_dst_viewport gf_layer_set_blending gf_layer_set_chroma '
++    'gf_layer_update gf_display_get_layer_order gf_display_set_layer_order gf_surface_create_layer gf_surface_free '
++    'gf_context_create gf_context_free gf_context_set_surface gf_context_set_fgcolor gf_draw_begin gf_draw_end '
++    'gf_draw_rect gf_draw_flush').split()
++
++
++def build_volbar(t, b):
++    stubs = b / 'stubs'
++    stubs.mkdir(exist_ok=True)
++    gf = stub_lib(t, stubs, 'libgf.so.1', GF_SYMBOLS)
++    o = b / 'volbar.o'
++    t.run('ntosh-gcc-3.3.5', ['-m4', '-ml', '-std=gnu99', '-D_QNX_SOURCE', '-O2', '-Wall', '-fno-strict-aliasing',
++                              '-I' + rel(SRC / 'cic'), '-c', rel(SRC / 'volbar/volbar.c'), '-o', o])
++    out = b / 'volbar'
++    t.run('ntosh-gcc-3.3.5', ['-m4', '-ml', o, gf, '-o', out])
++    t.run('ntosh-strip', [out])
++    return out
++
++
+ def build_dspload(t, b):
+     o = b / 'dspload.o'
+     t.run('ntosh-gcc-3.3.5', ['-m4', '-ml', '-std=c99', '-D_QNX_SOURCE', '-Os', '-Wall',
+@@ -503,13 +552,14 @@ def main():
+     ap.add_argument('--no-blob', action='store_true', help='stick without the H.264 DSP blobs (CPL/h264blob*.bin)')
+     args = ap.parse_args()
+     out = Path(args.out)
+-    b = out / 'build'
++    qnx6_sh4 = bool(os.environ.get('QNX6_SH4'))
++    b = out / ('build-gcc13' if qnx6_sh4 else 'build')     # the two compilers' objects do not mix
+     b.mkdir(parents=True, exist_ok=True)
+     mbedtls = Path(os.environ.get('MBEDTLS_DIR', AA / 'third_party/mbedtls'))
+     if not (mbedtls / 'library/ecdsa.c').exists():
+         raise SystemExit(f'mbed TLS 3.6 not found at {mbedtls} (set MBEDTLS_DIR)')
+     cp_ver = version()
+-    t = Tool()
++    t = Qnx6Sh4Tool() if qnx6_sh4 else Tool()
+ 
+     blobs = {} if args.no_blob else {img: h264_blob(img) for img in DSP_IMAGES}
+ 
+@@ -520,6 +570,7 @@ def main():
+         'auxsrc': build_auxsrc(t, b),
+         'cicaalive': build_cicaalive(t, b),
+         'dspload': build_dspload(t, b),
++        'volbar': build_volbar(t, b),
+     }
+ 
+     usb = out / 'usb'

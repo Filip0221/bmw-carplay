@@ -1,0 +1,1 @@
+-w -fpermissive -no-pie -Wl,--unresolved-symbols=ignore-all -Wl,-z,lazy

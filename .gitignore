@@ -1,0 +1,7 @@
+__pycache__/
+*.pk8
+*.p7b
+MFI/
+fs0.img
+CPLOGS/
+UPD*.BIN

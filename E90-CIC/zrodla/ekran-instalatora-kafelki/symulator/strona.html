@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E90 Play: symulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#e9eaee;color:#15161b;font:17px/1.5 system-ui,sans-serif}
+main{max-width:1340px;margin:auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 14px}
+#r{background:#000;border-radius:14px;padding:12px;position:relative}canvas{display:block;width:100%;border-radius:4px}
+#off{position:absolute;inset:12px;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#c9ccd6;text-align:center}
+.g{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:12px 20px;border:1px solid #b9bcc8;border-radius:10px;background:#fff;color:#15161b;cursor:pointer;min-height:48px}
+button:hover{background:#f4f5f8}button:focus-visible{outline:3px solid #3a82f0;outline-offset:2px}#ok{background:#1f2a44;color:#fff;border-color:#1f2a44}
+.o{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center}.o label{display:flex;gap:8px;align-items:center;min-height:44px}input{width:20px;height:20px}
+</style></head><body><main>
+<h1>Ekran instalatora CarPlay: symulator</h1>
+<p><b>← →</b> lub kółko myszy: obrót gałki. <b>Enter</b>: wciśnięcie. To tylko podgląd, niczego nie instaluje ani nie usuwa.</p>
+<div id="r"><canvas id="c" width="1280" height="480" aria-label="Ekran radia"></canvas><div id="off"><span id="kom">Instalator zamknięty. W aucie wróciłby teraz ekran BMW.</span><button id="n2">Uruchom jeszcze raz</button></div></div>
+<div class="g"><button id="l" aria-label="Obrót w lewo">◀ Obróć</button><button id="ok">Wciśnij</button><button id="p" aria-label="Obrót w prawo">Obróć ▶</button></div>
+<div class="o"><label><input type="checkbox" id="j" checked>CarPlay jest już w radiu</label><label><input type="checkbox" id="b">Pokaż błąd instalacji</label><button id="n">Od nowa</button></div>
+</main><script>
+const B="@WASM@",$=i=>document.getElementById(i),x=$('c').getContext('2d');let e,ost=0,kol=0;
+const wasi=new Proxy({},{get:()=>()=>0});
+function maluj(){e.rysuj();x.putImageData(new ImageData(new Uint8ClampedArray(e.memory.buffer,e.piksele(),1280*480*4),1280,480),0,0);$('off').style.display=e.stan()==8?'flex':'none'}
+function start(){e.od_nowa($('j').checked?1:0,$('b').checked?1:0);maluj()}
+function ob(d){e.obrot(d);maluj()}function wc(){if(e.stan()==8)start();else{e.wcisk();maluj()}}
+WebAssembly.instantiate(Uint8Array.from(atob(B),c=>c.charCodeAt(0)),{wasi_snapshot_preview1:wasi}).then(m=>{e=m.instance.exports;if(e._initialize)e._initialize();start();
+$('l').onclick=()=>ob(-1);$('p').onclick=()=>ob(1);$('ok').onclick=wc;$('n').onclick=$('n2').onclick=start;$('j').onchange=$('b').onchange=start;
+addEventListener('keydown',v=>{const k=v.key;if(k=='ArrowLeft'||k=='ArrowUp')ob(-1);else if(k=='ArrowRight'||k=='ArrowDown')ob(1);else if(k=='Enter'&&!v.repeat&&v.target.tagName!='BUTTON'&&v.target.tagName!='INPUT')wc();else return;v.preventDefault()});
+$('r').addEventListener('wheel',v=>{v.preventDefault();kol+=v.deltaY||v.deltaX;const t=performance.now();if(Math.abs(kol)>=40&&t-ost>90){ob(kol>0?1:-1);kol=0;ost=t}},{passive:false});
+let t=performance.now();setInterval(()=>{const n=performance.now(),d=Math.min(200,n-t);t=n;if(e.czas_mija(Math.round(d)))maluj()},50);
+}).catch(v=>{$('off').style.display='flex';$('kom').textContent='Przeglądarka nie uruchomiła symulatora. Otwórz plik w Chrome albo Edge.'});
+</script></body></html>

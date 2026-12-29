@@ -1,0 +1,56 @@
+--- a/cpl/src/bt/bt_stack.c
++++ b/cpl/src/bt/bt_stack.c
+@@ -764,6 +764,10 @@
+         int known = bond_find_locked(bt, p_msb) != NULL;
+         int other = (bt->connected && memcmp(p_msb, bt->peer_addr, 6) != 0) ||
+                     (bt->held && memcmp(p_msb, bt->held_addr, 6) != 0) || (bt->add && known);
++        /* This call was out before the user chose another phone (bt_phones_ask left page_fails at -1): it must not take
++         * that phone's place. Not once the chosen one has been called without an answer: then any phone will do. */
++        int late = ours && bt->has_once && bt->page_fails < 0 && memcmp(p_msb, bt->once, 6) != 0 &&
++                   bond_find_locked(bt, bt->once) != NULL;
+         pthread_mutex_unlock(&bt->lock);
+         if (theirs)
+             bt->accepting = 0;
+@@ -782,6 +786,13 @@
+             hci_disconnect(bt, handle);
+             return;
+         }
++        if (late && !bt->connected) {
++            LOGI(TAG, "BT link not wanted now: another phone was chosen, closed");
++            hci_disconnect(bt, handle);
++            page_next(bt); /* from -1 to the first in the order: the chosen one */
++            bt->gate = 1;  /* the phone just closed does not come back before that call */
++            return;
++        }
+         bt->gate = 0;
+         bt->outgoing = ours && !theirs;
+         bt->page_at = 0;
+@@ -1396,6 +1407,8 @@
+         return -1;
+     pthread_mutex_lock(&bt->lock);
+     bt->page_force = force;
++    if (bt->page_fails < 0) /* the call that was out ended without page_next (Create Connection refused) */
++        bt->page_fails = 0;
+     int count = call_order_locked(bt, idx);
+     for (int n = 0; n < count && !found; n++) { /* each phone in turn, when the one before did not answer */
+         int pos = (n + bt->page_fails) % count;
+@@ -1758,6 +1771,8 @@
+                 memcpy(bt->once, addr, 6);
+             }
+             bt->page_fails = bt->paging ? -1 : 0; /* page_next counts the call that is still out */
++            if (mac && bt->paging)
++                bt->gate = 1; /* until that call ends, no other known phone comes in by itself */
+             bt->page_force = 1;
+             /* Before the controller is up, the first call (cp_wireless_page_phone) goes to it anyway. */
+             bt->page_at = mac && !bt->paging && bt->ready ? mono_ms() : 0;
+--- a/cpl/src/cic/cpl_messages.h
++++ b/cpl/src/cic/cpl_messages.h
+@@ -65,7 +65,7 @@
+ #define CPL_MSG_PHONE_REMOVE_END "?"
+ #define CPL_MSG_PHONE_KEEP "Cancel"
+ /* ---- "Add a phone": the steps before the code. The texts with %s get the car's name as the iPhone lists it. ---- */
+-#define CPL_MSG_ADD_STEPS "On the iPhone, turn on Bluetooth and Wi-Fi and open Settings > Bluetooth. If \"%s\" is listed there already, tap it and choose Forget This Device. Then press Next."
++#define CPL_MSG_ADD_STEPS "On the iPhone, turn on Bluetooth and Wi-Fi and open Settings > Bluetooth. If \"%s\" is listed there already, tap it and choose Forget This Device. If the iPhone is in the list under Phones here, remove it there too. Then press Next."
+ #define CPL_MSG_ADD_WAIT "Now tap \"%s\" on the iPhone, under Settings > Bluetooth. The code shows here next."
+ #define CPL_MSG_ADD_AGAIN "Not paired. To try again, tap \"%s\" on the iPhone, under Settings > Bluetooth."
+ #define CPL_MSG_ADD_BUSY "A phone is connected. Press Disconnect on the CarPlay page, then Next."

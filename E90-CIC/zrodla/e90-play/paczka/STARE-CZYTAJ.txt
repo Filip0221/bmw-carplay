@@ -1,0 +1,9 @@
+STARE INSTALATORY (autorow CIC MMI, sprawdzone w aucie)
+Uzyj ich, gdy nowy instalator nie dziala. Na komputerze, na pendrivie:
+
+1. Skopiuj oba pliki z STARE-INSTALATORY/INSTMENU do INSTMENU, zastap.
+2. Usun copie_scr.sh z glownego folderu pendrive'a.
+3. Skopiuj copie_scr-STARY.sh.txt do glownego folderu i nazwij go copie_scr.sh.
+4. Wloz pendrive do auta i zainstaluj jak zwykle.
+
+Pliki strona.off, start.off i przycisk.off stary instalator pomija.

@@ -1,0 +1,46 @@
+E90 PLAY - CarPlay do E90 (radio CIC High), wersja 2026.12.29-3-E90
+Tylko do E90. Nie wkładać do F30 (NBT).
+Sprawdzone na komputerze i w emulatorze procesora radia. W aucie jeszcze nie.
+
+WGRANIE (około 15 minut)
+Pierwszy CarPlay w tym radiu? Najpierw przeczytaj README.md, część E90: klucz MFi
+i kodowanie. Bez nich CarPlay się nie połączy.
+1. Włącz zapłon i radio, włóż pendrive CARPLAY.
+2. Poczekaj na ekran z kafelkami, najwyżej 2 minuty.
+3. Gałką wybierz "Aktualizuj CarPlay" i wciśnij. Nie gaś auta.
+4. Radio samo się zrestartuje. Wyjmij pendrive.
+5. Nie kasuj pendrive'a: są na nim logi (CPLOGS, INSTALL.TXT, CPLINSTALL.TXT).
+   Nie wrzucaj logów do internetu: mogą mieć dane auta i telefonu.
+
+CO JEST NOWE
+1. Strona Apple CarPlay wygląda jak dotąd: zwykła lista BMW.
+2. Pasek głośności w stylu radia, znika po 3 sekundach.
+3. Ustawienia > "Przypisz przycisk": wciśnij wiersz, potem w 10 sekund
+   przycisk na kierownicy albo w radiu. Ten przycisk otwiera potem CarPlay.
+   Usunięcie: wciśnij wiersz dwa razy. Bez przypisania wszystko jest fabryczne.
+4. CarPlay po starcie wraca na ekran, gdy radio wróci do "Urządzeń zewnętrznych".
+5. Nowy ekran z kafelkami i nowe skrypty: tylko w instalatorze.
+
+SPRAWDZENIE W AUCIE
+1. Wejdź w Apple CarPlay: strona jest taka jak dawniej.
+2. Pokręć głośnością w CarPlay i w menu BMW.
+3. Wrzuć wsteczny: pasek MUSI zniknąć.
+4. Przypisz jeden przycisk i sprawdź go.
+5. Wyłącz auto na 10 minut, włącz: CarPlay ma wystartować sam.
+
+COŚ PRZESZKADZA? WYŁĄCZ TYLKO TO
+1. Na pendrivie z folderu WYLACZNIKI skopiuj plik do folderu CPLSET:
+     przycisk.off   bez przypisywania przycisku
+     start.off      bez poprawki startu
+     volbar.off     bez paska głośności (jest też w Ustawieniach)
+2. Wgraj jeszcze raz jak wyżej.
+3. Żeby włączyć z powrotem: usuń plik z CPLSET i wgraj jeszcze raz.
+   Pasek głośności włącza się w Ustawieniach CarPlay.
+
+NOWY INSTALATOR SIĘ NIE POKAZAŁ PO 2 MINUTACH
+Nic się nie wgrało. Wyjmij pendrive i zrób to, co jest w
+STARE-INSTALATORY/CZYTAJ.txt. Gdy gałka nie reaguje, zrestartuj radio.
+
+POWRÓT DO POPRZEDNIEJ WERSJI
+Wgraj wydanie autorów: https://github.com/wdijahah/bmw-cic-mmi/releases
+USUNIĘCIE CARPLAY: w ekranie instalatora "Odinstaluj CarPlay".
