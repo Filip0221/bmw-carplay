@@ -10,7 +10,7 @@
 | CIC: ekran instalatora / installer screen (`instmenu`) | PolyForm Noncommercial 1.0.0, czcionka / font Inter: OFL 1.1 | [ekran-instalatora-kafelki](CIC-High/zrodla/ekran-instalatora-kafelki) |
 | CIC: firmware Realtek (`CPL/fw`) | licencja Realtek / Realtek licence | [silnik/com/wireless/realtek](CIC-High/zrodla/silnik/com/wireless/realtek) |
 | NBT: silnik nbt-aacp 2026.12.29.198 / engine | PolyForm Noncommercial 1.0.0, części / parts GPL-3.0 | [pełny kod autorów / authors' full source](NBT/zrodla/nbt-aacp-2026.12.29.198-cc85eb36-kod.tar.gz), tag [`v2026.12.29.198-cc85eb36`](https://github.com/valinet/nbt-aacp/tree/v2026.12.29.198-cc85eb36) |
-| NBT: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0 | [nbt-play](NBT/zrodla/nbt-play) |
+| NBT: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0, czcionka / font Inter: OFL 1.1 (`CZCIONKA-OFL.txt`) | [nbt-play](NBT/zrodla/nbt-play) |
 
 Pełne teksty licencji i spis cudzych składników są w każdym ZIP-ie: `NOTICE`, `LICENSE`, `*-LICENSE.md` (CIC) oraz `NOTICE.md`, `LICENSE.txt`, `LICENSE-GPL-3.0.txt` (NBT).
 The full licence texts and the list of third-party components are in each ZIP, in the files named above.

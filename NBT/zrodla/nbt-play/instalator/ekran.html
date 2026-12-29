@@ -2,40 +2,50 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only · Created by Skupek02 -->
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NBT Play</title>
 <style>
-:root{--tlo:#111218;--kafel:#1d1f28;--wybor:#323546;--tekst:#fff;--szary:#a4a7b5;--zielony:#34c759;--czerwony:#eb4d3d;--pomarancz:#f0993a;--niebieski:#3b82f6;--zolty:#ffcc5c}
+/* Kolory, wymiary i ikony takie same jak w CIC Play (CIC-High/zrodla/ekran-instalatora-kafelki/ekran). */
+/*CZCIONKA*/
+:root{--tlo:#12131a;--kafel:#1c1e28;--wybor:#303444;--tekst:#fff;--jasny:#b2b6c4;--szary:#969aa8;--nick:#7d8192;--tor:#343848;--zielony:#34c759;--czerwony:#eb4e3d;--niebieski:#3a82f0;--pomarancz:#f09a37;--stal:#787c8a;--ciemny:#54586a;--zolty:#ffcc5c}
 *{box-sizing:border-box;margin:0}
-body{background:var(--tlo);color:var(--tekst);font:17px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 20px;width:100%;max-width:1060px;margin:0 auto}
-h1{font-size:32px;font-weight:600;text-align:center}p{color:var(--szary);text-align:center;max-width:44em}
-.kafle{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+body{background:var(--tlo);color:var(--tekst);font:500 18px/1.45 InterPlay,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 32px;width:100%;max-width:1280px;margin:0 auto}
+h1{font-size:34px;line-height:1.2;font-weight:600;text-align:center}p{color:var(--jasny);text-align:center;max-width:46em;overflow-wrap:anywhere}
+.pod{font-size:20px;color:var(--szary)}.hint{font-size:16px;color:var(--szary);min-height:3em}.hint b{font-weight:500;color:var(--jasny)}
+.duzy{font-size:26px;font-weight:600;color:#fff}
 button,input,select{font:inherit;color:inherit}
-.kafel{width:182px;min-height:196px;border:3px solid transparent;border-radius:24px;background:var(--kafel);padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:16px;cursor:pointer;font-weight:600;color:#c9cbd6}
-.kafel:hover,.kafel:focus-visible,.kafel[aria-pressed=true]{background:var(--wybor);border-color:#fff;color:#fff;outline:0}
-.kafel small{display:block;font-weight:400;color:var(--szary);font-size:14px;margin-top:3px}
-.ik{width:84px;height:84px;border-radius:20px;display:grid;place-items:center;flex:none;overflow:hidden}
-.ik svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ik img{width:100%;height:100%;display:block}
-.przyciski{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.p{border:0;border-radius:12px;background:var(--wybor);padding:12px 24px;font-weight:600;cursor:pointer;min-height:46px}.p.g{background:#218c43}.p.r{background:#c23a2c}
-.p:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-form{display:grid;gap:14px;width:min(420px,100%)}label{display:grid;gap:5px;color:var(--szary);font-size:15px}
-input,select{background:var(--kafel);border:1px solid #454959;border-radius:10px;padding:11px 13px;color:#fff;width:100%}
-details{width:100%;color:var(--szary);font-size:15px}summary{cursor:pointer;padding:6px 0}
-.praca{display:grid;grid-template-columns:auto 1fr auto;gap:8px 24px;align-items:center;width:100%;max-width:820px}
-.praca h1{text-align:left;font-size:28px}.praca p{text-align:left;overflow-wrap:anywhere}.proc{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
-.pasek{grid-column:1/-1;height:12px;border-radius:6px;background:#343747;overflow:hidden;margin-top:12px}.pasek i{display:block;height:100%;background:var(--zielony);border-radius:6px}
-.kolko{width:64px;height:64px}.kolko circle{fill:none;stroke-width:6}
-.ostrz{color:var(--zolty);font-weight:600;min-height:1.5em;text-align:center}
-pre{background:#0b0c10;border-radius:12px;padding:14px;max-height:220px;overflow:auto;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
-ol{padding-left:1.3em;display:grid;gap:8px;max-width:40em}
-table{border-collapse:collapse;font-size:15px;width:100%}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #2b2e3a}.lista{max-height:46vh;overflow:auto;width:100%;border-radius:12px;background:var(--kafel)}
-footer{text-align:center;padding:14px;color:#8d90a0;font-size:14px}footer div+div{font-size:12px}
-#sym{background:#2a2110;color:var(--zolty);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px}#sym select{width:auto;padding:6px 10px}
+.kafle{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:8px 0}
+.kafel{position:relative;width:216px;height:250px;border:0;border-radius:24px;background:var(--kafel);padding:28px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer;color:var(--jasny);font-size:24px;line-height:1.3;font-weight:600}
+.kafel>span:last-child{flex:1;display:flex;flex-direction:column;justify-content:center;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.kafel:focus,.kafel:hover{outline:0;background:var(--wybor);color:#fff;box-shadow:0 0 0 4px #fff}
+.kafle:has(.kafel:focus) .kafel:hover:not(:focus){box-shadow:none}
+.kafel small{display:block;font-weight:500;font-size:16px;color:var(--szary)}
+.kafel[aria-pressed=true]{background:var(--wybor);color:#fff}.kafel[aria-pressed=true]::after{content:"";position:absolute;right:14px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--zielony) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M27 52l16 16 30-34'/%3E%3C/svg%3E") center/contain}
+.ik{width:120px;height:120px;border-radius:28px;display:grid;place-items:center;flex:none;overflow:hidden}
+.ik svg{width:88px;height:88px;fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.ik img{width:100%;height:100%;display:block}
+.male{gap:14px}.male .kafel{width:191px;height:192px;padding:18px 7px 10px;gap:8px;font-size:16px;line-height:26px;font-weight:500}.male .kafel small{line-height:22px;font-size:15px}
+.male .ik{width:84px;height:84px;border-radius:20px}.male .ik svg{width:60px;height:60px}
+.przyciski{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.p{border:0;border-radius:16px;background:var(--wybor);padding:12px 28px;font-weight:600;cursor:pointer;min-height:52px}.p.g{background:#218c43}.p.r{background:#c23a2c}
+.p:hover,.p:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #fff;outline-offset:0}
+form{display:grid;gap:16px;width:min(440px,100%)}label{display:grid;gap:6px;color:var(--jasny);font-size:16px}
+input,select{background:var(--kafel);border:2px solid var(--ciemny);border-radius:16px;padding:12px 16px;color:#fff;width:100%}
+details{width:100%;max-width:1072px;color:var(--szary);font-size:16px}summary{cursor:pointer;padding:6px 0;border-radius:8px}
+.praca{display:grid;grid-template-columns:120px 1fr auto;column-gap:54px;align-items:start;width:100%;max-width:1072px}
+.praca .ik{grid-row:1/4}.praca h1,.praca p{text-align:left}.praca p{font-size:20px;margin-top:6px;min-height:1.45em;max-width:none}.proc{font-size:48px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;margin-left:-30px}
+.pasek{grid-column:2/-1;height:16px;border-radius:8px;background:var(--tor);overflow:hidden;margin-top:14px}.pasek i{display:block;height:100%;background:var(--zielony);border-radius:8px}
+.kol{grid-column:2/-1;display:flex;align-items:center;gap:12px;margin-top:18px;font-size:16px;color:var(--szary);min-height:34px}.kol svg{width:34px;height:34px;flex:none}.kol.stoi{color:#ff6b5b}
+.ostrz{color:var(--zolty);font-size:26px;line-height:1.3;font-weight:600;text-align:center;margin:8px 0}
+pre{background:#0b0c10;border-radius:16px;padding:14px;max-height:220px;overflow:auto;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+ol{padding-left:1.3em;display:grid;gap:8px;max-width:44em;color:var(--jasny)}
+table{border-collapse:collapse;font-size:16px;width:100%}td,th{text-align:left;padding:8px 14px;border-bottom:1px solid var(--tor)}.lista{max-height:46vh;overflow:auto;width:100%;max-width:1072px;border-radius:24px;background:var(--kafel)}
+footer{text-align:center;padding:10px 20px 16px;font-size:16px;line-height:1.4;color:var(--jasny)}footer div+div{font-size:12px;font-weight:400;color:var(--szary)}footer div+div+div{color:var(--nick)}
+#sym{background:#2a2110;color:var(--zolty);padding:8px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px}#sym select{width:auto;padding:5px 10px;border-width:1px;border-radius:10px}
 [hidden]{display:none!important}
-@media(max-width:560px){.kafel{width:calc(50% - 9px)}h1{font-size:26px}.praca{gap:8px 14px}}
+@media(max-width:1240px),(max-height:600px){.kafle{gap:14px}.kafel{width:176px;height:214px;font-size:18px;padding:22px 8px 12px}.kafle .ik{width:84px;height:84px;border-radius:20px}.kafle .ik svg{width:60px;height:60px}.male .kafel{width:176px;height:192px}}
+@media(max-width:700px){main{padding:20px 16px}h1{font-size:26px}.kafel,.male .kafel{width:calc(50% - 7px)}.praca{grid-template-columns:64px 1fr auto;column-gap:16px}.praca .ik{width:64px;height:64px;border-radius:16px;grid-row:1}.praca .ik svg{width:46px;height:46px}.pasek,.kol{grid-column:1/-1}.proc{font-size:30px;margin:0}.ostrz{font-size:20px}}
 </style></head><body>
 <div id="sym" hidden><label style="display:flex;align-items:center;gap:8px;color:inherit">Symulator, nic nie trafia do auta. Pokaż: <select id="scen"><option value="ok">wszystko działa</option><option value="stop">radio milknie w połowie</option><option value="haslo">złe hasło</option><option value="kabel">odłączony kabel</option><option value="tasama">ta sama wersja już jest</option></select></label></div>
 <main id="ekran" aria-live="polite"></main>
-<footer><div>Created by Skupek02 · based on the nbt-aacp engine</div><div>Engine: Valentin Radu (valinet), JayJay3071, nanaisu and the nbt-aacp contributors · noncommercial use only</div></footer>
+<footer><div>Created by Skupek02 · based on the nbt-aacp engine</div><div>noncommercial use only</div><div>Engine: Valentin Radu (valinet) · JayJay3071 · nanaisu · the nbt-aacp contributors</div></footer>
 <script>
 'use strict';
 const KLUCZ=/*KLUCZ*/;
@@ -43,11 +53,19 @@ const IKONY=/*IKONY*/;            // [png1, png2, png3] jako data:
 const W=/*WERSJA*/;               // {wersja, testowa, ssh}
 const TEKSTY=/*TEKSTY*/;          // [[angielski, polski], ...]
 const SYM=KLUCZ===null, E=document.getElementById('ekran');
-const R={wgraj:'<path d="M23 8v22M14 22l9 9 9-9M10 38h26"/>',usb:'<rect x="14" y="17" width="18" height="22" rx="4"/><path d="M17 17V7h12v10M21 11v2M25 11v2"/>',usun:'<path d="M9 13h28M18 13V8h10v5M13 13l2 26h16l2-26M20 20v13M26 20v13"/>',
- ust:'<path d="M8 13h30M8 23h30M8 33h30"/><g fill="#fff"><circle cx="28" cy="13" r="3"/><circle cx="16" cy="23" r="3"/><circle cx="26" cy="33" r="3"/></g>',logi:'<path d="M12 6h15l8 8v26H12zM18 20h11M18 27h11M18 34h7"/>',restart:'<path d="M36 23a13 13 0 1 1-4-9M36 6v9h-9"/>',ok:'<path d="M10 24l9 9 18-20"/>',zle:'<path d="M23 9v18M23 36v.5"/>',info:'<circle cx="23" cy="23" r="15"/><path d="M23 22v9M23 15v.5"/>',wroc:'<path d="M37 23H9M20 12L9 23l11 11"/>'};
-const ik=(n,k)=>`<span class="ik" style="background:${k}"><svg viewBox="0 0 46 46" aria-hidden="true">${R[n]}</svg></span>`;
+const kr=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="none"/>`;
+const R={wgraj:'<path d="M50 18v40M32 44l18 18 18-18M22 82h56"/>',
+ usb:'<g stroke-width="7"><rect x="30" y="40" width="40" height="46" rx="8"/><path d="M37 40V16h26v24"/></g><path stroke-width="5" d="M46 26v3M54 26v3"/>',
+ usun:'<g stroke-width="7"><rect x="31.500" y="35.500" width="37" height="49" rx="4"/><path d="M20 28h60M42 16h16"/></g><path stroke-width="5" d="M43 48v26M57 48v26"/>',
+ ust:'<path stroke-width="6" d="M18 26h64M18 50h64M18 74h64"/>'+kr(64,26,11)+kr(36,50,11)+kr(58,74,11),
+ logi:'<path stroke-width="7" d="M28 14h30l16 16v56H28z"/><path stroke-width="6" d="M40 46h22M40 58h22M40 70h14"/>',
+ restart:'<path stroke-linecap="butt" d="M76 52A26 26 0 1 1 56.700 26.900"/><path d="M56 8v36l26-18z" fill="#fff" stroke="none"/>',
+ ok:'<path stroke-width="10" d="M24 52l19 19 34-40"/>',zle:'<path stroke-width="10" d="M50 22v34"/>'+kr(50,77,7),
+ info:'<path stroke-width="10" d="M50 46v34"/>'+kr(50,25,7),wroc:'<path stroke-width="9" d="M24 50h54M46 28L24 50l22 22"/>'};
+const ik=(n,k)=>`<span class="ik" style="background:${k}"><svg viewBox="0 0 100 100" aria-hidden="true">${R[n]}</svg></span>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const kafel=(id,ikona,tekst,opis='',wcis)=>`<button class="kafel" data-id="${id}"${wcis===undefined?'':` aria-pressed="${wcis}"`}>${ikona}<span>${tekst}${opis?`<small>${opis}</small>`:''}</span></button>`;
+const kafel=(id,ikona,tekst,opis='',wcis)=>`<button class="kafel" data-id="${id}"${opis[0]==='*'?` data-opis="${opis.slice(1)}"`:''}${wcis===undefined?'':` aria-pressed="${wcis}"`}>${ikona}<span>${tekst}${opis&&opis[0]!=='*'?`<small>${opis}</small>`:''}</span></button>`;
+const HINT='<p class="hint"><b id="opis"></b><br>Kliknij kafelek albo wybierz strzałkami i wciśnij Enter.</p>';
 let opcje={teksty:'polskie',ikona:'1'},host='169.254.199.99',haslo='';
 try{Object.assign(opcje,JSON.parse(localStorage.getItem('nbtplay')||'{}'))}catch(e){}
 const zapisz=()=>{try{localStorage.setItem('nbtplay',JSON.stringify(opcje))}catch(e){}};
@@ -59,8 +77,8 @@ async function api(sciezka,dane){
 function pokaz(html,akcje={}){E.innerHTML=html;E.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>akcje[b.dataset.id]&&akcje[b.dataset.id]());
   const f=E.querySelector('[data-start],.kafel,input');if(f)f.focus({preventScroll:true})}
 
-function menu(){pokaz(`<h1>NBT Play</h1><p>CarPlay w radiu NBT · silnik ${W.wersja}${W.testowa?' · <b style="color:var(--zolty)">WERSJA TESTOWA</b>':''}</p><div class="kafle">
- ${kafel('kabel',ik('wgraj','var(--zielony)'),'Wgraj przez kabel','kabel ENET')}${kafel('usb',ik('usb','var(--niebieski)'),'Nagraj pendrive','bez laptopa w aucie')}${kafel('ust',ik('ust','#787b8a'),'Wygląd','teksty i ikona')}${kafel('serwis',ik('info','var(--pomarancz)'),'Serwis','wersja, logi, restart')}${kafel('usun',ik('usun','var(--czerwony)'),'Usuń CarPlay')}</div>`,
+function menu(){pokaz(`<h1>NBT Play</h1><p class="pod">CarPlay w radiu NBT  ·  silnik ${W.wersja}${W.testowa?'  ·  <span style="color:var(--zolty)">wersja testowa</span>':''}</p><div class="kafle">
+ ${kafel('kabel',ik('wgraj','var(--zielony)'),'Wgraj przez kabel','*Kabel ENET, około 20 minut')}${kafel('usb',ik('usb','var(--niebieski)'),'Nagraj pendrive','*Bez komputera w aucie')}${kafel('ust',ik('ust','var(--stal)'),'Wygląd','*Teksty w menu radia i ikona auta')}${kafel('serwis',ik('info','var(--pomarancz)'),'Serwis','*Wersja w radiu, logi i restart')}${kafel('usun',ik('usun','var(--czerwony)'),'Usuń CarPlay','*Najpierw zapytam, nic nie zniknie od razu')}</div>${HINT}`,
  {kabel:()=>dostep('wgraj'),usb:()=>pendrive(false),ust:wyglad,serwis,usun})}
 
 function dostep(akcja){const T={wgraj:'Wgraj przez kabel',usun:'Usuń CarPlay',sprawdz:'Sprawdź wersję',logi:'Zapisz logi',restart:'Uruchom radio ponownie'};
@@ -76,48 +94,58 @@ async function pendrive(usuwanie){let l=[],blad='';try{l=await api('pendrivy')}c
  <div class="przyciski"><button class="p" data-id="o">Odśwież</button><button class="p" data-id="w">Wróć</button></div>`,
  {o:()=>pendrive(usuwanie),w:menu,...Object.fromEntries(l.map((d,i)=>['d'+i,()=>start({akcja:'pendrive',cel:d.cel,usuwanie,...opcje})]))})}
 
-function wyglad(){const t=(v,n,o)=>kafel('t-'+v,ik('logi',v==='oryginalne'?'#787b8a':'var(--niebieski)'),n,o,opcje.teksty===v);
+function wyglad(){const t=(v,n,o)=>kafel('t-'+v,ik('logi',v==='oryginalne'?'var(--stal)':'var(--niebieski)'),n,o,opcje.teksty===v);
  const i=(v,o)=>kafel('i-'+v,`<span class="ik"><img src="${IKONY[v-1]}" alt=""></span>`,'Ikona '+v,o,opcje.ikona===v);
  const a={w:menu,p:lista};['polskie','bez-ogonkow','oryginalne'].forEach(v=>a['t-'+v]=()=>{opcje.teksty=v;zapisz();wyglad()});['1','2','3'].forEach(v=>a['i-'+v]=()=>{opcje.ikona=v;zapisz();wyglad()});
- pokaz(`<h1>Teksty w menu radia</h1><div class="kafle">${t('polskie','Polskie','ą, ę, ł')}${t('bez-ogonkow','Bez ogonków','gdy litery się psują')}${t('oryginalne','Oryginalne','angielskie')}</div>
- <h1>Ikona auta w CarPlay</h1><div class="kafle">${i('1','kierownica')}${i('2','napis NBT')}${i('3','droga')}</div>
+ pokaz(`<h1>Teksty w menu radia</h1><div class="kafle male">${t('polskie','Polskie','ą, ę, ł')}${t('bez-ogonkow','Bez ogonków','gdy litery się psują')}${t('oryginalne','Oryginalne','angielskie')}</div>
+ <h1>Ikona auta w CarPlay</h1><div class="kafle male">${i('1','kierownica')}${i('2','napis NBT')}${i('3','droga')}</div>
  <div class="przyciski"><button class="p g" data-id="w">Gotowe</button><button class="p" data-id="p">Pokaż teksty</button></div>`,a)}
 const bezOg=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L');
 function lista(){pokaz(`<h1>Teksty w radiu</h1><p>Nazwy na listach wyboru, na przykład „Full screen”, zostają po angielsku.</p><div class="lista" tabindex="0"><table><tr><th>Było</th><th>Będzie</th></tr>${TEKSTY.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(opcje.teksty==='oryginalne'?a:opcje.teksty==='polskie'?b:bezOg(b))}</td></tr>`).join('')}</table></div><button class="p" data-id="w" data-start>Wróć</button>`,{w:wyglad})}
-function serwis(){pokaz(`<h1>Serwis</h1><div class="kafle">${kafel('s',ik('info','var(--niebieski)'),'Sprawdź wersję','nic nie zmienia')}${kafel('l',ik('logi','#787b8a'),'Zapisz logi','plik na pulpicie')}${kafel('r',ik('restart','var(--pomarancz)'),'Uruchom radio ponownie')}${kafel('w',ik('wroc','#55586a'),'Wróć')}</div>`,{s:()=>dostep('sprawdz'),l:()=>dostep('logi'),r:()=>dostep('restart'),w:menu})}
-function usun(){pokaz(`<h1>Usunąć CarPlay z radia?</h1><p>Znikną obie wersje, ustawienia i zapamiętane telefony. Przez kabel najpierw sprawdzę, czy to nie zamknie dostępu do radia (port 31). Nie używaj „Odinstaluj” w menu radia, dopóki działa w nim wersja 154.</p><div class="kafle">${kafel('w',ik('wroc','#55586a'),'Wróć')}${kafel('k',ik('usun','var(--czerwony)'),'Usuń przez kabel')}${kafel('u',ik('usb','var(--czerwony)'),'Usuń pendrive’em')}</div>`,{w:menu,k:()=>dostep('usun'),u:()=>pendrive(true)})}
+function serwis(){pokaz(`<h1>Serwis</h1><div class="kafle">${kafel('s',ik('info','var(--niebieski)'),'Sprawdź wersję','*Nic nie zmienia w radiu')}${kafel('l',ik('logi','var(--stal)'),'Zapisz logi','*Plik na pulpicie')}${kafel('r',ik('restart','var(--pomarancz)'),'Uruchom radio ponownie','*Radio wyłączy się i wstanie samo')}${kafel('w',ik('wroc','var(--ciemny)'),'Wróć')}</div>${HINT}`,{s:()=>dostep('sprawdz'),l:()=>dostep('logi'),r:()=>dostep('restart'),w:menu})}
+function usun(){pokaz(`<h1>Usunąć CarPlay z radia?</h1><p>Znikną obie wersje, ustawienia i zapamiętane telefony. Przez kabel najpierw sprawdzę, czy to nie zamknie dostępu do radia (port 31). Nie używaj „Odinstaluj” w menu radia, dopóki działa w nim wersja 154.</p><div class="kafle">${kafel('w',ik('wroc','var(--ciemny)'),'Wróć')}${kafel('k',ik('usun','var(--czerwony)'),'Usuń przez kabel')}${kafel('u',ik('usb','var(--czerwony)'),'Usuń pendrive’em')}</div>`,{w:menu,k:()=>dostep('usun'),u:()=>pendrive(true)})}
 
 const TYT={wgraj:'Wgrywam CarPlay',usun:'Usuwam CarPlay',pendrive:'Nagrywam pendrive',sprawdz:'Sprawdzam radio',logi:'Zapisuję logi',restart:'Uruchamiam radio ponownie'};
-let ost={ruch:-1,czas:0},kat=0,klatka=0,zleceni={};
+const IK={wgraj:['wgraj','var(--zielony)'],usun:['usun','var(--pomarancz)'],pendrive:['usb','var(--niebieski)'],sprawdz:['info','var(--niebieski)'],logi:['logi','var(--stal)'],restart:['restart','var(--pomarancz)']};
+const NIE={wgraj:'Wgrywanie nieudane',usun:'Usuwanie nieudane',pendrive:'Nagrywanie nieudane',sprawdz:'Nie odczytałem wersji',logi:'Nie zapisałem logów',restart:'Restart nieudany'};
+const KROPKI=[[0,-13],[9,-9],[13,0],[9,9],[0,13],[-9,9],[-13,0],[-9,-9]];
+let ost={ruch:-1,czas:0},faza=0,klatka=0,zleceni={};
 async function start(d){zleceni=d;try{await api('start',d)}catch(e){return koniec({stan:'blad',blad:e.message,log:[],akcja:d.akcja})}
  ost={ruch:-1,czas:performance.now(),odp:performance.now(),polaczony:true};
- pokaz(`<div class="praca"><svg class="kolko" viewBox="0 0 64 64" role="img" aria-label="Kółko kręci się tylko wtedy, gdy płyną dane"><circle cx="32" cy="32" r="26" stroke="#343747"/><circle id="luk" cx="32" cy="32" r="26" stroke="#34c759" stroke-dasharray="46 118" stroke-linecap="round"/></svg><div><h1>${TYT[d.akcja]}</h1><p id="krok"></p></div><span class="proc" id="proc"></span><div class="pasek" id="pas" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div></div>
- <div class="ostrz" id="ostrz"></div><button class="p" data-id="x">Przerwij</button><details><summary>Szczegóły</summary><pre id="log"></pre></details>`,{x:()=>api('przerwij',{}).catch(()=>{})});
- cancelAnimationFrame(klatka);klatka=requestAnimationFrame(krec);czytaj()}
+ pokaz(`<div class="praca">${ik(...IK[d.akcja])}<div><h1>${TYT[d.akcja]}</h1><p id="krok"></p></div><span class="proc" id="proc"></span><div class="pasek" id="pas" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i style="width:0;background:${d.akcja==='usun'?'var(--pomarancz)':'var(--zielony)'}"></i></div>
+ <div class="kol" id="kol" aria-live="off"><svg id="luk" viewBox="-17 -17 34 34" role="img" aria-label="Kółko kręci się tylko wtedy, gdy płyną dane">${KROPKI.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</svg><span id="czas"></span></div></div>
+ <div class="ostrz">${d.akcja==='pendrive'?'Nie wyjmuj pendrive’a':'Nie wyłączaj zapłonu i nie odłączaj kabla'}</div><button class="p" data-id="x">Przerwij</button><details><summary>Szczegóły</summary><pre id="log"></pre></details>`,{x:()=>api('przerwij',{}).catch(()=>{})});
+ krokBez='';krokOd=performance.now();cancelAnimationFrame(klatka);klatka=requestAnimationFrame(krec);czytaj()}
 // Kółko: obraca się tylko przez 1,2 s po ostatniej zmianie licznika ruchu z instalatora.
-let popr=0;function krec(t){const l=document.getElementById('luk');if(!l)return;const cisza=t-ost.czas,zyje=cisza<1200&&ost.polaczony;
- if(zyje)kat=(kat+Math.min(50,t-popr)*.36)%360;popr=t;l.setAttribute('transform',`rotate(${kat} 32 32)`);l.setAttribute('stroke',zyje?'#34c759':cisza>8000||!ost.polaczony?'#ffcc5c':'#787b8a');E.dataset.kreci=zyje?1:0;
- const o=document.getElementById('ostrz');const s=!ost.polaczony?'Okno instalatora zostało zamknięte. Uruchom go jeszcze raz.':cisza>8000?`Brak ruchu od ${Math.floor(cisza/1000)} s. Po 60 s przerwę sam.`:zleceni.akcja==='pendrive'?'Nie wyjmuj pendrive’a':'Nie wyłączaj zapłonu i nie odłączaj kabla';if(o.textContent!==s)o.textContent=s;
+const KOL=['#fff','#b2b6c4','#969aa8'];let popr=0,krokOd=0,krokBez='';
+function krec(t){const l=document.getElementById('luk');if(!l)return;const cisza=t-ost.czas,zyje=cisza<1200&&ost.polaczony,stoi=!ost.polaczony||cisza>8000;
+ if(zyje)faza+=Math.min(50,t-popr)/100;popr=t;const f=Math.floor(faza);[...l.children].forEach((c,k)=>c.setAttribute('fill',stoi?'#54586a':KOL[(f-k)&7]||'#54586a'));E.dataset.kreci=zyje?1:0;
+ if(pas.dataset.bez)pas.firstElementChild.style.marginLeft=(f&7)*12.5+'%';
+ kol.className=stoi?'kol stoi':'kol';const sek=Math.max(0,Math.floor((t-krokOd)/1000)),s=!ost.polaczony?'Okno instalatora zostało zamknięte. Uruchom go jeszcze raz.':stoi?`Zatrzymało się. Brak ruchu od ${Math.floor(cisza/1000)} s. Po 60 s przerwę sam.`:`Pracuje. Ten krok trwa ${Math.floor(sek/60)}:${String(sek%60).padStart(2,'0')}`;
+ if(czas.textContent!==s)czas.textContent=s;
  klatka=requestAnimationFrame(krec)}
 async function czytaj(){let s;try{s=await api('stan');ost.polaczony=true;ost.odp=performance.now()}catch(e){if(performance.now()-ost.odp>3000)ost.polaczony=false;return setTimeout(czytaj,500)}
  if(s.stan!=='praca')return koniec(s);if(!document.getElementById('luk'))return;
  if(s.ruch!==ost.ruch){ost.ruch=s.ruch;ost.czas=performance.now()-Math.min(s.cisza*1000,1e9)}
- krok.textContent=s.krok;proc.textContent=s.liczony?s.procent+'%':'';pas.firstElementChild.style.width=s.procent+'%';pas.setAttribute('aria-valuenow',s.procent);
+ if(s.krok!==krokBez){krokBez=s.krok;krokOd=performance.now()}
+ krok.textContent=s.krok;proc.textContent=s.liczony?s.procent+'%':'';const b=pas.firstElementChild;
+ if(s.liczony){delete pas.dataset.bez;b.style.marginLeft=0;b.style.width=s.procent+'%';pas.setAttribute('aria-valuenow',s.procent)}else{pas.dataset.bez=1;b.style.width='12.5%';pas.removeAttribute('aria-valuenow')}
  log.textContent=s.log.join('\n');setTimeout(czytaj,250)}
 function pytanie(w){const port=w.zgoda==='port',d={...zleceni,zgoda:w.zgoda};
- pokaz(`${ik('zle','var(--pomarancz)')}<h1>${port?'To może zamknąć dostęp przez kabel':'Ta wersja zniknie z radia'}</h1>${port?'<p>Jeśli w radiu działa wersja 154, usuwanie z pendrive’a może zamknąć port 31. Bezpieczniej: wgraj tę paczkę, uruchom radio ponownie i usuń przez kabel.</p>'
+ pokaz(`<h1>${port?'To może zamknąć dostęp przez kabel':'Ta wersja zniknie z radia'}</h1>${ik('zle','var(--pomarancz)')}${port?'<p>Jeśli w radiu działa wersja 154, usuwanie z pendrive’a może zamknąć port 31. Bezpieczniej: wgraj tę paczkę, uruchom radio ponownie i usuń przez kabel.</p>'
   :`<p>Zniknie: <b>${esc(w.zniknie)}</b> (slot ${esc(w.slot).toUpperCase()}).<br>${w.zostaje?`Zostanie jako zapas: <b>${esc(w.zapas)}</b> (slot ${esc(w.zostaje).toUpperCase()}).</p><p>Kontynuuj tylko, jeśli CarPlay w wersji, która zostaje, działa w aucie.`:'W radiu nie ma teraz działającej wersji zapasowej.'}</p>`}
  <div class="przyciski"><button class="p" data-id="w" data-start>Wróć, nic nie zmieniaj</button><button class="p ${port?'r':'g'}" data-id="k">${port?'Nagraj mimo to':'Kontynuuj'}</button></div>`,
  {w:async()=>{await api('menu',{}).catch(()=>{});menu()},k:()=>start(d)})}
-function koniec(s){cancelAnimationFrame(klatka);if(s.stan==='pytanie')return pytanie(s.wynik);const w=s.wynik||{},ok=s.stan==='gotowe';let t='Gotowe',o='',dod='',wiecej='';
- if(!ok){t='Nie udało się';o=esc(s.blad)}
+function koniec(s){cancelAnimationFrame(klatka);if(s.stan==='pytanie')return pytanie(s.wynik);const w=s.wynik||{},ok=s.stan==='gotowe',a=s.akcja||zleceni.akcja;let t=['wgraj','usun'].includes(a)?'Gotowe: CarPlay':'Gotowe',o='',dod='',wiecej='';
+ if(!ok){t=NIE[a]||'Nie udało się';o=esc(s.blad)}
  else if(s.akcja==='wgraj'){o=`Wersja ${esc(w.wersja)} czeka w radiu. Ruszy po ponownym uruchomieniu.`;dod='<ol><li>Kliknij „Uruchom radio ponownie”.</li><li>Zostaw włączony zapłon przez 3 minuty, radio sprawdza wtedy nową wersję.</li><li>Przytrzymaj BACK, aby otworzyć CarPlay.</li></ol>';wiecej='<button class="p g" data-id="r" data-start>Uruchom radio ponownie</button>'}
  else if(s.akcja==='pendrive'){o='Pendrive możesz teraz bezpiecznie wysunąć.';dod=`<ol><li>Włóż go do portu USB w aucie przy włączonym zapłonie.</li><li>W iDrive otwórz Ustawienia, potem Aktualizacja oprogramowania.</li><li>Po aktualizacji wyjmij pendrive i uruchom radio ponownie: przytrzymaj gałkę głośności około 30 s.</li></ol>`}
  else if(s.akcja==='sprawdz'){const v=x=>esc((w.wersje||{})[x]||'pusty')+(w.dziala===x?' (działa)':'');o=`Slot A: ${v('a')}<br>Slot B: ${v('b')}`}
  else if(s.akcja==='logi')o='Plik: '+esc(w.plik)+'<br>Nie publikuj go, może zawierać dane auta i telefonu.';
  else if(s.akcja==='restart')o='Radio uruchamia się ponownie. Zostaw włączony zapłon przez 3 minuty.';
  else if(s.akcja==='usun'){o='Uruchom radio ponownie, wtedy CarPlay zniknie.';wiecej='<button class="p g" data-id="r" data-start>Uruchom radio ponownie</button>'}
- pokaz(`${ok?ik('ok','var(--zielony)'):ik('zle','var(--czerwony)')}<h1>${t}</h1><p>${o}</p>${dod}<div class="przyciski">${wiecej}${ok?'':'<button class="p g" data-id="j">Spróbuj jeszcze raz</button>'}<button class="p" data-id="m">Menu</button></div>${(s.log||[]).length?`<details><summary>Szczegóły</summary><pre>${esc(s.log.join('\n'))}</pre></details>`:''}`,
+ const zPaskiem=!ok||['wgraj','usun','pendrive'].includes(a),znak=ok?ik('ok','var(--zielony)'):ik('zle','var(--czerwony)');
+ pokaz(`${zPaskiem?`<div class="praca">${znak}<div><h1>${t}</h1><p>${o}</p></div><span class="proc">${ok?'100%':''}</span><div class="pasek"><i style="background:${ok?'var(--zielony)':'var(--czerwony)'}"></i></div></div>`:`<h1>${{sprawdz:'Wersja w radiu',logi:'Logi zapisane',restart:'Restartuję radio'}[a]||t}</h1>${znak}<p class="pod">${o}</p>`}${dod}<div class="przyciski">${wiecej}${ok?'':'<button class="p g" data-id="j">Spróbuj jeszcze raz</button>'}<button class="p" data-id="m">Menu</button></div>${(s.log||[]).length?`<details><summary>Szczegóły</summary><pre>${esc(s.log.join('\n'))}</pre></details>`:''}`,
  {m:async()=>{await api('menu',{}).catch(()=>{});menu()},r:()=>start({akcja:'restart',haslo,host}),j:()=>zleceni.akcja==='pendrive'?pendrive(zleceni.usuwanie):dostep(zleceni.akcja)})}
 
 // Symulator: te same ekrany, a radio udaje ten kawałek kodu.
@@ -141,5 +169,7 @@ const Sym={s:{stan:'wolny'},kroki:[['nbt_carplay',30],['nbt_decoder',50],['nbt_r
 if(SYM)sym.hidden=false;
 document.addEventListener('keydown',e=>{const k=[...E.querySelectorAll('.kafel')],i=k.indexOf(document.activeElement);if(i<0)return;const n={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(n){e.preventDefault();k[(i+n+k.length)%k.length].focus()}});
 if(!SYM)setInterval(()=>{if(!document.getElementById('luk'))api('stan').catch(()=>{})},20000);
-menu();
+const op=()=>{const o=document.getElementById('opis'),k=document.activeElement;if(o)o.textContent=k&&k.dataset&&k.dataset.opis||'\u00a0'};
+E.addEventListener('focusin',op);E.addEventListener('mouseover',e=>{const k=e.target.closest('.kafel');if(k&&document.activeElement!==k)k.focus({preventScroll:true})});
+menu();op();
 </script></body></html>

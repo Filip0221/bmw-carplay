@@ -33,6 +33,12 @@ def ekran(klucz, wersja):
     for znak, dane in (('/*IKONY*/', ikony), ('/*WERSJA*/', wersja), ('/*TEKSTY*/', [[a, b] for a, b in polski.PL.items()])):
         assert h.count(znak) == 1
         h = h.replace(znak, json.dumps(dane, ensure_ascii=False).replace('</', '<\\/'))
+    # Inter (OFL 1.1): ta sama czcionka co w CIC Play, podzbiór liter, w samej stronie, bez internetu
+    fonty = ''.join('@font-face{font-family:InterPlay;font-weight:%d;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % (
+        waga, base64.b64encode((TU / 'instalator/czcionka' / ('Inter-%s.woff2' % n)).read_bytes()).decode())
+        for waga, n in ((400, 'Regular'), (500, 'Medium'), (600, 'SemiBold')))
+    assert h.count('/*CZCIONKA*/') == 1
+    h = h.replace('/*CZCIONKA*/', fonty)
     return h if klucz else h.replace('/*KLUCZ*/', 'null')
 
 

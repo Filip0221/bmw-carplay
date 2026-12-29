@@ -4,6 +4,7 @@ Tylko do radia NBT. Nazwa robocza. Stan 29.12.2026: sprawdzone na komputerze, **
 
 - `instalator/`: program (`instalator.py`) i ekran z kafelkami (`ekran.html`). Ten sam ekran jest symulatorem.
 - `teksty/polski.py`: polskie teksty menu. Listy wyboru („Full screen” itd.) są wkompilowane, bez QNX zostają po angielsku.
+- `instalator/ekran.html`: wygląd jak w CIC Play (te same kolory, wymiary i kształty ikon), `instalator/czcionka/`: podzbiór czcionki Inter (OFL 1.1).
 - `ikony/`: trzy ikony auta do CarPlay, SVG i PNG 192×192. Domyślna: 1, kierownica.
 - `paczka/`: pliki uruchamiające i licencje.
 - Ikona ze znakiem BMW z paczki autorów jest zastąpiona własną.
