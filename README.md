@@ -51,7 +51,7 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
 
-**W instalatorze są jeszcze paczki z 29.12.** Najnowsze z 30.12 pobierz osobno i wgraj ręcznie: [CIC](#cic-pl), [NBT](#nbt-pl).
+Instalator ma w środku najnowsze paczki z 30.12.
 
 ### Co nowego 30.12
 **CIC** (`2026.12.30-2-CIC`), silnik z wydania autorów 2026.12.19:
@@ -235,7 +235,7 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 
 Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
 
-**The installer still contains the packages of 29 December.** Download the newest ones of 30 December separately and install them by hand: [CIC](#cic-en), [NBT](#nbt-en).
+The installer contains the newest packages of 30 December.
 
 ### What is new, 30 December
 **CIC** (`2026.12.30-2-CIC`), engine from the authors' release 2026.12.19:

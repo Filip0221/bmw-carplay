@@ -2,7 +2,7 @@
 // Ekran instalatora. Każdy ekran to jedna funkcja, a idz(funkcja) pamięta drogę dla przycisku Wróć.
 // Całą pracę robi program w C#, tu są tylko pytania i wyniki.
 const KLUCZ = /*KLUCZ*/null;              // null: podgląd bez programu, odpowiada symulator.js
-const WERSJE = /*WERSJE*/null;            // {cic, nbt, cicAndroid: czy paczka CIC ma też Android Auto}
+const WERSJE = /*WERSJE*/null;            // {cic, nbt, cicAndroid, cicKluczMfi, cicKluczAa}
 const IKONY = /*IKONY*/null;              // {1, 2, 3}: ikona auta w CarPlay
 const E = document.getElementById('ekran'), $ = id => document.getElementById(id);
 
@@ -145,6 +145,17 @@ function przygotujCic() {
 const poKluczuMfi = () => idz(zAndroidem() ? certyfikatAa : pendrive);
 
 function kluczMfi() {
+  if (WERSJE.cicKluczMfi) {
+    pokaz(`<h1>${T('Klucz MFi do CarPlay', 'MFi key for CarPlay')}</h1>
+      <p>${T('CIC potrzebuje klucza MFi. Domyślny jest już w programie — możesz też wskazać własne pliki.', 'The CIC needs an MFi key. A default one is built in — you can also choose your own files.')}</p>
+      <div class="kafle">
+        ${kafel('domyslny', ik('ok', 'zielony'), T('Wbudowany (domyślny)', 'Built-in (default)'), T('nagra gotowy klucz na pendrive', 'writes the built-in key to the stick'))}
+        ${kafel('wlasne', ik('klucz', 'pomarancz'), T('Własne pliki', 'My own files'), T('wskażesz certificate.p7b i identity.pk8', 'choose certificate.p7b and identity.pk8'))}
+        ${kafel('pomin', ik('ok', 'stal'), T('Już jest w radiu', 'Already in head unit'), T('pomiń, CarPlay już tu działał', 'skip, CarPlay has worked here'))}
+      </div><div class="przyciski">${wroc()}</div>`,
+      { domyslny: () => { w.mfi = { mfiDomyslne: true }; poKluczuMfi(); }, wlasne: () => idz(plikiMfi), pomin: () => { w.mfi = null; poKluczuMfi(); } });
+    return;
+  }
   pokaz(`<h1>${T('Czy CarPlay już działał w tym radiu?', 'Has CarPlay worked in this head unit before?')}</h1>
     <p>${T('CIC potrzebuje klucza MFi. Wgrywa się go raz i zostaje w radiu.', 'The CIC needs an MFi key. It is installed once and stays in the head unit.')}</p>
     <div class="kafle">
@@ -155,6 +166,17 @@ function kluczMfi() {
 }
 
 function certyfikatAa() {
+  if (WERSJE.cicKluczAa) {
+    pokaz(`<h1>${T('Certyfikat do Android Auto', 'Android Auto certificate')}</h1>
+      <p>${T('CIC potrzebuje certyfikatu Android Auto. Domyślny jest już w programie — możesz też wskazać własne pliki.', 'The CIC needs an Android Auto certificate. A default one is built in — you can also choose your own files.')}</p>
+      <div class="kafle">
+        ${kafel('domyslny', ik('ok', 'zielony'), T('Wbudowany (domyślny)', 'Built-in (default)'), T('nagra gotowy certyfikat na pendrive', 'writes the built-in certificate to the stick'))}
+        ${kafel('wlasne', ik('klucz', 'pomarancz'), T('Własne pliki', 'My own files'), T('wskażesz AAHU.CRT i AAHU.KEY', 'choose AAHU.CRT and AAHU.KEY'))}
+        ${kafel('pomin', ik('ok', 'stal'), T('Już jest w radiu', 'Already in head unit'), T('pomiń, Android Auto już tu działał', 'skip, Android Auto has worked here'))}
+      </div><div class="przyciski">${wroc()}</div>`,
+      { domyslny: () => { w.aa = { aaDomyslne: true }; idz(pendrive); }, wlasne: () => idz(plikiAa), pomin: () => { w.aa = null; idz(pendrive); } });
+    return;
+  }
   pokaz(`<h1>${T('Czy Android Auto już działał w tym radiu?', 'Has Android Auto worked in this head unit before?')}</h1>
     <p>${T('CIC potrzebuje certyfikatu Android Auto. Wgrywa się go raz i zostaje w radiu.', 'The CIC needs an Android Auto certificate. It is installed once and stays in the head unit.')}</p>
     <div class="kafle">
@@ -172,7 +194,10 @@ const wBase64 = plik => new Promise((ok, zle) => {
 });
 
 /** Wybór własnego certyfikatu i klucza. Bez obu plików nie da się przejść dalej. */
-function dwaPliki(tytul, nazwy, koncowki, brak, gotowe) {
+function dwaPliki(tytul, nazwy, koncowki, brak, gotowe, maDomyslny = false) {
+  const brakOpis = maDomyslny
+    ? T('Możesz wrócić i wybrać wbudowany domyślny zestaw.', 'You can go back and choose the built-in default set.')
+    : `${T('Nie ma ich w programie i nie mogę ich dać.', 'They are not in the program and I cannot provide them.')} ${brak}`;
   pokaz(`<h1>${tytul}</h1>
     <p>${T('Trafią tylko na pendrive. Program nigdzie ich nie wysyła.', 'They only go to the USB stick. The program does not send them anywhere.')}</p>
     <form>
@@ -180,7 +205,7 @@ function dwaPliki(tytul, nazwy, koncowki, brak, gotowe) {
       <label>${nazwy[1]}<input id="klucz" type="file" accept="${koncowki[1]}"></label>
       <div class="przyciski">${wroc()}<button class="p g">${T('Dalej', 'Next')}</button></div>
     </form><p id="uwaga" class="ostrz"></p>
-    <details><summary>${T('Nie mam tych plików', 'I do not have these files')}</summary><p>${T('Nie ma ich w programie i nie mogę ich dać.', 'They are not in the program and I cannot provide them.')} ${brak}</p></details>`);
+    <details><summary>${T('Nie mam tych plików', 'I do not have these files')}</summary><p>${brakOpis}</p></details>`);
   E.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const cert = $('cert').files[0], klucz = $('klucz').files[0];
@@ -193,13 +218,13 @@ function dwaPliki(tytul, nazwy, koncowki, brak, gotowe) {
 function plikiAa() {
   dwaPliki(T('Wskaż pliki do Android Auto', 'Choose the Android Auto files'), [T('Certyfikat (AAHU.CRT)', 'Certificate (AAHU.CRT)'), T('Klucz (AAHU.KEY)', 'Key (AAHU.KEY)')], ['.crt,.pem', '.key,.pem'],
     T('Bez nich telefon z Androidem nie połączy się z radiem CIC.', 'Without them an Android phone does not connect to the CIC.'),
-    (aaCertyfikat, aaKlucz) => { w.aa = { aaCertyfikat, aaKlucz }; idz(pendrive); });
+    (aaCertyfikat, aaKlucz) => { w.aa = { aaCertyfikat, aaKlucz }; idz(pendrive); }, !!WERSJE.cicKluczAa);
 }
 
 function plikiMfi() {
   dwaPliki(T('Wskaż pliki klucza MFi', 'Choose the MFi key files'), ['certificate.p7b', 'identity.pk8'], ['.p7b', '.pk8'],
     T('Bez nich CarPlay się wgra, ale nie połączy z telefonem.', 'Without them CarPlay installs but does not connect to the phone.'),
-    (mfiCertyfikat, mfiKlucz) => { w.mfi = { mfiCertyfikat, mfiKlucz }; poKluczuMfi(); });
+    (mfiCertyfikat, mfiKlucz) => { w.mfi = { mfiCertyfikat, mfiKlucz }; poKluczuMfi(); }, !!WERSJE.cicKluczMfi);
 }
 
 // ------------------------------------------------------------------------------------------------- NBT

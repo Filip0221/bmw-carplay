@@ -59,6 +59,18 @@ static class PaczkaCic
     /// <summary>Pliki i foldery z korzenia całej paczki, także te od niewybranej wtyczki.</summary>
     public static string[] Korzen => [.. Archiwum.Cic.Value.Nazwy("pliki/").Select(n => n.Split('/')[1]).Distinct()];
 
+    /// <summary>Czy program ma wbudowane domyślne klucze CIC (MFi / Android Auto).</summary>
+    public static bool MaDomyslnyMfi => Archiwum.Cic.Value.Spis["domyslne"]?["mfi"]?.GetValue<bool>() == true;
+    public static bool MaDomyslnyAa => Archiwum.Cic.Value.Spis["domyslne"]?["aa"]?.GetValue<bool>() == true;
+
+    public static (byte[] Certyfikat, byte[] Klucz) DomyslnyMfi() => MaDomyslnyMfi
+        ? (Archiwum.Cic.Value["domyslne/MFI/certificate.p7b"], Archiwum.Cic.Value["domyslne/MFI/identity.pk8"])
+        : throw new Blad(T("Ten program nie ma wbudowanego klucza MFi. Wskaż własne pliki.", "This program has no built-in MFi key. Choose your own files."));
+
+    public static (byte[] Certyfikat, byte[] Klucz) DomyslnyAa() => MaDomyslnyAa
+        ? (Archiwum.Cic.Value["domyslne/AAHU.CRT"], Archiwum.Cic.Value["domyslne/AAHU.KEY"])
+        : throw new Blad(T("Ten program nie ma wbudowanego certyfikatu Android Auto. Wskaż własne pliki.", "This program has no built-in Android Auto certificate. Choose your own files."));
+
     /// <summary>Wszystko, co ma być na pendrivie. copie_scr.sh jest ostatni: radio uruchamia tylko ten plik,
     /// więc niedokończony pendrive nic w aucie nie zrobi.</summary>
     /// <param name="wtyczki">carplay, android albo oba. Plików niewybranej wtyczki nie ma na pendrivie.</param>

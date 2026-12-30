@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Próby instalatora BMW CarPlay na udawanym radiu i udawanym pendrivie. Nic nie trafia do auta.
 
-  sudo python3 test/testuj.py PROGRAM CIC-Play-pendrive.zip NBT-Play-TEST-198.zip      (Linux, openssh-server)
+  sudo python3 test/testuj.py PROGRAM CIC-Play-pendrive.zip NBT-Play-TEST-210.zip      (Linux, openssh-server)
 
 Radio NBT udaje prawdziwy OpenSSH ustawiony na algorytmy z OpenSSH 5.2. Wzorcem jest stary instalator w Pythonie
 z paczki NBT Play: nowy musi dać te same pliki, te same nazwy wersji i tak samo zatrzeć dane w logach.
@@ -253,6 +253,12 @@ def proby_pendrive():
     ok('CIC: klucz MFi nagrany', s['stan'] == 'gotowe' and (P / 'MFI/identity.pk8').read_bytes() == klucz and (P / 'MFI/certificate.p7b').read_bytes() == cert, s)
     ok('CIC: klucz nie trafia do stanu', b(klucz).encode() not in p.api('api/stan')[1])
     ok('CIC: zły plik zamiast klucza odrzucony', 'identity.pk8' in p.zrob('cic-pendrive', **D, mfiKlucz=b(cert), mfiCertyfikat=b(cert))[0]['blad'])
+    strona = urllib.request.urlopen(p.adres + '/?k=' + p.klucz).read().decode()
+    if '"cicKluczMfi": true' in strona:
+        s, _ = p.zrob('cic-pendrive', **D, mfiDomyslne=True)
+        ok('CIC: domyślny klucz MFi nagrany', s['stan'] == 'gotowe' and (P / 'MFI/identity.pk8').stat().st_size > 32 and (P / 'MFI/certificate.p7b').stat().st_size >= 100, s)
+    else:
+        ok('CIC bez domyślnego MFi: odrzucony', p.zrob('cic-pendrive', **D, mfiDomyslne=True)[0]['stan'] == 'blad')
 
     if 'SKLADNIKI.json' in cic: proby_wyboru(P.parent / 'wybor', cic, json.loads(cic['SKLADNIKI.json']), klucz, cert)
     else: ok('CIC bez Android Auto: wybór odrzucony', p.zrob('cic-pendrive', **D, wtyczki='oba')[0]['stan'] == 'blad')

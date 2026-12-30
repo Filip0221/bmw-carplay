@@ -22,7 +22,7 @@ Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku:
 
 Licencja kodu programu: GPL-3.0. Pliki do radia w środku mają swoje licencje: [LICENCJE.md](../LICENCJE.md).
 
-**Budowanie** (Python 3 i .NET SDK 10, w tym folderze): `python3 buduj.py ../CIC-High/CIC-Play-pendrive.zip ../NBT/NBT-Play-TEST-210.zip wyjscie`. Programy w `gotowe/` mają jeszcze paczki CIC 2026.12.29-4 i NBT 198. Sama strona i podgląd: dopisz `--tylko-dane`.
+**Budowanie** (Python 3 i .NET SDK 10, w tym folderze): `python3 buduj.py ../CIC-High/CIC-Play-pendrive.zip ../NBT/NBT-Play-TEST-210.zip wyjscie`. Sama strona i podgląd: dopisz `--tylko-dane`.
 
 Wersje na Maca w `gotowe/` to te same programy w `BMW CarPlay.app`, podpisane i sprawdzone przez Apple. Zbudowane samodzielnie nie mają podpisu Apple, więc macOS zablokuje je po pobraniu z internetu.
 
@@ -31,7 +31,7 @@ Wersje na Maca w `gotowe/` to te same programy w `BMW CarPlay.app`, podpisane i 
 2. Każdy plik jest odczytywany z pendrive'a i porównywany. Plik, który uruchamia radio, dostaje swoją nazwę na końcu.
 3. Stare pliki idą do `STARE-1`, `STARE-2`. Plik startowy drugiego radia też, więc pendrive pasuje zawsze do jednego.
 4. NBT: pytanie przed skasowaniem starej wersji i blokada usuwania, które mogłoby zamknąć port 31.
-5. Klucza MFi nie ma w programie, a `buduj.py` odmówi, gdy znajdzie go w paczce CIC.
+5. W programach z `gotowe/` nie ma klucza MFi ani certyfikatu Android Auto. `buduj.py` odmówi, gdy znajdzie je w paczce CIC. Do własnego użytku można wbudować swoje pliki z folderu `klucze/` (git go pomija). Takiego programu nikomu nie dawaj, bo klucze da się z niego wyjąć. `--bez-kluczy` pomija ten folder.
 
 ## Android Auto
 

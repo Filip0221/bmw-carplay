@@ -12,7 +12,6 @@
 | CIC: firmware Realtek (`CPL/fw`) | licencja Realtek / Realtek licence | [silnik/com/wireless/realtek](CIC-High/zrodla/silnik/com/wireless/realtek) |
 | Instalator na komputer / computer installer (`BMW-CarPlay`) | GPL-3.0; SSH.NET, BouncyCastle, .NET: MIT; czcionka / font Inter: OFL 1.1; pliki do radia w środku jak w tej tabeli / head unit files inside as listed here | [instalator-komputer](instalator-komputer) |
 | NBT: silnik nbt-aacp 2026.12.30.210 / engine | PolyForm Noncommercial 1.0.0, części / parts GPL-3.0 | [pełny kod autorów / authors' full source](NBT/zrodla/nbt-aacp-2026.12.30.210-8335a3a7-kod.tar.gz) bez / without `nbt_ssh_unlock.py`, tag [`v2026.12.30.210-8335a3a7`](https://github.com/valinet/nbt-aacp/tree/v2026.12.30.210-8335a3a7) |
-| W instalatorze na komputer: starsze paczki / older packages inside the computer installer (CIC 2026.12.29-4, NBT 2026.12.29.198) | jak wyżej / as above | [CIC](https://github.com/Filip0221/bmw-carplay/tree/771795c/CIC-High/zrodla), [NBT](https://github.com/valinet/nbt-aacp/tree/v2026.12.29.198-cc85eb36) |
 | NBT: teksty, ikony / texts, icons | PolyForm Noncommercial 1.0.0; instalator i ekran / installer and screen: GPL-3.0, czcionka / font Inter: OFL 1.1 (`CZCIONKA-OFL.txt`) | [nbt-play](NBT/zrodla/nbt-play) |
 
 Pełne teksty licencji i spis cudzych składników są w każdym ZIP-ie: `NOTICE`, `LICENSE`, `*-LICENSE.md` (CIC) oraz `NOTICE.md`, `LICENSE.txt`, `LICENSE-GPL-3.0.txt` (NBT).

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Buduje instalator BMW CarPlay (jeden program do CIC High i NBT).
 
-  python3 buduj.py CIC-Play-pendrive.zip NBT-Play-TEST-198.zip WYJSCIE [--tylko-dane] [--system win-x64 ...]
+  python3 buduj.py CIC-Play-pendrive.zip NBT-Play-TEST-210.zip WYJSCIE [--tylko-dane] [--system win-x64 ...] [--klucze FOLDER | --bez-kluczy]
 
 Oba ZIP-y są z publicznego repo bmw-carplay. Potrzebny jest .NET SDK 10. Kolejność:
-  1. dane/cic.zip, dane/nbt.zip: pliki do radia ze spisem sum SHA-256
+  1. dane/cic.zip, dane/nbt.zip: pliki do radia ze spisem sum SHA-256 (opcjonalnie domyślne klucze CIC z folderu klucze/)
   2. dane/ekran.html: strona z ekran/ w jednym pliku, a obok podglad.html, który działa bez programu
   3. gotowe programy dla każdego systemu w WYJSCIE
 """
@@ -21,6 +21,7 @@ from pathlib import Path
 
 TU = Path(__file__).resolve().parent
 DANE = TU / 'dane'
+KLUCZE = TU / 'klucze'
 SYSTEMY = {'win-x64': 'Windows', 'osx-arm64': 'Mac-M1-i-nowsze', 'osx-x64': 'Mac-Intel'}
 
 
@@ -33,23 +34,69 @@ def zapisz_zip(cel, pliki, spis):
             z.writestr(zipfile.ZipInfo(nazwa, (2026, 1, 1, 0, 0, 0)), dane, zipfile.ZIP_DEFLATED)
 
 
-def dane_cic(paczka):
+def znajdz_plik(folder, *nazwy):
+    """Szuka pliku bez rozróżniania wielkości liter w folderze (i podfolderze MFI dla kluczy MFi)."""
+    kandydaci = [folder] + ([folder / 'MFI'] if (folder / 'MFI').is_dir() else [])
+    cele = {n.lower() for n in nazwy}
+    for d in kandydaci:
+        for p in sorted(d.iterdir()):
+            if p.is_file() and p.name.lower() in cele:
+                return p
+    return None
+
+
+def domyslne_klucze(folder):
+    """Opcjonalne domyślne klucze CIC z lokalnego folderu (poza gitem): MFi (certificate.p7b + identity.pk8) i AA (AAHU.CRT + AAHU.KEY)."""
+    if not folder or not folder.is_dir():
+        return {}, False, False
+    wynik = {}
+    mfi_cert = znajdz_plik(folder, 'certificate.p7b')
+    mfi_klucz = znajdz_plik(folder, 'identity.pk8')
+    if bool(mfi_cert) != bool(mfi_klucz):
+        sys.exit('W folderze kluczy brakuje drugiego pliku MFi (potrzebne oba: certificate.p7b i identity.pk8): ' + str(folder))
+    ma_mfi = bool(mfi_cert and mfi_klucz)
+    if ma_mfi:
+        c, k = mfi_cert.read_bytes(), mfi_klucz.read_bytes()
+        if len(c) < 100 or c[0] != 0x30 or len(k) < 32 or k[0] != 0x30:
+            sys.exit('Pliki MFi w folderze kluczy mają zły format (DER): ' + str(folder))
+        wynik['domyslne/MFI/certificate.p7b'] = c
+        wynik['domyslne/MFI/identity.pk8'] = k
+
+    aa_cert = znajdz_plik(folder, 'AAHU.CRT')
+    aa_klucz = znajdz_plik(folder, 'AAHU.KEY')
+    if bool(aa_cert) != bool(aa_klucz):
+        sys.exit('W folderze kluczy brakuje drugiego pliku Android Auto (potrzebne oba: AAHU.CRT i AAHU.KEY): ' + str(folder))
+    ma_aa = bool(aa_cert and aa_klucz)
+    if ma_aa:
+        c, k = aa_cert.read_bytes(), aa_klucz.read_bytes()
+        if b'BEGIN CERTIFICATE-----' not in c or b'PRIVATE KEY-----' not in k:
+            sys.exit('Pliki Android Auto w folderze kluczy mają zły format (PEM): ' + str(folder))
+        wynik['domyslne/AAHU.CRT'] = c
+        wynik['domyslne/AAHU.KEY'] = k
+    return wynik, ma_mfi, ma_aa
+
+
+def dane_cic(paczka, folder_kluczy=None):
     with zipfile.ZipFile(paczka) as z:
         pliki = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
     if 'copie_scr.sh' not in pliki or 'INSTMENU/instmenu' not in pliki:
         sys.exit('To nie jest paczka CIC Play: ' + str(paczka))
     if any(n.upper().startswith('MFI/') or n.lower().endswith(('.pk8', '.p7b')) for n in pliki):
-        sys.exit('W paczce CIC jest klucz MFi. Nie wolno go dołączać do programu.')
+        sys.exit('W paczce CIC jest klucz MFi. Nie wolno go dołączać do paczki źródłowej — użyj folderu klucze/.')
     if any(b'PRIVATE KEY-----' in d and n.upper().endswith(('.KEY', '.PEM', '.CRT')) for n, d in pliki.items()) or 'AAHU.KEY' in map(str.upper, pliki):
-        sys.exit('W paczce CIC jest klucz Android Auto. Nie wolno go dołączać do programu.')
+        sys.exit('W paczce CIC jest klucz Android Auto. Nie wolno go dołączać do paczki źródłowej — użyj folderu klucze/.')
     spis = {'radio': 'CIC'}
     if 'SKLADNIKI.json' in pliki:           # paczka z Android Auto: {"carplay": ["CPL/"], "android": ["AAP/"]}, początki ścieżek
         spis['skladniki'] = json.loads(pliki.pop('SKLADNIKI.json'))
         for wtyczka in ('carplay', 'android'):
             if not all(any(n.startswith(p) for n in pliki) for p in spis['skladniki'][wtyczka] or ['?']):
                 sys.exit('SKLADNIKI.json nie pasuje do plików w paczce: ' + wtyczka)
-    zapisz_zip(DANE / 'cic.zip', {'pliki/' + n: d for n, d in pliki.items()}, spis)
-    return pliki['VERSION'].decode().strip(), 'skladniki' in spis
+    klucze, ma_mfi, ma_aa = domyslne_klucze(folder_kluczy)
+    spis['domyslne'] = {'mfi': ma_mfi, 'aa': ma_aa}
+    do_zip = {'pliki/' + n: d for n, d in pliki.items()}
+    do_zip.update(klucze)
+    zapisz_zip(DANE / 'cic.zip', do_zip, spis)
+    return pliki['VERSION'].decode().strip(), 'skladniki' in spis, ma_mfi, ma_aa
 
 
 def dane_nbt(paczka):
@@ -146,13 +193,18 @@ def main():
     a.add_argument('cic'); a.add_argument('nbt'); a.add_argument('wyjscie', type=Path)
     a.add_argument('--tylko-dane', action='store_true')
     a.add_argument('--system', nargs='+', default=list(SYSTEMY))
+    a.add_argument('--klucze', type=Path, default=None, help='Folder z domyślnymi kluczami CIC (domyślnie: instalator-komputer/klucze/)')
+    a.add_argument('--bez-kluczy', action='store_true', help='Nie dołączaj domyślnych kluczy CIC, nawet jeśli istnieje folder klucze/')
     o = a.parse_args()
+    folder_kluczy = None if o.bez_kluczy else (o.klucze if o.klucze is not None else (KLUCZE if KLUCZE.is_dir() else None))
+    if o.klucze is not None and not o.klucze.is_dir():
+        sys.exit('Nie ma folderu z kluczami: ' + str(o.klucze))
     shutil.rmtree(DANE, ignore_errors=True)
     DANE.mkdir()
     o.wyjscie.mkdir(parents=True, exist_ok=True)
-    cic, android = dane_cic(o.cic)
+    cic, android, ma_mfi, ma_aa = dane_cic(o.cic, folder_kluczy)
     nbt, ikony = dane_nbt(o.nbt)
-    wersje = {'cic': cic, 'nbt': nbt, 'cicAndroid': android}
+    wersje = {'cic': cic, 'nbt': nbt, 'cicAndroid': android, 'cicKluczMfi': ma_mfi, 'cicKluczAa': ma_aa}
     (DANE / 'ekran.html').write_text(ekran(wersje, ikony, False), encoding='utf-8')
     (o.wyjscie / 'BMW-CarPlay-podglad.html').write_text(ekran(wersje, ikony, True), encoding='utf-8')
     (DANE / 'LICENCJE.txt').write_text(licencje(o.cic, o.nbt), encoding='utf-8')

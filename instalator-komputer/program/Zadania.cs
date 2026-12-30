@@ -80,26 +80,51 @@ static class Zadania
         praca.Etap(T("Sprawdzam pliki do CIC", "Checking the CIC files"));
         var wtyczki = d["wtyczki"] is { Length: > 0 } co ? co : "carplay";
         var pliki = PaczkaCic.Pliki(wtyczki);
-        if (d["mfiKlucz"] != "" && wtyczki != "android") pliki.InsertRange(0, KluczMfi(d));
-        if (d["aaKlucz"] != "" && wtyczki != "carplay") pliki.InsertRange(0, CertyfikatAndroid(d));
+        if (wtyczki != "android")
+        {
+            if (d["mfiKlucz"] != "" || d["mfiCertyfikat"] != "") pliki.InsertRange(0, KluczMfi(d));
+            else if (d.Tak("mfiDomyslne"))
+            {
+                var (cert, klucz) = PaczkaCic.DomyslnyMfi();
+                pliki.InsertRange(0, WalidujMfi(cert, klucz));
+            }
+        }
+        if (wtyczki != "carplay")
+        {
+            if (d["aaKlucz"] != "" || d["aaCertyfikat"] != "") pliki.InsertRange(0, CertyfikatAndroid(d));
+            else if (d.Tak("aaDomyslne"))
+            {
+                var (cert, klucz) = PaczkaCic.DomyslnyAa();
+                pliki.InsertRange(0, WalidujAndroid(cert, klucz));
+            }
+        }
         var pendrive = Przygotuj(praca, d, "CARPLAY");
         var stare = pendrive.Nagraj(pliki, praca, PaczkaCic.Korzen);
         praca.Wynik = new() { ["wersja"] = PaczkaCic.Wersja, ["pliki"] = pliki.Count, ["cel"] = pendrive.Folder, ["stare"] = stare };
     }
 
-    /// <summary>Klucz MFi podaje użytkownik. Zostaje tylko w pamięci i na pendrivie, nigdzie go nie wysyłamy.</summary>
+    /// <summary>Klucz MFi podany przez użytkownika (zostaje tylko w pamięci i na pendrivie) albo wbudowany domyślny.</summary>
     static List<Plik> KluczMfi(Zlecenie d)
     {
-        byte[] klucz, certyfikat;
         try
         {
-            klucz = Convert.FromBase64String(d["mfiKlucz"]);
-            certyfikat = Convert.FromBase64String(d["mfiCertyfikat"]);
+            return WalidujMfi(Convert.FromBase64String(d["mfiCertyfikat"]), Convert.FromBase64String(d["mfiKlucz"]));
+        }
+        catch (FormatException)
+        {
+            throw new Blad(T("Plik identity.pk8 nie jest kluczem MFi (PKCS#8, P-256, bez hasła). Sprawdź, czy wybrałeś dobry plik.", "identity.pk8 is not an MFi key (PKCS#8, P-256, no password). Check that you chose the right file."));
+        }
+    }
+
+    static List<Plik> WalidujMfi(byte[] certyfikat, byte[] klucz)
+    {
+        try
+        {
             using var ec = ECDsa.Create();
             ec.ImportPkcs8PrivateKey(klucz, out _);
             if (ec.KeySize != 256) throw new CryptographicException("P-256");
         }
-        catch (Exception e) when (e is FormatException or CryptographicException)
+        catch (CryptographicException)
         {
             throw new Blad(T("Plik identity.pk8 nie jest kluczem MFi (PKCS#8, P-256, bez hasła). Sprawdź, czy wybrałeś dobry plik.", "identity.pk8 is not an MFi key (PKCS#8, P-256, no password). Check that you chose the right file."));
         }
@@ -108,17 +133,53 @@ static class Zadania
         return [new("MFI/certificate.p7b", "600", certyfikat), new("MFI/identity.pk8", "600", klucz)];
     }
 
-    /// <summary>Certyfikat Android Auto podaje użytkownik, tak samo jak klucz MFi. Radio czyta pliki PEM z korzenia pendrive'a.</summary>
+    /// <summary>Certyfikat Android Auto podany przez użytkownika albo wbudowany domyślny. Radio czyta pliki PEM z korzenia pendrive'a.</summary>
     static List<Plik> CertyfikatAndroid(Zlecenie d)
     {
         try
         {
-            byte[] certyfikat = Convert.FromBase64String(d["aaCertyfikat"]), klucz = Convert.FromBase64String(d["aaKlucz"]);
-            // sprawdza też, czy klucz należy do tego certyfikatu
-            using var para = X509Certificate2.CreateFromPem(Encoding.ASCII.GetString(certyfikat), Encoding.ASCII.GetString(klucz));
+            return WalidujAndroid(Convert.FromBase64String(d["aaCertyfikat"]), Convert.FromBase64String(d["aaKlucz"]));
+        }
+        catch (FormatException)
+        {
+            throw new Blad(T("Te pliki nie są parą certyfikat i klucz do Android Auto (PEM, bez hasła). Sprawdź, czy wybrałeś dobre pliki.", "These files are not a matching Android Auto certificate and key (PEM, no password). Check that you chose the right files."));
+        }
+    }
+
+    static List<Plik> WalidujAndroid(byte[] certyfikat, byte[] klucz)
+    {
+        try
+        {
+            var certPem = Encoding.ASCII.GetString(certyfikat);
+            var kluczPem = Encoding.ASCII.GetString(klucz);
+            var span = certPem.AsSpan();
+            PemFields cf = default;
+            var znaleziono = false;
+            while (PemEncoding.TryFind(span, out cf))
+            {
+                if (span[cf.Label].SequenceEqual("CERTIFICATE")) { znaleziono = true; break; }
+                span = span[cf.Location.End..];
+            }
+            if (!znaleziono) throw new CryptographicException("PEM");
+            var der = Convert.FromBase64String(span[cf.Base64Data].ToString().Replace("\r", "").Replace("\n", ""));
+            using var cert = X509CertificateLoader.LoadCertificate(der);
+            // sprawdza też, czy klucz należy do tego certyfikatu (X509Certificate2.CreateFromPem odrzuca część certyfikatów PEM)
+            if (cert.GetRSAPublicKey() is not null)
+            {
+                using var rsa = RSA.Create();
+                rsa.ImportFromPem(kluczPem);
+                using var _ = cert.CopyWithPrivateKey(rsa);
+            }
+            else if (cert.GetECDsaPublicKey() is not null)
+            {
+                using var ec = ECDsa.Create();
+                ec.ImportFromPem(kluczPem);
+                using var _ = cert.CopyWithPrivateKey(ec);
+            }
+            else throw new CryptographicException("ALG");
             return [new("AAHU.CRT", "600", certyfikat), new("AAHU.KEY", "600", klucz)];
         }
-        catch (Exception e) when (e is FormatException or CryptographicException or ArgumentException)
+        catch (Exception e) when (e is CryptographicException or ArgumentException or FormatException)
         {
             throw new Blad(T("Te pliki nie są parą certyfikat i klucz do Android Auto (PEM, bez hasła). Sprawdź, czy wybrałeś dobre pliki.", "These files are not a matching Android Auto certificate and key (PEM, no password). Check that you chose the right files."));
         }
