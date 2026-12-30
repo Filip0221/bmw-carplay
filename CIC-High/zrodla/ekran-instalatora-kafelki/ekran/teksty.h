@@ -110,4 +110,21 @@
 #define T_FS0_FULL "Pendrive jest pełny"
 #define T_STOPPED "Zatrzymane"
 
+/* instmenu check: sama zgodnosc radia */
+#define T_CHECK_TITLE "Zgodność radia"
+#define T_CHECKING "Sprawdzam zgodność radia"
+#define T_CHECK_NOTHING "To tylko odczyt. Nic nie zostanie zainstalowane."
+#define T_CHECK_YES "Radio zgodne z CarPlay i Android Auto"
+#define T_CHECK_CPL_ONLY "Radio zgodne z CarPlay, niezgodne z Android Auto"
+#define T_CHECK_RECOMMEND "Radio zgodne. Zalecana aktualizacja oprogramowania BMW"
+#define T_CHECK_NO "Radio niezgodne"
+#define T_CHECK_UNKNOWN "Nie udało się ustalić zgodności"
+#define T_CHECK_AGAIN "Zrestartuj radio i włóż pendrive ponownie"
+#define T_CHECK_CODING "Wymagane kodowanie: REMOTE_HMI = aktiv"
+#define T_CHECK_NO_BUILD "Nieobsługiwana wersja oprogramowania radia"
+#define T_CHECK_NO_UPDATE "Wymagana aktualizacja oprogramowania radia"
+#define T_CHECK_NO_DSP "Nieobsługiwana wersja układu obrazu (DSP)"
+#define T_CHECK_SAVED "Wynik zapisano na pendrivie. Możesz go wyjąć."
+#define T_CHECK_NOT_SAVED "Wyniku nie udało się zapisać na pendrivie"
+
 #endif

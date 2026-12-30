@@ -1473,6 +1473,88 @@ static int run(int has_cpl, int has_aa, int inst_cpl, int inst_aa) {
     return 0;
 }
 
+/* ---- instmenu check dsp=NAZWA: sama zgodnosc radia (Skupek02) ----
+ * Niczego nie instaluje i nie zmienia: pamiec HmiMain jest otwarta tylko do odczytu, galka zostaje w radiu, kopii FS0 nie ma.
+ * Wynik: ZGODNOSC.TXT na pendrivie (wiersze klucz=wartosc, na koncu koniec=tak) i ekran do wyjecia pendrive'a. */
+#define CHECK_S 120
+
+static int check(const char *dsp) {
+    char bname[IM_BUILD_NAME_MAX + 1] = "", path[160], as[40];
+    const char *cpl = "nieustalone", *aa = "nieustalone", *powod = "brak_hmi", *l1, *l2;
+    const IbaProfile *prof = 0;
+    im_cic_env cenv;
+    im_u32 base = 0;
+    im_io io;
+    screen s;
+    FILE *f;
+    int pid, fd = -1, rc, remote, na_ekranie, err = 0;
+    unsigned long t0;
+    char names[BG_LEN + 1];
+
+    na_ekranie = bg(names) == 0 && screen_open() == 0;
+    if (na_ekranie) message(T_CHECK_TITLE, T_CHECKING, T_CHECK_NOTHING, 0);
+    cic_env_init(&cenv);
+    remote = im_remote_hmi_support(&cenv);
+    pid = hmi_pid(&base);
+    if (pid > 0) {
+        sprintf(as, "/proc/%d/as", pid);
+        if ((fd = open(as, O_RDONLY)) < 0) say("open %s: errno %d", as, errno);
+    }
+    if (fd >= 0) {
+        memset(&io, 0, sizeof io);
+        io.ctx = &fd; io.rd = as_rd; io.wr = as_wr;
+        rc = im_build_name(&io, base, bname, sizeof bname);
+        say("build: HmiMain %s (code %d)", bname[0] ? bname : "?", rc);
+        prof = im_build_profile(&io);
+        if (prof) {
+            powod = "";
+            cpl = im_build_update_recommended(bname[0] ? bname : prof->name) ? "zalecana" : "zgodne";
+            aa = aa_zna(prof->name) ? cpl : "niezgodne";
+        } else {
+            rc = im_build_loads_plugins(&io, base);
+            say("build: no profile, plugins %d", rc);
+            if (rc < 0 && !bname[0]) powod = "odczyt";
+            else { cpl = aa = "niezgodne"; powod = rc == 0 ? "aktualizacja" : "wersja"; }
+        }
+        close(fd);
+    }
+    if (prof && (!strcmp(dsp, "nieznany") || !strcmp(dsp, "blad"))) {
+        powod = !strcmp(dsp, "blad") ? "dsp_odczyt" : "dsp";
+        cpl = aa = !strcmp(dsp, "blad") ? "nieustalone" : "niezgodne";
+    }
+    snprintf(path, sizeof path, "%s/ZGODNOSC.TXT", g_usb);
+    if ((f = fopen(path, "a")) != 0) {
+        fprintf(f, "build=%s\nprofil=%s\nremote_hmi=%s\ncarplay=%s\nandroid=%s\npowod=%s\nkoniec=tak\n", bname, prof ? prof->name : "",
+                remote == IM_SUPPORT_YES ? "tak" : remote == IM_SUPPORT_NO ? "nie" : "nieznane", cpl, aa, powod);
+        if (fclose(f) != 0) f = 0;
+        sync();
+    }
+    say("check: carplay %s, android %s, %s; %s", cpl, aa, powod, f ? "saved" : "NOT saved");
+    if (!na_ekranie) { screen_close(); return f ? 0 : 3; }
+
+    if (!strcmp(cpl, "nieustalone")) { l1 = T_CHECK_UNKNOWN; l2 = T_CHECK_AGAIN; err = 2; }
+    else if (!strcmp(cpl, "niezgodne")) {
+        err = 1;
+        l1 = T_CHECK_NO;
+        l2 = !strcmp(powod, "dsp") ? T_CHECK_NO_DSP : !strcmp(powod, "aktualizacja") ? T_CHECK_NO_UPDATE : T_CHECK_NO_BUILD;
+    } else {
+        l1 = !strcmp(aa, "niezgodne") ? T_CHECK_CPL_ONLY : !strcmp(cpl, "zalecana") ? T_CHECK_RECOMMEND : T_CHECK_YES;
+        l2 = remote == IM_SUPPORT_NO ? T_CHECK_CODING : bname;
+        if (remote == IM_SUPPORT_NO || !strcmp(cpl, "zalecana")) err = 2;
+    }
+    memset(&s, 0, sizeof s);
+    s.kind = SCR_MSG;
+    s.err = err;
+    im_copy(s.title, T_CHECK_TITLE, sizeof s.title);
+    im_copy(s.line1, l1, sizeof s.line1);
+    im_copy(s.line2, l2, sizeof s.line2);
+    im_copy(s.line3, f ? T_CHECK_SAVED : T_CHECK_NOT_SAVED, sizeof s.line3);
+    show(&s);
+    for (t0 = now_ms(); !g_stop && stick_present() && now_ms() - t0 < CHECK_S * 1000UL;) usleep(200000);
+    screen_close();
+    return f ? 0 : 3;
+}
+
 int main(int argc, char **argv) {
     int i, has_cpl = 0, has_aa = 0, inst_cpl = 0, inst_aa = 0, rc, prc;
     struct sched_param sp;
@@ -1490,6 +1572,17 @@ int main(int argc, char **argv) {
     }
     if (argc == 2 && !strcmp(argv[1], "restore")) {
         rc = restore();
+        if (g_log) fclose(g_log);
+        return rc;
+    }
+    if (argc == 3 && !strcmp(argv[1], "check") && !strncmp(argv[2], "dsp=", 4)) {
+        signal(SIGTERM, on_signal);
+        signal(SIGINT, on_signal);
+        signal(SIGHUP, on_signal);
+        stick_start();
+        rc = check(argv[2] + 4);
+        say("exit %d", rc);
+        stick_end();
         if (g_log) fclose(g_log);
         return rc;
     }

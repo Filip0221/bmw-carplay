@@ -174,9 +174,9 @@ static void ekran_postep(const screen *s) {
 }
 
 static void ekran_info(const screen *s) {
-    int czeka = !strcmp(s->line1, T_LOADING) || !strcmp(s->line1, T_RESTARTING);
+    int czeka = !strcmp(s->line1, T_LOADING) || !strcmp(s->line1, T_RESTARTING) || !strcmp(s->line1, T_CHECKING);
     srodek(g_w / 2, 42, F_TYTUL, g_w - 480, s->title, K_TLO, K_BIALY);
-    znaczek(s->err ? I_UWAGA : czeka ? I_ZEGAR : I_OK, 0, g_w / 2, 156, K_TLO, s->err ? K_CZERWONY : czeka ? K_STAL : K_ZIELONY);
+    znaczek(s->err ? I_UWAGA : czeka ? I_ZEGAR : I_OK, 0, g_w / 2, 156, K_TLO, s->err == 2 ? K_OSTRZEZ : s->err ? K_CZERWONY : czeka ? K_STAL : K_ZIELONY);
     srodek(g_w / 2, 256, F_DUZY, g_w - 80, s->line1, K_TLO, K_BIALY);
     srodek(g_w / 2, 302, F_SREDNI, g_w - 80, s->line2, K_TLO, K_JASNY);
     srodek(g_w / 2, 334, F_SREDNI, g_w - 80, s->line3, K_TLO, K_JASNY);

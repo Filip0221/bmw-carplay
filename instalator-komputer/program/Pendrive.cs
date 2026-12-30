@@ -13,6 +13,9 @@ record Pendrive(string Folder, string Nazwa, string Format, long Rozmiar, long W
 {
     public const long NajwiekszyFat32 = 32L << 30;     // większych Windows nie sformatuje jako FAT32
 
+    public const string PlikZgodnosci = "ZGODNOSC.TXT";
+    static readonly string[] PolaZgodnosci = ["program", "dsp", "dysk_kb", "flash_kb", "w_radiu", "build", "profil", "remote_hmi", "carplay", "android", "powod", "koniec"];
+
     public bool Fat32 => Format.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
     /// <summary>Zgoda na skasowanie dotyczy dokładnie tego pendrive'a: litery, nazwy i rozmiaru.</summary>
     public string Zgoda => $"{Folder}|{Dysk}|{Nazwa}|{Rozmiar}";
@@ -25,8 +28,24 @@ record Pendrive(string Folder, string Nazwa, string Format, long Rozmiar, long W
         {
             ["cel"] = Folder, ["nazwa"] = Nazwa, ["fs"] = Format, ["fat32"] = Fat32, ["rozmiar"] = Rozmiar, ["zgoda"] = Zgoda,
             ["mfi"] = File.Exists(W("MFI/certificate.p7b")) && File.Exists(W("MFI/identity.pk8")),
+            ["zgodnosc"] = Zgodnosc(),
             ["ile"] = pliki.Length, ["pliki"] = new JsonArray([.. pliki.Take(6).Select(n => (JsonNode)n)]),
         };
+    }
+
+    /// <summary>Wynik sprawdzenia, który radio zapisało na pendrivie (wiersze klucz=wartość), albo null. Bierze tylko znane pola.</summary>
+    JsonObject? Zgodnosc()
+    {
+        try
+        {
+            var plik = new FileInfo(W(PlikZgodnosci));
+            if (!plik.Exists || plik.Length is 0 or > 4096) return null;
+            var wynik = new JsonObject();
+            foreach (var wiersz in File.ReadAllLines(plik.FullName))
+                if (wiersz.Split('=', 2) is [var pole, var wartosc] && PolaZgodnosci.Contains(pole)) wynik[pole] = wartosc.Trim();
+            return wynik.Count == 0 ? null : wynik;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
     string[] Pliki()

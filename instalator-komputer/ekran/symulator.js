@@ -8,7 +8,7 @@ const Symulator = {
     if (sciezka === 'stan') return this.stan();
     if (sciezka !== 'pendrivy') return {};
     const fs = $('scena').value === 'exfat' ? 'exFAT' : 'FAT32';
-    return $('scena').value === 'brak' ? [] : [{ cel: 'E:\\', nazwa: 'PENDRIVE', fs, fat32: fs === 'FAT32', rozmiar: 31.2e9, zgoda: 'sym' + fs, mfi: false, ile: 3, pliki: ['muzyka', 'zdjecia', 'copie_scr.sh'] }];
+    return $('scena').value === 'brak' ? [] : [{ cel: 'E:\\', nazwa: 'PENDRIVE', fs, fat32: fs === 'FAT32', rozmiar: 31.2e9, zgoda: 'sym' + fs, mfi: false, zgodnosc: { build: 'CIC_L6_1107_Release B1107-501-1123L Build 32', dsp: '2363004', dysk_kb: '900000', flash_kb: '900', remote_hmi: 'tak', carplay: 'zgodne', android: 'zgodne', powod: '', koniec: 'tak', ...({ stare: { build: 'CIC_L6_1009_Release B1009-500-1019C Build 91', dsp: '2356132-20100420', carplay: 'zalecana', android: 'zalecana', remote_hmi: 'nie' }, niezgodne: { build: 'CIC_L6_Release B0903-500-0846A Build 43', dsp: 'nieznany', carplay: 'niezgodne', android: 'niezgodne', powod: 'wersja' } })[$('scena').value] }, ile: 3, pliki: ['muzyka', 'zdjecia', 'copie_scr.sh'] }];
   },
   stan() {
     const s = (performance.now() - this.od) / 1000, d = this.dane, scena = $('scena').value, kabel = !d.akcja.endsWith('pendrive');
@@ -25,4 +25,4 @@ const Symulator = {
   },
 };
 $('symulator').hidden = false;
-$('symulator').innerHTML = `Podgląd / preview, nic nie nagrywa. <select id="scena"><option value="ok">wszystko działa / all works</option><option value="brak">nie ma pendrive’a / no stick</option><option value="exfat">pendrive exFAT / exFAT stick</option><option value="haslo">złe hasło / wrong password</option></select>`;
+$('symulator').innerHTML = `Podgląd / preview, nic nie nagrywa. <select id="scena"><option value="ok">wszystko działa / all works</option><option value="brak">nie ma pendrive’a / no stick</option><option value="exfat">pendrive exFAT / exFAT stick</option><option value="stare">CIC: starsze radio / older unit</option><option value="niezgodne">CIC: niezgodne / not compatible</option><option value="haslo">złe hasło / wrong password</option></select>`;

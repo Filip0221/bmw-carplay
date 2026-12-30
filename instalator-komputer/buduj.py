@@ -22,6 +22,7 @@ from pathlib import Path
 TU = Path(__file__).resolve().parent
 DANE = TU / 'dane'
 KLUCZE = TU / 'klucze'
+ZGODNOSC = TU / 'zgodnosc'                 # sam odczyt wersji radia CIC: start.sh i instmenu (źródło: ekran-instalatora-kafelki)
 SYSTEMY = {'win-x64': 'Windows', 'osx-arm64': 'Mac-M1-i-nowsze', 'osx-x64': 'Mac-Intel'}
 
 
@@ -95,6 +96,11 @@ def dane_cic(paczka, folder_kluczy=None):
     spis['domyslne'] = {'mfi': ma_mfi, 'aa': ma_aa}
     do_zip = {'pliki/' + n: d for n, d in pliki.items()}
     do_zip.update(klucze)
+    # pendrive do sprawdzenia zgodności: uruchamianie i odczyt DSP z paczki, bez żadnego pliku CarPlay ani Android Auto
+    for n in ('copie_scr.sh', 'INSTMENU/wspolne.sh', 'CPL/dspload', 'INSTMENU-LICENSE.md', 'INSTMENU-NOTICE.md', 'INSTMENU-CZCIONKA-OFL.txt'):
+        do_zip['zgodnosc/' + n] = pliki[n]
+    for n in ('start.sh', 'instmenu'):
+        do_zip['zgodnosc/INSTMENU/' + n] = (ZGODNOSC / n).read_bytes()
     zapisz_zip(DANE / 'cic.zip', do_zip, spis)
     return pliki['VERSION'].decode().strip(), 'skladniki' in spis, ma_mfi, ma_aa
 

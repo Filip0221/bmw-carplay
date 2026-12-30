@@ -105,7 +105,7 @@ const T = (pl, en) => jezyk === 'en' ? en : pl;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 // Wybory użytkownika. radio ustawia tylko pierwszy ekran i od niego zależą wszystkie następne.
-const w = { radio: '', usuwanie: false, sposob: '', teksty: '', ikona: '1', host: '169.254.199.99', haslo: '', wtyczki: 'carplay', mfi: null, aa: null };
+const w = { radio: '', usuwanie: false, zgodnosc: false, sposob: '', teksty: '', ikona: '1', host: '169.254.199.99', haslo: '', wtyczki: 'carplay', mfi: null, aa: null };
 
 // ------------------------------------------------------------------------------------------------- rysowanie
 const kropka = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="none"/>`;
@@ -122,6 +122,7 @@ const RYSUNKI = {
   restart: '<path stroke-linecap="butt" d="M76 52A26 26 0 1 1 56.700 26.900"/><path d="M56 8v36l26-18z" fill="#fff" stroke="none"/>',
   telefon: '<g stroke-width="7"><rect x="30" y="12" width="40" height="76" rx="9"/></g><path stroke-width="6" d="M45 76h10"/>',
   klucz: '<g stroke-width="7"><circle cx="34" cy="38" r="17"/><path d="M46 50l34 34M66 70l10-10"/></g>',
+  lupa: '<g stroke-width="8"><circle cx="43" cy="43" r="24"/><path stroke-width="11" d="M62 62l20 20"/></g><path stroke-width="6" d="M33 43l7 7 13-14"/>',
   ok: '<path stroke-width="10" d="M24 52l19 19 34-40"/>',
   zle: '<path stroke-width="10" d="M50 22v34"/>' + kropka(50, 77, 7),
 };
@@ -146,12 +147,12 @@ function pokaz(html, akcje = {}) {
 }
 function idz(ekran) { droga.push(ekran); ekran(); scrollTo(0, 0); }
 function cofnij() { droga.pop(); (droga.at(-1) || radio)(); }
-function poczatek() { w.radio = ''; w.usuwanie = false; w.sposob = ''; w.haslo = ''; w.wtyczki = 'carplay'; w.mfi = w.aa = null; droga = []; idz(radio); }
+function poczatek() { w.radio = ''; w.usuwanie = w.zgodnosc = false; w.sposob = ''; w.haslo = ''; w.wtyczki = 'carplay'; w.mfi = w.aa = null; droga = []; idz(radio); }
 
 /** "krok 2 z 5" dla ekranów, które prowadzą po kolei */
 function etap() {
   const kolejne = w.radio === 'cic'
-    ? w.usuwanie ? [pendrive] : [...(WERSJE.cicAndroid ? [wyborCic] : []), przygotujCic, ...(zCarPlay() ? [kluczMfi] : []), ...(zAndroidem() ? [certyfikatAa] : []), pendrive]
+    ? w.usuwanie || w.zgodnosc ? [pendrive] : [...(WERSJE.cicAndroid ? [wyborCic] : []), przygotujCic, ...(zCarPlay() ? [kluczMfi] : []), ...(zAndroidem() ? [certyfikatAa] : []), pendrive]
     : w.usuwanie ? [sposobUsuwania, w.sposob === 'pendrive' ? pendrive : haslo]
       : [przygotujNbt, sposobWgrania, wyglad, w.sposob === 'pendrive' ? pendrive : haslo];
   const nr = kolejne.indexOf(droga.at(-1));
@@ -199,14 +200,124 @@ function nieWiem() {
 
 // ------------------------------------------------------------------------------------------------- CIC High
 function menuCic() {
-  w.usuwanie = false;
-  pokaz(`<h1>${T('Co robimy z CIC High?', 'What shall we do with the CIC High?')}</h1>
+  w.usuwanie = w.zgodnosc = false;
+  pokaz(`<h1>${T('CIC High: wybierz czynność', 'CIC High: choose an action')}</h1>
     <p>${T('Nagram pendrive, a potem poprowadzę Cię krok po kroku w aucie.', 'I will write a USB stick, then guide you step by step in the car.')}<br>CIC Play ${WERSJE.cic}</p>
     <div class="kafle">
+      ${kafel('zgodnosc', ik('lupa', 'niebieski'), T('Sprawdź zgodność radia', 'Check compatibility'), T('sam odczyt, bez instalacji', 'read only, nothing is installed'))}
       ${kafel('wgraj', ik('wgraj', 'zielony'), T('Zainstaluj lub zaktualizuj', 'Install or update'), T('około 25 minut razem z autem', 'about 25 minutes including the car'))}
       ${kafel('usun', ik('usun', 'czerwony'), WERSJE.cicAndroid ? T('Usuń z radia', 'Remove from the head unit') : T('Usuń CarPlay', 'Remove CarPlay'), T('ten sam pendrive, inny wybór w aucie', 'the same stick, a different choice in the car'))}
     </div><div class="przyciski">${wroc()}</div>`,
-    { wgraj: () => idz(WERSJE.cicAndroid ? wyborCic : przygotujCic), usun: () => { w.usuwanie = true; if (WERSJE.cicAndroid) w.wtyczki = 'oba'; idz(pendrive); } });
+    { zgodnosc: () => idz(zgodnoscCic), wgraj: () => idz(WERSJE.cicAndroid ? wyborCic : przygotujCic), usun: () => { w.usuwanie = true; if (WERSJE.cicAndroid) w.wtyczki = 'oba'; idz(pendrive); } });
+}
+
+// ------------------------------------------------------------------------------------------------- zgodność radia
+function zgodnoscCic() {
+  w.zgodnosc = false;
+  pokaz(`<h1>${T('Zgodność radia CIC High', 'CIC High compatibility')}</h1>
+    <p>${T('Pendrive diagnostyczny odczytuje wersję oprogramowania radia i zapisuje wynik. Niczego nie instaluje i nie zmienia w radiu.', 'The diagnostic stick reads the head unit software version and saves the result. It installs nothing and changes nothing in the head unit.')}</p>
+    <div class="kafle">
+      ${kafel('nagraj', ik('usb', 'niebieski'), T('Przygotuj pendrive diagnostyczny', 'Prepare the diagnostic stick'), T('krok 1, przed pójściem do auta', 'step 1, before going to the car'))}
+      ${kafel('odczytaj', ik('lupa', 'zielony'), T('Odczytaj wynik', 'Read the result'), T('krok 2, po sprawdzeniu w aucie', 'step 2, after the check in the car'))}
+    </div><div class="przyciski">${wroc()}</div>`,
+    { nagraj: () => { w.zgodnosc = true; idz(pendrive); }, odczytaj: () => idz(wynikCic) });
+}
+
+/** Czeka na pendrive z zapisanym wynikiem i pokazuje go od razu po włożeniu. */
+function wynikCic() {
+  let poprzednio = '';
+  pokaz(`<h1>${T('Włóż pendrive z wynikiem', 'Plug in the stick with the result')}</h1>
+    <p id="uwaga" class="ramka">${T('Szukam pendrive’a...', 'Looking for a USB stick...')}</p><div class="przyciski">${wroc()}</div>`);
+  async function odswiez() {
+    try {
+      const dyski = await api('pendrivy'), slad = JSON.stringify(dyski);
+      if (droga.at(-1) !== wynikCic || slad === poprzednio) return;
+      poprzednio = slad;
+      const z = dyski.find(d => d.zgodnosc)?.zgodnosc;
+      if (z) return pokazZgodnosc(z);
+      if ($('uwaga')) $('uwaga').innerHTML = dyski.length
+        ? T('Na tym pendrivie nie ma wyniku. Włóż go do portu USB w schowku auta i poczekaj na ekran „Zgodność radia”.', 'There is no result on this stick. Plug it into the USB port in the glovebox and wait for the “Zgodność radia” screen.')
+        : T('Wynik pojawi się automatycznie po włożeniu pendrive’a do komputera.', 'The result appears automatically when the stick is plugged into the computer.');
+    } catch (e) { if (droga.at(-1) === wynikCic && $('uwaga')) $('uwaga').textContent = e.message; }
+  }
+  function pokazZgodnosc(z) {
+    clearInterval(tykanie);
+    const pelny = z.koniec === 'tak', stan = pelny ? z.carplay : 'nieustalone';
+    const [tytul, obraz, kolor] = {
+      zgodne: [T('Radio zgodne', 'Compatible'), 'ok', 'zielony'],
+      zalecana: [T('Radio zgodne, zalecana aktualizacja', 'Compatible, update recommended'), 'ok', 'pomarancz'],
+      niezgodne: [T('Radio niezgodne', 'Not compatible'), 'zle', 'czerwony'],
+    }[stan] || [T('Nie ustalono zgodności', 'Compatibility not determined'), 'pytanie', 'stal'];
+    const powod = {
+      wersja: T('Ta wersja oprogramowania radia nie jest obsługiwana. Instalator nie wgra CarPlay ani Android Auto.', 'This head unit software version is not supported. The installer will not install CarPlay or Android Auto.'),
+      aktualizacja: T('Oprogramowanie radia jest zbyt stare i nie obsługuje dodatkowych wtyczek. Wymagana jest aktualizacja oprogramowania BMW.', 'The head unit software is too old and cannot load plug-ins. A BMW software update is required.'),
+      dsp: T('Ta wersja układu obrazu (DSP) nie jest obsługiwana.', 'This version of the video processor (DSP) firmware is not supported.'),
+    }[z.powod];
+    const opis = stan === 'zgodne' ? T('Oprogramowanie radia jest na liście obsługiwanych wersji.', 'The head unit software is on the list of supported versions.')
+      : stan === 'zalecana' ? T('Instalacja jest możliwa. To oprogramowanie ma starszą obsługę USB: po zawieszeniu połączenia z telefonem może być konieczny restart radia. Zalecana wersja: B1107 lub nowsza.', 'Installation is possible. This software has an older USB driver: if the phone connection hangs, the head unit may need a restart. Recommended version: B1107 or newer.')
+        : stan === 'niezgodne' ? powod : T('Radio nie zapisało pełnego wyniku. Zrestartuj radio i powtórz sprawdzenie.', 'The head unit did not save a complete result. Restart it and repeat the check.');
+    const ocena = x => ({ zgodne: T('zgodne', 'compatible'), zalecana: T('zgodne, zalecana aktualizacja', 'compatible, update recommended'), niezgodne: T('niezgodne', 'not compatible') })[x] || T('nie ustalono', 'not determined');
+    const kod = { tak: T('REMOTE_HMI aktywne', 'REMOTE_HMI active'), nie: T('<b>wymagane:</b> REMOTE_HMI = aktiv', '<b>required:</b> REMOTE_HMI = aktiv') }[z.remote_hmi] || T('nie odczytano REMOTE_HMI', 'REMOTE_HMI not read');
+    const malo = +z.dysk_kb > 0 && +z.dysk_kb < 15000 || +z.flash_kb > 0 && +z.flash_kb < 64;
+    const wiersz = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`, moze = stan === 'zgodne' || stan === 'zalecana';
+    pokaz(`${ik(obraz, kolor)}<h1>${tytul}</h1><p>${opis}</p>
+      <table>
+        ${wiersz('CarPlay', ocena(stan))}${WERSJE.cicAndroid ? wiersz('Android Auto', ocena(pelny ? z.android : '')) : ''}
+        ${wiersz(T('Kodowanie', 'Coding'), pelny ? kod : '–')}
+        ${wiersz(T('Oprogramowanie', 'Software'), esc(z.build || z.profil || '–'))}
+        ${wiersz('DSP', esc({ nieznany: T('nieznany', 'unknown'), blad: T('nie odczytano', 'not read') }[z.dsp] || z.dsp || '–'))}
+        ${malo ? wiersz(T('Wolne miejsce', 'Free space'), T('może nie wystarczyć do instalacji', 'may not be enough for the installation')) : ''}
+      </table>
+      ${moze ? `<p>${T('Do mikrofonu i Siri potrzebne jest też kodowanie SVS = aktiv. Tego ustawienia ten test nie sprawdza.', 'The microphone and Siri also need the coding SVS = aktiv. This check does not cover it.')}</p>` : ''}
+      <div class="przyciski">${wroc()}${moze ? przycisk('dalej', T('Przejdź do instalacji', 'Continue to installation'), 'g') : przycisk('poczatek', T('Początek', 'Start over'), 'g')}</div>`,
+      { dalej: () => { droga = [radio, menuCic]; idz(WERSJE.cicAndroid ? wyborCic : przygotujCic); } });
+  }
+  odswiez();
+  tykanie = setInterval(odswiez, 3000);
+}
+
+// Raporty właścicieli z docs/COMPATIBILITY.md projektu nbt-aacp, wydanie 2026.12.30.210.
+const NBT_ZGODNE = 'O16255A N16094A M16044A M15392A L15325B L15184A L15181A K15072A L14472A I14472A I14375A I14275A L14275A H14202A H14174A H14163B G14024I B13322A B13222A B13185A ALB095 ALB1166 N135675'.split(' ');
+/** Ocena wersji przepisanej z ekranu radia: zgodne, prawdopodobne, ograniczone, niezgodne albo ''. */
+function ocenaNbt(tekst) {
+  const t = tekst.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (/EVO|^CIC|ENTRYNAV/.test(t)) return 'niezgodne';
+  const wersja = t.replace(/^NBT/, '');
+  if (NBT_ZGODNE.includes(wersja)) return 'zgodne';
+  const rok = +(/^[A-Z](\d\d)\d{3}[A-Z]$/.exec(wersja)?.[1] || 0);
+  return rok === 12 ? 'ograniczone' : rok >= 13 && rok <= 16 ? 'prawdopodobne' : '';
+}
+
+function zgodnoscNbt() {
+  pokaz(`<h1>${T('Zgodność radia NBT', 'NBT compatibility')}</h1>
+    ${lista([
+      T('W aucie otwórz <b>Menu > Nawigacja</b> i wciśnij <b>OPTION</b>.', 'In the car open <b>Menu > Navigation</b> and press <b>OPTION</b>.'),
+      T('Wybierz <b>Wersja systemu nawigacji</b>.', 'Choose <b>Navigation system version</b>.'),
+      T('Przepisz ostatni wiersz, np. <b>NBT_I14472A</b>.', 'Type in the last line, e.g. <b>NBT_I14472A</b>.'),
+    ])}
+    <form><label>${T('Wersja oprogramowania radia', 'Head unit software version')}<input id="wersja" autocomplete="off" spellcheck="false" maxlength="40" placeholder="NBT_I14472A" required></label>
+    <div class="przyciski">${wroc()}<button class="p g">${T('Sprawdź', 'Check')}</button></div></form>
+    <p id="uwaga" class="ostrz"></p>`);
+  $('wersja').focus();
+  E.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const wersja = $('wersja').value.trim(), ocena = ocenaNbt(wersja);
+    if (!ocena) return $('uwaga').textContent = T('Nie rozpoznano tej wersji. Sprawdź, czy jest przepisana dokładnie. Prawidłowa zaczyna się od NBT_.', 'This version was not recognised. Check that it is typed exactly. A valid one starts with NBT_.');
+    idz(() => wynikNbt(wersja, ocena));
+  };
+}
+
+function wynikNbt(wersja, ocena) {
+  const [tytul, obraz, kolor, opis] = {
+    zgodne: [T('Radio zgodne', 'Compatible'), 'ok', 'zielony', T('Ta wersja jest na liście wersji, na których właściciele potwierdzili działanie.', 'This version is on the list of versions that owners have confirmed to work.')],
+    prawdopodobne: [T('Radio prawdopodobnie zgodne', 'Probably compatible'), 'ok', 'pomarancz', T('Inne wersje z lat 2013–2016 działają, ale dla tej nie ma jeszcze potwierdzenia.', 'Other versions from 2013–2016 work, but this one has not been confirmed yet.')],
+    ograniczone: [T('Radio zgodne częściowo', 'Partly compatible'), 'zle', 'pomarancz', T('W oprogramowaniu z 2012 roku nie działa muzyka z telefonu. Zalecana jest aktualizacja oprogramowania BMW przed instalacją.', 'With software from 2012 music from the phone does not play. A BMW software update is recommended before installing.')],
+    niezgodne: [T('Radio niezgodne', 'Not compatible'), 'zle', 'czerwony', T('Pliki do NBT nie pasują do CIC, NBT EVO ani EntryNav.', 'The NBT files do not fit CIC, NBT EVO or EntryNav.')],
+  }[ocena], moze = ocena !== 'niezgodne';
+  pokaz(`${ik(obraz, kolor)}<h1>${tytul}</h1><p class="ramka"><b>${esc(wersja)}</b><br>${opis}</p>
+    ${moze ? `<p>${T('Wymagane kodowanie: REMOTE_HMI włączone w HU_NBT. Tego ustawienia nie widać w numerze wersji.', 'Required coding: REMOTE_HMI active in HU_NBT. The version number does not show this setting.')}</p>` : ''}
+    <div class="przyciski">${wroc()}${moze ? przycisk('dalej', T('Przejdź do instalacji', 'Continue to installation'), 'g') : przycisk('poczatek', T('Początek', 'Start over'), 'g')}</div>`,
+    { dalej: () => { droga = [radio, menuNbt]; idz(przygotujNbt); } });
 }
 
 const zCarPlay = () => w.wtyczki !== 'android', zAndroidem = () => w.wtyczki !== 'carplay';
@@ -323,14 +434,15 @@ function plikiMfi() {
 // ------------------------------------------------------------------------------------------------- NBT
 function menuNbt() {
   w.usuwanie = false;
-  pokaz(`<h1>${T('Co robimy z NBT?', 'What shall we do with the NBT?')}</h1>
+  pokaz(`<h1>${T('NBT: wybierz czynność', 'NBT: choose an action')}</h1>
     <p>${T('Silnik', 'Engine')} nbt-aacp ${WERSJE.nbt}, <b>${T('wersja testowa autorów', 'the authors’ test version')}</b></p>
     <div class="kafle">
+      ${kafel('zgodnosc', ik('lupa', 'niebieski'), T('Sprawdź zgodność radia', 'Check compatibility'), T('na podstawie wersji oprogramowania', 'by software version'))}
       ${kafel('wgraj', ik('wgraj', 'zielony'), T('Zainstaluj lub zaktualizuj', 'Install or update'), T('CarPlay i Android Auto', 'CarPlay and Android Auto'))}
       ${kafel('serwis', ik('serwis', 'pomarancz'), T('Serwis', 'Service'), T('wersja w radiu, logi, restart', 'version, logs, restart'))}
       ${kafel('usun', ik('usun', 'czerwony'), T('Usuń CarPlay', 'Remove CarPlay'), T('najpierw sprawdzę, czy to bezpieczne', 'I will check first if it is safe'))}
     </div><div class="przyciski">${wroc()}</div>`,
-    { wgraj: () => idz(przygotujNbt), serwis: () => idz(serwis), usun: () => { w.usuwanie = true; idz(sposobUsuwania); } });
+    { zgodnosc: () => idz(zgodnoscNbt), wgraj: () => idz(przygotujNbt), serwis: () => idz(serwis), usun: () => { w.usuwanie = true; idz(sposobUsuwania); } });
 }
 
 function przygotujNbt() {
@@ -435,7 +547,7 @@ const nazwaDysku = d => `${esc(d.nazwa || T('bez nazwy', 'no name'))} (${esc(d.c
 
 function pendrive() {
   let dyski = null, wybrany = null, poprzednio = '';
-  const zlecenie = d => ({ akcja: w.radio + '-pendrive', cel: d.cel, usuwanie: w.usuwanie, teksty: w.teksty, ikona: w.ikona, ...(w.radio === 'cic' && { wtyczki: w.wtyczki, ...(!w.usuwanie && { ...w.mfi, ...w.aa }) }) });
+  const zlecenie = d => w.zgodnosc ? { akcja: 'cic-zgodnosc-pendrive', cel: d.cel } : ({ akcja: w.radio + '-pendrive', cel: d.cel, usuwanie: w.usuwanie, teksty: w.teksty, ikona: w.ikona, ...(w.radio === 'cic' && { wtyczki: w.wtyczki, ...(!w.usuwanie && { ...w.mfi, ...w.aa }) }) });
 
   function rysuj() {
     const d = wybrany;
@@ -449,7 +561,7 @@ function pendrive() {
     const guziki = !d ? '' : d.fat32
       ? (d.ile ? przycisk('format', T('Wyczyść i nagraj', 'Erase and write')) : '') + przycisk('nagraj', T('Nagraj', 'Write'), 'g')
       : przycisk('format', T('Sformatuj i nagraj', 'Format and write'), 'g');
-    pokaz(`<h1>${w.usuwanie && w.radio === 'nbt' ? T('Pendrive do usunięcia CarPlay z NBT', 'USB stick that removes CarPlay from the NBT') : T(`Pendrive do ${w.radio === 'cic' ? 'CIC High' : 'NBT'}`, `USB stick for ${w.radio === 'cic' ? 'CIC High' : 'NBT'}`)}</h1>
+    pokaz(`<h1>${w.zgodnosc ? T('Pendrive diagnostyczny do CIC High', 'Diagnostic stick for CIC High') : w.usuwanie && w.radio === 'nbt' ? T('Pendrive do usunięcia CarPlay z NBT', 'USB stick that removes CarPlay from the NBT') : T(`Pendrive do ${w.radio === 'cic' ? 'CIC High' : 'NBT'}`, `USB stick for ${w.radio === 'cic' ? 'CIC High' : 'NBT'}`)}</h1>
       <div class="kafle">${(dyski || []).map((x, i) => kafel('dysk' + i, ik('usb', 'niebieski'), nazwaDysku(x), `${gb(x.rozmiar)} · ${esc(x.fs)}`, x.zgoda === d?.zgoda)).join('')}</div>
       ${opis}<div class="przyciski">${wroc()}${guziki}</div>`,
       {
@@ -490,6 +602,7 @@ function potwierdzFormat(d, zlecenie) {
 // ------------------------------------------------------------------------------------------------- praca
 const PRACA = () => ({
   'cic-pendrive': [T('Nagrywam pendrive do CIC', 'Writing the CIC stick'), 'usb', 'niebieski'],
+  'cic-zgodnosc-pendrive': [T('Nagrywam pendrive diagnostyczny', 'Writing the diagnostic stick'), 'usb', 'niebieski'],
   'nbt-pendrive': [T('Nagrywam pendrive do NBT', 'Writing the NBT stick'), 'usb', 'niebieski'],
   'nbt-wgraj': [T('Wgrywam CarPlay do NBT', 'Installing CarPlay in the NBT'), 'wgraj', 'zielony'],
   'nbt-usun': [T('Usuwam CarPlay z NBT', 'Removing CarPlay from the NBT'), 'usun', 'pomarancz'],
@@ -589,7 +702,7 @@ function gotowe(s) {
       <p>${T('Wszystkie pliki odczytałem z pendrive’a i sprawdziłem.', 'I read all files back from the stick and checked them.')}${r.stare ? ' ' + T(`Poprzednie są w folderze <b>${esc(r.stare)}</b>.`, `The previous ones are in the folder <b>${esc(r.stare)}</b>.`) : ''}</p>
       <p class="krok-auto">${T('Wysuń pendrive i idź do auta. Zrób zdjęcie następnych kroków albo weź laptop.', 'Eject the stick and go to the car. Take a photo of the next steps or bring the laptop.')}</p>
       <div class="przyciski">${przycisk('auto', T('Co robić w aucie', 'What to do in the car'), 'g')}</div>${szczegoly(s)}`,
-    { auto: () => wAucie(akcja === 'cic-pendrive' ? krokiCic() : krokiNbtPendrive()) });
+    { auto: () => wAucie(akcja === 'cic-zgodnosc-pendrive' ? krokiZgodnosc() : akcja === 'cic-pendrive' ? krokiCic() : krokiNbtPendrive()) });
 
   if (akcja === 'nbt-wgraj' || akcja === 'nbt-usun') return pokaz(`${ik('ok', 'zielony')}<h1>${akcja === 'nbt-wgraj' ? T('CarPlay czeka w radiu', 'CarPlay is waiting in the head unit') : T('Usuwanie zlecone', 'Removal is scheduled')}</h1>
       <p>${akcja === 'nbt-wgraj' ? T(`Wersja <b>${esc(r.wersja)}</b> ruszy po ponownym uruchomieniu radia.`, `Version <b>${esc(r.wersja)}</b> starts after the head unit restarts.`) : T('CarPlay zniknie po ponownym uruchomieniu radia.', 'CarPlay will be gone after the head unit restarts.')}</p>
@@ -655,6 +768,19 @@ const krokiCic = () => ({
   ],
 });
 
+const krokiZgodnosc = () => ({
+  kroki: [
+    [T('Włącz zapłon i poczekaj, aż radio całkiem wstanie.', 'Turn the ignition on and wait until the head unit has fully started.')],
+    [T('Włóż pendrive do portu USB <b>w schowku</b>.', 'Plug the stick into the USB port <b>in the glovebox</b>.'), T('Ekran „Zgodność radia” pojawi się najdalej po 2 minutach. Nic nie trzeba wybierać.', 'The “Zgodność radia” screen appears within 2 minutes. There is nothing to choose.')],
+    [T('Odczytaj wynik na ekranie radia i wyjmij pendrive.', 'Read the result on the head unit screen and take the stick out.'), T('Ekran znika po wyjęciu pendrive’a albo po 2 minutach.', 'The screen closes when the stick is removed or after 2 minutes.')],
+    [T('Szczegóły zobaczysz na komputerze: <b>CIC High > Sprawdź zgodność radia > Odczytaj wynik</b>.', 'For the details, on the computer open <b>CIC High > Check compatibility > Read the result</b>.')],
+  ],
+  pomoc: [
+    T('<b>Brak ekranu po 2 minutach:</b> sprawdź, czy to port w schowku, i włóż pendrive ponownie. Jeśli to nie pomoże, radio może nie być CIC High.', '<b>No screen after 2 minutes:</b> check that it is the glovebox port and plug the stick in again. If that does not help, the head unit may not be a CIC High.'),
+    T('<b>Nie udało się ustalić zgodności:</b> zrestartuj radio, przytrzymując gałkę głośności, i powtórz sprawdzenie.', '<b>Compatibility could not be determined:</b> restart the head unit by holding the volume knob and repeat the check.'),
+  ],
+});
+
 const pierwszePolaczenieNbt = () => [
   [T('Podłącz telefon kablem do portu USB w aucie i odblokuj go. Do połączenia bez kabla sparuj go z Bluetooth auta.', 'Connect the phone to the car’s USB port with the cable and unlock it. For wireless, pair it with the car’s Bluetooth instead.'), T('iPhone: wybierz „Ufaj”. Android: zgódź się na Android Auto, gdy telefon o to zapyta.', 'iPhone: tap Trust. Android: allow Android Auto when the phone asks.')],
   [T('Przytrzymaj <b>BACK</b>, wciśnij <b>OPTION</b> i wejdź w ustawienia, potem Połączenia. Zaznacz swój telefon.', 'Hold <b>BACK</b>, press <b>OPTION</b>, open the settings, then Connections. Tick your phone.'), T('Pierwsze połączenie może potrwać 3 minuty.', 'The first connection can take 3 minutes.')],
@@ -704,7 +830,7 @@ const Symulator = {
     if (sciezka === 'stan') return this.stan();
     if (sciezka !== 'pendrivy') return {};
     const fs = $('scena').value === 'exfat' ? 'exFAT' : 'FAT32';
-    return $('scena').value === 'brak' ? [] : [{ cel: 'E:\\', nazwa: 'PENDRIVE', fs, fat32: fs === 'FAT32', rozmiar: 31.2e9, zgoda: 'sym' + fs, mfi: false, ile: 3, pliki: ['muzyka', 'zdjecia', 'copie_scr.sh'] }];
+    return $('scena').value === 'brak' ? [] : [{ cel: 'E:\\', nazwa: 'PENDRIVE', fs, fat32: fs === 'FAT32', rozmiar: 31.2e9, zgoda: 'sym' + fs, mfi: false, zgodnosc: { build: 'CIC_L6_1107_Release B1107-501-1123L Build 32', dsp: '2363004', dysk_kb: '900000', flash_kb: '900', remote_hmi: 'tak', carplay: 'zgodne', android: 'zgodne', powod: '', koniec: 'tak', ...({ stare: { build: 'CIC_L6_1009_Release B1009-500-1019C Build 91', dsp: '2356132-20100420', carplay: 'zalecana', android: 'zalecana', remote_hmi: 'nie' }, niezgodne: { build: 'CIC_L6_Release B0903-500-0846A Build 43', dsp: 'nieznany', carplay: 'niezgodne', android: 'niezgodne', powod: 'wersja' } })[$('scena').value] }, ile: 3, pliki: ['muzyka', 'zdjecia', 'copie_scr.sh'] }];
   },
   stan() {
     const s = (performance.now() - this.od) / 1000, d = this.dane, scena = $('scena').value, kabel = !d.akcja.endsWith('pendrive');
@@ -721,7 +847,7 @@ const Symulator = {
   },
 };
 $('symulator').hidden = false;
-$('symulator').innerHTML = `Podgląd / preview, nic nie nagrywa. <select id="scena"><option value="ok">wszystko działa / all works</option><option value="brak">nie ma pendrive’a / no stick</option><option value="exfat">pendrive exFAT / exFAT stick</option><option value="haslo">złe hasło / wrong password</option></select>`;
+$('symulator').innerHTML = `Podgląd / preview, nic nie nagrywa. <select id="scena"><option value="ok">wszystko działa / all works</option><option value="brak">nie ma pendrive’a / no stick</option><option value="exfat">pendrive exFAT / exFAT stick</option><option value="stare">CIC: starsze radio / older unit</option><option value="niezgodne">CIC: niezgodne / not compatible</option><option value="haslo">złe hasło / wrong password</option></select>`;
 
 start();
 </script></body></html>

@@ -13,6 +13,7 @@ static class Zadania
     static readonly Dictionary<string, Action<Praca, Zlecenie>> Lista = new()
     {
         ["cic-pendrive"] = CicPendrive,
+        ["cic-zgodnosc-pendrive"] = CicZgodnosc,
         ["nbt-pendrive"] = NbtPendrive,
         ["nbt-wgraj"] = NbtWgraj,
         ["nbt-usun"] = NbtUsun,
@@ -101,6 +102,16 @@ static class Zadania
         var pendrive = Przygotuj(praca, d, "CARPLAY");
         var stare = pendrive.Nagraj(pliki, praca, PaczkaCic.Korzen);
         praca.Wynik = new() { ["wersja"] = PaczkaCic.Wersja, ["pliki"] = pliki.Count, ["cel"] = pendrive.Folder, ["stare"] = stare };
+    }
+
+    static void CicZgodnosc(Praca praca, Zlecenie d)
+    {
+        praca.Etap(T("Sprawdzam pliki do CIC", "Checking the CIC files"));
+        var pliki = PaczkaCic.PlikiZgodnosci();
+        var pendrive = Przygotuj(praca, d, "CARPLAY");
+        // stary wynik znika z korzenia, żeby nie dało się go wziąć za nowy
+        var stare = pendrive.Nagraj(pliki, praca, Pendrive.PlikZgodnosci, "DIAGNOZA.TXT", "INSTMENU.TXT");
+        praca.Wynik = new() { ["pliki"] = pliki.Count, ["cel"] = pendrive.Folder, ["stare"] = stare };
     }
 
     /// <summary>Klucz MFi podany przez użytkownika (zostaje tylko w pamięci i na pendrivie) albo wbudowany domyślny.</summary>

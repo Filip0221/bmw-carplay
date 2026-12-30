@@ -49,6 +49,10 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 **Hasło do radia nie jest potrzebne**, gdy w NBT wybierzesz pendrive. Kabel ENET jest dla osób, które mają już dostęp SSH do swojego radia.
 
+**Nie wiesz, czy Twoje radio jest obsługiwane?** Wybierz w programie **Sprawdź zgodność radia**:
+1. **CIC High:** program nagrywa pendrive diagnostyczny. Radio pokazuje wynik na ekranie i zapisuje go na pendrivie. Nic nie instaluje i nic nie zmienia w radiu. W aucie jeszcze niesprawdzone.
+2. **NBT:** wpisujesz wersję z ekranu radia, np. `NBT_I14472A`.
+
 Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
 
 Instalator ma w środku najnowsze paczki z 30.12.
@@ -232,6 +236,10 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 3. Choose your head unit and follow the screen.
 
 **You do not need the head unit password** if you choose the USB stick on an NBT. The ENET cable is for people who already have SSH access to their own head unit.
+
+**Not sure whether your head unit is supported?** Choose **Check compatibility** in the program:
+1. **CIC High:** the program writes a diagnostic stick. The head unit shows the result on its screen and saves it on the stick. It installs nothing and changes nothing in the head unit. Not yet tested in a car.
+2. **NBT:** type in the version shown on the head unit screen, e.g. `NBT_I14472A`.
 
 Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
 

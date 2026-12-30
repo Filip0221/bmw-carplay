@@ -247,6 +247,20 @@ def proby_pendrive():
     proc = [x['procent'] for x in pr]
     ok('CIC: procent rośnie', proc == sorted(proc) and proc[-1] == 100, proc)
 
+    PZ = T / 'diagnostyczny'; PZ.mkdir(); (PZ / 'ZGODNOSC.TXT').write_text('carplay=zgodne\nkoniec=tak\n'); (PZ / 'moje.txt').write_text('x')
+    pz = Program(PENDRIVE=PZ)
+    s, _ = pz.zrob('cic-zgodnosc-pendrive', cel=str(PZ)); z = zawartosc(PZ)
+    nowe = {n for n in z if not n.startswith('STARE-1/') and n != 'moje.txt'}
+    ok('pendrive diagnostyczny: tylko odczyt, bez wtyczek', s['stan'] == 'gotowe' and nowe == {'copie_scr.sh', 'INSTMENU/start.sh', 'INSTMENU/wspolne.sh', 'INSTMENU/instmenu', 'CPL/dspload', 'INSTMENU-LICENSE.md', 'INSTMENU-NOTICE.md', 'INSTMENU-CZCIONKA-OFL.txt'}
+       and z['copie_scr.sh'] == cic['copie_scr.sh'] and z['CPL/dspload'] == cic['CPL/dspload'] and z['INSTMENU/start.sh'] == (Path(__file__).parent.parent / 'zgodnosc/start.sh').read_bytes(), (s, nowe))
+    ok('pendrive diagnostyczny: poprzedni wynik odłożony', 'STARE-1/ZGODNOSC.TXT' in z and z['moje.txt'] == b'x' and json.loads(pz.api('api/pendrivy')[1])[0]['zgodnosc'] is None)
+    (PZ / 'ZGODNOSC.TXT').write_text('program=zgodnosc-1\r\nbuild=CIC_L6 = x\r\nzle=<b>\ncarplay=zalecana\nkoniec=tak\n')
+    ok('wynik z radia odczytany, obce pola pominięte', json.loads(pz.api('api/pendrivy')[1])[0]['zgodnosc'] == {'program': 'zgodnosc-1', 'build': 'CIC_L6 = x', 'carplay': 'zalecana', 'koniec': 'tak'})
+    (PZ / 'ZGODNOSC.TXT').write_bytes(b'x' * 5000); ok('za duży plik wyniku pominięty', json.loads(pz.api('api/pendrivy')[1])[0]['zgodnosc'] is None)
+    s, _ = pz.zrob('cic-pendrive', cel=str(PZ)); z = zawartosc(PZ)
+    ok('zwykły instalator zastępuje pendrive diagnostyczny', s['stan'] == 'gotowe' and z['INSTMENU/start.sh'] == cic['INSTMENU/start.sh'] and z['INSTMENU/instmenu'] == cic['INSTMENU/instmenu'], s)
+    pz.p.kill()
+
     klucz = subprocess.run('openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -outform DER', shell=True, capture_output=True, check=True).stdout
     b = lambda d: base64.b64encode(d).decode(); cert = b'\x30\x82' + bytes(300)
     s, _ = p.zrob('cic-pendrive', **D, mfiKlucz=b(klucz), mfiCertyfikat=b(cert))

@@ -13,9 +13,11 @@ Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku:
 | `program/Paczki.cs` | wbudowane pliki CIC i NBT, sumy, nazwa wersji |
 | `program/PlikAktualizacji.cs` | `UPD12345.BIN` do NBT |
 | `program/Logi.cs` | logi z NBT z zatartymi danymi osobowymi |
+| `zgodnosc/` | pendrive diagnostyczny CIC: `start.sh` i `instmenu` |
 | `ekran/` | ekrany (`ekran.js`, `ekran.css`) i podgląd bez programu (`symulator.js`) |
 | `buduj.py` | składa dane i buduje programy |
 | `test/testuj.py` | próby na udawanym radiu i pendrivie |
+| `test/zgodnosc.py` | pendrive diagnostyczny na udawanym radiu CIC (qemu) |
 | `test/okno.py` | próba okna na prawdziwym Macu i Windowsie (`okno_windows.py`) |
 | `gotowe/` | gotowe programy do pobrania |
 | `BMW-CarPlay-podglad.html` | gotowy podgląd: pobierz i otwórz w przeglądarce |
@@ -25,6 +27,12 @@ Licencja kodu programu: GPL-3.0. Pliki do radia w środku mają swoje licencje: 
 **Budowanie** (Python 3 i .NET SDK 10, w tym folderze): `python3 buduj.py ../CIC-High/CIC-Play-pendrive.zip ../NBT/NBT-Play-TEST-210.zip wyjscie`. Sama strona i podgląd: dopisz `--tylko-dane`.
 
 Wersje na Maca w `gotowe/` to te same programy w `BMW CarPlay.app`, podpisane i sprawdzone przez Apple. Zbudowane samodzielnie nie mają podpisu Apple, więc macOS zablokuje je po pobraniu z internetu.
+
+## Sprawdź zgodność radia
+
+- **CIC:** radio pokazuje wynik i zapisuje `ZGODNOSC.TXT`, a program go odczytuje. Zgodność ustala ta sama lista odcisków HmiMain co w instalatorze, do tego model DSP i kodowanie REMOTE_HMI. Pamięć programu BMW jest otwarta tylko do odczytu, kopia pamięci radia nie powstaje.
+- **NBT:** użytkownik przepisuje wersję z ekranu radia. Lista pochodzi z `docs/COMPATIBILITY.md` projektu nbt-aacp, wydanie 2026.12.30.210.
+- `zgodnosc/instmenu` buduje `../CIC-High/zrodla/ekran-instalatora-kafelki/buduj.py` (wersja `zgodnosc-1`).
 
 ## Zabezpieczenia
 1. Lista pokazuje tylko nośniki wymienne. Formatowanie wymaga zgody na dokładnie ten dysk (litera, nazwa, rozmiar).

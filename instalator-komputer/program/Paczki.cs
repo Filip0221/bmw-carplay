@@ -79,6 +79,12 @@ static class PaczkaCic
             .Where(n => !Pominiete(wtyczki).Any(n["pliki/".Length..].StartsWith))
             .Select(n => new Plik(n["pliki/".Length..], "644", Archiwum.Cic.Value[n]))
             .OrderBy(p => p.Sciezka == "copie_scr.sh").ThenBy(p => p.Sciezka, StringComparer.Ordinal)];
+
+    /// <summary>Pendrive, który tylko odczytuje wersję radia i zapisuje wynik w ZGODNOSC.TXT. Nie ma na nim nic do zainstalowania.</summary>
+    public static List<Plik> PlikiZgodnosci() =>
+        [.. Archiwum.Cic.Value.Nazwy("zgodnosc/")
+            .Select(n => new Plik(n["zgodnosc/".Length..], "644", Archiwum.Cic.Value[n]))
+            .OrderBy(p => p.Sciezka == "copie_scr.sh").ThenBy(p => p.Sciezka, StringComparer.Ordinal)];
 }
 
 /// <summary>Paczka NBT: programy autorów bajt w bajt, zmienia się tylko wygląd (teksty w menu radia i ikona auta).</summary>
