@@ -162,7 +162,8 @@ def przetlumacz(tekst, ogonki=True):
     odstep = tekst[:len(tekst) - len(goly)]
     if not goly or goly in BEZ_ZMIAN:
         return tekst
-    for poczatek, polski in (('Android Auto DPI: ', 'Android Auto DPI: '), ('Audio gain: ', 'Wzmocnienie dźwięku: ')):
+    for poczatek, polski in (('Android Auto DPI: ', 'Android Auto DPI: '), ('Audio gain: ', 'Wzmocnienie dźwięku: '),
+                             ('Music in navigation: ', 'Muzyka przy nawigacji: ')):
         if goly.startswith(poczatek):
             wynik = polski + goly[len(poczatek):]
             break

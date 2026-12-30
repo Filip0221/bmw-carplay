@@ -7,7 +7,7 @@ Napisane od nowa (Skupek02):
 - symulator, testy i skrypt budowania
 
 Autorów (wdijahah/bmw-cic-mmi i współautorzy), bez zmian albo z małymi zmianami:
-- silnik CarPlay: CPL/libcicplay.so, CPPlugin.so, auxsrc, cicaalive, dspload, h264blob*.bin
+- silnik CarPlay z wydania 2026.12.19: CPL/libcicplay.so, CPPlugin.so, auxsrc, cicaalive, dspload, h264blob*.bin
 - strona Apple CarPlay w menu radia (dochodzi jeden wiersz: "Przypisz przycisk")
 - pasek głośności: CPL/volbar (PR 360)
 - obsługa gałki w ekranie instalatora (instmenu, josemalm32 i scrypt_tokens)
@@ -18,7 +18,8 @@ Android Auto (josemalm32, https://github.com/josemalm32/bmw-cic-androidauto), wy
 - INSTMENU/aa.sh: przeróbka jego instalatora: polskie teksty, postęp na ekranie z kafelkami,
   sprawdzenie certyfikatu i plików przed pierwszą zmianą, wspólny restart z CarPlay
 
-W silniku zmienione jest tylko to: przypisany przycisk pyta nas przed radiem, powrót na ekran CarPlay po starcie, wiersz
+W silniku zmienione jest tylko to: przypisany przycisk pyta nas przed radiem, powrót na ekran CarPlay po starcie
+i po zerwaniu, ponawianie autostartu, wybrany telefon ma pierwszeństwo przed dzwoniącym, wiersz
 "Przypisz przycisk" w menu. Reszta jest nietknięta.
 
 Nazwy copie_scr.sh, jego miejsca i kodowania nie da się zmienić: radio

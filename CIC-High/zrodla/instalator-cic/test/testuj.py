@@ -39,12 +39,13 @@ DSPLOAD = '''#!/bin/bash
 R=@R@
 case "$1" in
 verify) /usr/bin/cmp -s "$2" "$3";;
-image) [ "$2" = "$(cat $R/dsp)" ];;
+image) [ -f $R/dsp-nieznany ] && { echo "IMAGE unknown 5"; exit 1; }; echo "IMAGE $(cat $R/dsp) 5"; [ -z "$2" ] || [ "$2" = "$(cat $R/dsp)" ];;
 blob) ! grep -q zly "$2";;
-patch) grep -qs niepasuje $R/mnt/hbdebug/cpl/h264blob.bin && exit 6; [ -f $R/dsp-nieznany ] && exit 3; { echo "OBRAZ"; cat $R/mnt/hbdebug/cpl/h264blob.bin 2>/dev/null; true; } >"$2";;
+patch) [ -f $R/dsp-nieznany ] && exit 3; grep -qs niepasuje "$3" && exit 6; { echo "OBRAZ"; cat "${3:-$R/mnt/hbdebug/aap/h264blob.bin}"; } >"$2";;
 linked) [ "$2" = "$(cat $R/podlaczony 2>/dev/null)" ];;
 off) echo x >>$R/dsp-off; rm -f $R/podlaczony;;
 words|hdwords) echo "$1" >>"$2";;
+release) echo "$2" >>$R/dsp-oddany; [ -f "$2" ];;
 sysreboot) echo x >>$R/restart;;
 esac'''
 EKRAN = '''#!/bin/bash
@@ -62,11 +63,11 @@ class Radio:
     wczytana = True
     def __init__(s, powloka, stare=True, aa=False):
         s.R = pathlib.Path(tempfile.mkdtemp(prefix='cic-')); s.powloka = powloka; R = s.R
-        (R / 'b').mkdir(); (R / 'tmp').mkdir()
+        (R / 'b').mkdir(); (R / 'tmp').mkdir(); (R / 'dev/shmem').mkdir(parents=True)
         for n, t in ZASTEPCZE.items(): s.pisz(f'b/{n}', t, 0o755)
         for n in ('cp', 'mv', 'rm', 'mkdir', 'chmod'): s.pisz(f'b/{n}', f'#!/bin/bash\nexec "$(dirname "$0")/operacja" {n} "$@"', 0o755)
         os.symlink(f'/usr/bin/{powloka}', R / 'b/ksh')
-        for n, w in dict(ile=0, przerwij=0, brak=0, flash='ro', wolne=50000, **{'wolne-flash': 500}, dsp=2356132, wybor='cpl').items(): s.pisz(n, str(w))
+        for n, w in dict(ile=0, przerwij=0, brak=0, flash='ro', wolne=50000, **{'wolne-flash': 500}, dsp='2356132-20100420', wybor='cpl').items(): s.pisz(n, str(w))
         s.D = R / 'mnt/hbdebug/cpl'; s.F = R / 'mnt/EFS_RO/Hmi/data/ro/Plugins'; s.P = R / 'mnt/umass0100t12'
         for d in (s.F, R / 'mnt/hbdebug/core', R / 'mnt/persistency', s.P / 'INSTMENU', s.P / 'CPL/fw', s.P / 'CPLSET', s.P / 'ICONS'): d.mkdir(parents=True)
         s.pisz('mnt/hbdebug/core/zrzut', 'core')
@@ -89,7 +90,7 @@ class Radio:
             (s.F / 'CPL').mkdir(); [(s.F / f'CPL/CPPlugin.{n}').write_text(f'stara wtyczka {n}\n') for n in ('so', 'manifest')]
     def pisz(s, n, t, prawa=0o644): p = s.R / n; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t); p.chmod(prawa)
     def dodaj_aa(s, dspload):
-        A = s.P / 'AAP'; (A / 'cpldsp').mkdir(parents=True); s.pisz('dsp', '2363004'); (s.P / 'CPL/h264blob_2363004.bin').write_text('dekoder\n'); (s.R / 'dev/shmem').mkdir(parents=True)
+        A = s.P / 'AAP'; (A / 'cpldsp').mkdir(parents=True); s.pisz('dsp', '2363004'); (s.P / 'CPL/h264blob_2363004.bin').write_text('dekoder\n'); (s.R / 'dev/shmem').mkdir(parents=True, exist_ok=True)
         for n in AA_PLIKI: (A / n).write_text(f'nowy {n}\n')
         (A / 'AAPlugin.manifest').write_text('<id>0</id> nowy\n'); (A / 'cpldsp/hd.on').write_text('2363004\n'); (A / 'cpldsp/h264blob_2363004.bin').write_text('dekoder AA\n')
         t = dspload.replace('@R@', str(s.R)); s.pisz(A / 'dspload', t, 0o755); s.pisz(A / 'cpldsp/dspload', t.replace('hbdebug/cpl', 'hbdebug/aap'), 0o755)
@@ -101,7 +102,7 @@ class Radio:
     def jedz(s, przerwij=0, brak=0, wybor=None):
         for n in ('ile', 'przerwij', 'brak'): s.pisz(n, str(dict(ile=0, przerwij=przerwij, brak=brak)[n]))
         for n in ('restart', 'dsp-off', 'galka', 'na-ekranie', 'przerwane', 'zapis-ro', 'zamek'): (s.R / n).unlink(missing_ok=True)
-        shutil.rmtree(s.R / 'tmp'); (s.R / 'tmp').mkdir(); shutil.rmtree(s.R / 'dev', ignore_errors=True); (s.R / 'dev/shmem').mkdir(parents=True)
+        shutil.rmtree(s.R / 'tmp'); (s.R / 'tmp').mkdir(); shutil.rmtree(s.R / 'dev', ignore_errors=True); (s.R / 'dev/shmem').mkdir(parents=True, exist_ok=True)
         s.pisz('flash', 'ro')
         if (s.F / 'AAP/AAPlugin.so').exists() and s.wczytana: s.pisz('dev/shmem/aap.loaded', '1.1.3\n')     # radio wlaczone, wtyczka sie wczytala
         if wybor: s.pisz('wybor', wybor)
@@ -156,7 +157,7 @@ def proby(sh):
     r.pisz('ekran-pada', ''); r.jedz(wybor='cpl'); ok('ekran sie wywraca: nic nie instaluje, galka oddana', not r.jest('restart') and r.jest('galka'), r); (r.R / 'ekran-pada').unlink()
     (r.F / 'AAP').mkdir(); (r.F / 'AAP/AAPlugin.so').write_text('aa'); (r.R / 'mnt/hbdebug/aap').mkdir()
     r.pisz('flash-zepsuty', ''); r.jedz(wybor='uncpl'); ok('usuwanie przy zablokowanym flashu: wszystko zostaje i jest blad', r.stan() == 'nowe' and r.ekran().startswith('ERR') and not r.jest('restart'), r); (r.R / 'flash-zepsuty').unlink()
-    r.jedz(wybor='uncpl'); ok('usuwanie CarPlay: znika wtyczka i pliki, Android Auto zostaje, restart', not (r.F / 'CPL').exists() and not r.D.exists() and (r.F / 'AAP/AAPlugin.so').exists() and r.jest('restart') and (r.R / 'mnt/hbdebug/aap').exists(), r)
+    r.jedz(wybor='uncpl'); ok('usuwanie CarPlay: znika wtyczka i pliki, DSP oddany wczesniej, Android Auto zostaje, restart', r.jest('dsp-oddany') and r.jest('dev/shmem/cpl.live.stop') and not (r.F / 'CPL').exists() and not r.D.exists() and (r.F / 'AAP/AAPlugin.so').exists() and r.jest('restart') and (r.R / 'mnt/hbdebug/aap').exists(), r)
     r.jedz(wybor='uncpl'); ok('usuwanie, gdy nic nie ma: bez bledu', not r.ekran().startswith('ERR'), r)
     r.jedz(wybor='cpl'); ok('instalacja na czyste radio', r.stan() == 'nowe' and r.jest('restart') and 'nie ma klucza MFI' in r.raport(), r); r.koniec()
     # bledy przed podmiana: stara wersja cala
@@ -173,7 +174,10 @@ def proby(sh):
     r = Radio(sh); r.pisz('ciasno', ''); r.pisz('wolne-flash', '0'); r.jedz(); ok('na flashu nie ma miejsca na dwie wersje: stara zastapiona w ostatnim kroku', r.stan() == 'nowe' and r.jest('restart'), r); r.koniec()
     r = Radio(sh); r.pisz('ciasno', ''); r.pisz('ciasno-pada', ''); r.pisz('wolne-flash', '0'); r.jedz(); ok('to samo, ale nowa wtyczka nie wchodzi: wraca stara, blad na ekranie', r.stan() == 'mieszane' and (r.F / 'CPL/CPPlugin.so').read_text().startswith('stara') and r.ekran().startswith('ERR') and not r.resztki(), r); [(r.R / n).unlink() for n in ('ciasno', 'ciasno-pada')]; r.jedz(); ok('  i ponowna instalacja to naprawia', r.stan() == 'nowe', r); r.koniec()
     r = Radio(sh); r.pisz('dsp', '2363004'); r.jedz(); ok('inny DSP: jego dekoder', (r.D / 'h264blob.bin').read_text() == 'dekoder C1A\n', r); r.koniec()
-    r = Radio(sh); (r.P / 'CPL/h264blob.bin').write_text('niepasuje\n'); r.lista(); r.jedz(); ok('dekoder nie pasuje: obraz bez niego', (r.D / 'dvd_dm642_cpl.bin').read_text() == 'OBRAZ\n' and not (r.D / 'h264blob.bin').exists(), r); r.koniec()
+    for t in ('niepasuje', 'zly'): blad(f'dekoder {t}', lambda r: ((r.P / 'CPL/h264blob.bin').write_text(t + '\n'), r.lista()), 'DSP')
+    r = Radio(sh); (r.P / 'CPL/h264blob.bin').write_text('nowy dekoder\n'); r.lista(); r.jedz(); ok('nowy dekoder: on i obraz z nim', (r.D / 'dvd_dm642_cpl.bin').read_text() == 'OBRAZ\nnowy dekoder\n' and (r.D / 'h264blob.bin').read_text() == 'nowy dekoder\n', r); r.koniec()
+    r = Radio(sh); (r.P / 'MFI').mkdir(); [((r.P / 'MFI' / n).write_text('nowy klucz\n'), (r.P / 'MFI' / n).chmod(0o644)) for n in ('identity.pk8', 'certificate.p7b')]; r.jedz(); ok('klucz MFI z pendrive tylko do odczytu przez radio', (r.D / 'mfi/identity.pk8').read_text() == 'nowy klucz\n' and (r.D / 'mfi/identity.pk8').stat().st_mode & 0o777 == 0o600, r); r.koniec()
+    r = Radio(sh); p = r.P / 'INSTMENU/cpl.sh'; p.write_text(p.read_text().replace('    ikony && ustawienia', f'    mv {r.P}/CPL {r.P}/CPLSET {r.P}/ICONS {r.R}/b/\n    ikony && ustawienia')); r.lista(); r.jedz(); ok('pendrive wyjety przed ustawieniami: nic nie kasuje, blad na ekranie', (r.D / 'autostart.off').exists() and (r.D / 'icons/stara.png').exists() and 'Pendrive' in r.ekran(), r); r.koniec()
     # brak miejsca przy N-tej operacji
     r = Radio(sh); r.jedz(); n = int((r.R / 'ile').read_text()); r.koniec()
     def pelny(i):

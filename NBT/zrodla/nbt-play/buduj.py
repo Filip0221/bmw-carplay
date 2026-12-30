@@ -22,8 +22,11 @@ import polski  # noqa: E402
 WERSJE = {
     'f8a397a5ad32abea1086c9c0bcce84035cc0093f1bfc6d5bfe4f18593c0bb464': ('NBT-Play', '2026.12.25.154-0d6c4616', False, True),
     '203e59590b0b54a66ce77678cc7caea8aa68f779cd2cfcd22f9df94665badd16': ('NBT-Play-TEST-198', '2026.12.29.198-cc85eb36', True, False),
+    'e7e4e8ead4379af953008da47134bb46de68a7cbf5df01437cee216b81d8ea69': ('NBT-Play-TEST-210', '2026.12.30.210-8335a3a7', True, False),
 }
 PYTHON = '3.12.10'
+# odblokowanie SSH z kluczami dostępu BMW: NBT Play go nie używa, silnik działa bez niego
+POMIJANE = {'requirements.txt', 'nbt_ssh_unlock.py', 'NOTICE.md'}
 
 
 def ekran(klucz, wersja):
@@ -57,7 +60,7 @@ def main():
     with zipfile.ZipFile(oryginal) as z:
         for i in z.infolist():
             rel = i.filename.split('/', 1)[1]
-            if rel and not i.is_dir() and rel != 'requirements.txt':
+            if rel and not i.is_dir() and rel not in POMIJANE:
                 if '..' in Path(rel).parts:
                     sys.exit('Zła ścieżka w paczce')
                 (p / 'silnik' / rel).parent.mkdir(parents=True, exist_ok=True)

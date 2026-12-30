@@ -23,7 +23,8 @@ zmienione() {
 }
 # obok SKAD DOKAD PRAWA: sprawdzona kopia jako DOKAD.new; 1: nie wyszlo i nic po sobie nie zostawia
 obok() {
-    cp "$1" "$2.new" && taki_sam "$2.new" "$1" && chmod "$3" "$2.new" && return 0
+    # chmod przed porownaniem, ktore chwile trwa: cp w CIC daje kopii prawa oryginalu
+    cp "$1" "$2.new" && chmod "$3" "$2.new" && taki_sam "$2.new" "$1" && return 0
     rm -f "${2:?}.new"
     echo "nie skopiowalo sie: $2"
     return 1
@@ -77,8 +78,21 @@ przerwij() {
 }
 
 # ---- 1 ----
+# Oprogramowanie DSP w radiu, zanim cokolwiek sie zmieni. DEKODER: plik z pendrive'a do niego.
+sprawdz_dsp() {
+    DEKODER=
+    set -- $("$DSPLOAD" image)
+    echo "DSP w radiu: $*"
+    case "$2" in
+    2356132-20100420) DEKODER=$PACZKA/h264blob.bin ;;
+    2363004 | 2362340 | 2362232 | 2026684) DEKODER=$PACZKA/h264blob_$2.bin ;;
+    *) return 1 ;;
+    esac
+    echo "dekoder: ${DEKODER##*/}"
+    [ -f "$DEKODER" ] && "$DSPLOAD" blob "$DEKODER"
+}
 sprawdz_miejsce() {
-    POTRZEBA=3500               # obraz DSP i zapas, KB
+    POTRZEBA=4700               # obraz DSP z dekoderem, sam dekoder i zapas, KB
     for F in libcicplay.so CPPlugin.xml auxsrc volbar cicaalive dspload; do
         taki_sam "$DOM/$F" "$PACZKA/$F" >/dev/null && continue
         rozmiar "$PACZKA/$F" && POTRZEBA=$((POTRZEBA + ROZMIAR / 1024 + 1))
@@ -90,8 +104,8 @@ sprawdz_miejsce() {
 }
 
 # ---- 2 ----
-# Dekoder obrazu CarPlay zalezy od oprogramowania DSP w radiu. dspload wklada do obrazu plik $DOM/h264blob.bin, wiec ten
-# jeden trafia na miejsce wczesniej; dzialajace radio korzysta z gotowego obrazu, nie z niego.
+# Obraz DSP powstaje z tego, ktory jest w radiu, i dekodera z pendrive'a. Oba wchodza razem w kroku 3: dspload nie
+# wlacza obrazu, do ktorego dekoder obok nie pasuje.
 przygotuj_dsp() {
     # Dziala Android Auto: DSP widzi jego obraz zamiast fabrycznego. Odlaczenie jest do restartu radia.
     if "$DSPLOAD" linked "$DYSK/aap/dvd_dm642_aa.bin"; then
@@ -99,26 +113,10 @@ przygotuj_dsp() {
         : >"$E90_RESTART"
         "$DSPLOAD" off || return 1
     fi
-    DEKODER=$PACZKA/h264blob.bin
-    for NR in 2363004 2362340 2362232 2026684; do
-        "$DSPLOAD" image "$NR" && DEKODER=$PACZKA/h264blob_$NR.bin
-    done
-    echo "dekoder: ${DEKODER##*/}"
-    if [ -f "$DEKODER" ] && "$DSPLOAD" blob "$DEKODER"; then
-        wgraj "$DEKODER" "$DOM/h264blob.bin" 644 || return 1
-    else
-        echo "nie ma sprawnego dekodera dla tego radia"
-        rm -f "${DOM:?}/h264blob.bin"
-    fi
-    "$DSPLOAD" patch "$OBRAZ"
+    "$DSPLOAD" patch "$OBRAZ" "$DEKODER"
     KOD=$?
-    if [ "$KOD" = 6 ]; then     # dekoder nie pasuje do tego DSP: obraz bez niego
-        rm -f "${DOM:?}/h264blob.bin"
-        "$DSPLOAD" patch "$OBRAZ"
-        KOD=$?
-    fi
-    [ "$KOD" = 0 ] || { echo "dspload patch: kod $KOD"; return 1; }
-    przygotuj "$OBRAZ" "$DOM/dvd_dm642_cpl.bin" 644
+    [ "$KOD" = 0 ] || { echo "dspload patch: kod $KOD (6: dekoder nie pasuje do tego radia)"; return 1; }
+    przygotuj "$DEKODER" "$DOM/h264blob.bin" 644 && przygotuj "$OBRAZ" "$DOM/dvd_dm642_cpl.bin" 644
 }
 przygotuj_dysk() {
     przygotuj "$PACZKA/cicaalive" "$DOM/cicaalive" 755 &&
@@ -133,8 +131,12 @@ przygotuj_dysk() {
     done
     # Klucz MFi: tylko para z pendrive'a. Bez niej zostaje ten, ktory jest w radiu.
     if [ -f "$E90_PEN/MFI/certificate.p7b" ] && [ -f "$E90_PEN/MFI/identity.pk8" ]; then
+        umask 077                   # klucza nikt inny nie czyta, takze w trakcie kopiowania
         przygotuj "$E90_PEN/MFI/certificate.p7b" "$DOM/mfi/certificate.p7b" 600 &&
-            przygotuj "$E90_PEN/MFI/identity.pk8" "$DOM/mfi/identity.pk8" 600 || return 1
+            przygotuj "$E90_PEN/MFI/identity.pk8" "$DOM/mfi/identity.pk8" 600
+        KOD=$?
+        umask 022
+        [ "$KOD" = 0 ] || return 1
     elif [ ! -f "$DOM/mfi/identity.pk8" ]; then
         echo "UWAGA: ani pendrive, ani radio nie ma klucza MFI, CarPlay sie nie polaczy"
     fi
@@ -229,22 +231,28 @@ ustawienia() {
         case "$N" in '' | */* | .* | -*) continue ;; esac
         if [ -f "$E90_PEN/CPLSET/$N" ]; then
             wgraj "$E90_PEN/CPLSET/$N" "$DOM/$N" 644
+        elif ! pendrive_jest; then
+            return 1
         elif [ "$N" = nosvs.on ] && [ "$GLOS" = brak ]; then
             [ -f "$DOM/$N" ] || { : >"$DOM/$N" && chmod 644 "$DOM/$N" && zmienione; }
         elif [ -f "$DOM/$N" ]; then
             rm -f "${DOM:?}/$N" && echo "skasowany $N" && zmienione
         fi
     done
+    return 0
 }
 # Ikona wyjscia w CarPlay: jest folder ICONS, to w radiu zostaje dokladnie to, co w nim.
 ikony() {
     [ -d "$E90_PEN/ICONS" ] || return 0
     for F in "$DOM"/icons/*; do
-        [ -f "$F" ] && [ ! -f "$E90_PEN/ICONS/${F##*/}" ] && rm -f "$F"
+        [ -f "$F" ] && [ ! -f "$E90_PEN/ICONS/${F##*/}" ] || continue
+        pendrive_jest || return 1
+        rm -f "$F"
     done
     for F in "$E90_PEN"/ICONS/*.png "$E90_PEN"/ICONS/*.PNG "$E90_PEN"/ICONS/label.txt; do
         [ -f "$F" ] && wgraj "$F" "$DOM/icons/${F##*/}" 644
     done
+    return 0
 }
 # Druga lista wtyczek, w niektorych radiach.
 druga_lista() {
@@ -281,6 +289,7 @@ instaluj() {
     krok 2 "Sprawdzam pendrive"
     sprawdz_liste "$PACZKA/LISTA.TXT" || przerwij "Paczka niepełna. Skopiuj ją jeszcze raz"
     pomocnik || przerwij "Uszkodzony plik CPL/dspload"
+    sprawdz_dsp || przerwij "Ten CarPlay nie zna DSP tego radia"
     krok 8 "Sprawdzam miejsce w radiu"
     for D in "$DOM" "$DOM/mfi" "$DOM/icons" "$DOM/fw"; do
         folder "$D" || przerwij "Dysk radia nie przyjmuje plików"
@@ -301,8 +310,7 @@ instaluj() {
     porzuc
 
     krok 85 "Zapisuję ustawienia"
-    ikony
-    ustawienia
+    ikony && ustawienia && pendrive_jest || przerwij "Pendrive wyjęty za wcześnie. Zainstaluj jeszcze raz"
     druga_lista
     krok 95 "Odczytuję dane radia"
     dane_radia

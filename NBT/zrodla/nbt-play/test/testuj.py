@@ -207,6 +207,13 @@ try:
     opis = lambda t: [(m.name, m.mode, m.type, m.linkname, m.uid) for m in t]
     ok('układ pliku pendrive’a jak w oryginale', opis(a) == opis(b))
     ok('bez zmian wyglądu paczka jest oryginalna', inst.paczka(czysty)['version'] == PELNA)
+    # lista pendrive'ów na Windowsie: silnik zmienia nazwy tych funkcji między wersjami
+    from unittest import mock
+    funkcja = 'usb_drives' if hasattr(inst.silnik, 'usb_drives') else 'list_drives'
+    dyski = [{'root': str(T), 'label': '', 'fs': 'FAT32'}, {'root': str(T / 'brak'), 'label': 'X', 'fs': 'RAW'}]
+    with mock.patch.object(inst.silnik, funkcja, lambda *a: dyski), mock.patch.object(inst.os, 'name', 'nt'):
+        lista = inst.pendrivy()
+    ok('lista pendrive’ów na Windowsie', [(p['nazwa'], p['fs'], p['wolne'] > 0) for p in lista] == [('bez nazwy', 'FAT32', True), ('X', 'RAW', False)], lista)
     s, _ = zrob(akcja='pendrive', cel='/etc', teksty='polskie', ikona='3')
     ok('zapis tylko na wykryty pendrive', s['stan'] == 'blad', s)
     ok('hasło nie trafia do stanu', HASLO not in json.dumps(json.loads(api('api/stan')[1])))

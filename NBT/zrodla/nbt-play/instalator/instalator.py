@@ -15,6 +15,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -32,7 +33,7 @@ IKONA_CEL = '/var/opt/hmi/data/rw/NbtAndroidAutoRT/carplay.oem-icon.png'
 IKONY = ('oryginalna', '1', '2', '3')
 PORTY = (31, 22)
 # loadery, które przy usuwaniu zostawiają cudzy srm.cfg (ten od HU Tool może otwierać port 31); 154 i starsze kasują każdy
-LOADERY_OK = {'f2a08750a0e0b20957b37bee4cd4f7ce964a79b4e429e2159677408c688e6c5d'}     # 2026.12.29.198
+LOADERY_OK = {'f2a08750a0e0b20957b37bee4cd4f7ce964a79b4e429e2159677408c688e6c5d'}     # 2026.12.29.198 i 2026.12.30.210 (ten sam plik)
 
 _spec = importlib.util.spec_from_file_location('silnik_nbt', TU / 'silnik' / 'nbt_aa_installer.py')
 silnik = importlib.util.module_from_spec(_spec)
@@ -318,7 +319,7 @@ def zad_usun(praca, dane):
                        'zamknąć dostęp przez kabel (port 31). Najpierw wgraj CarPlay z tej paczki i uruchom radio '
                        'ponownie, potem usuń.' if hashlib.sha256((TU / 'silnik/payload/plugin/libNbtAndroidAuto.so').read_bytes()).hexdigest() in LOADERY_OK else
                        'Zatrzymane, nic nie usunąłem. Usuwanie skasowałoby plik srm.cfg i mogłoby zamknąć dostęp przez '
-                       'kabel (port 31). Użyj paczki NBT-Play-TEST-198: wgraj ją, uruchom radio ponownie, potem usuń.')
+                       'kabel (port 31). Użyj paczki NBT-Play-TEST-210: wgraj ją, uruchom radio ponownie, potem usuń.')
         praca.etap('Zatrzymuję CarPlay i zlecam usunięcie')
         silnik.uninstall(radio, praca.pisz, ROOT)
     finally:
@@ -355,13 +356,19 @@ def pendrivy():
     test = os.environ.get('NBT_TEST_PENDRIVE')
     if test:
         return [{'cel': test, 'nazwa': 'TEST', 'fs': 'FAT32', 'wolne': 10 ** 9}]
-    if os.name == 'nt':
-        return [{'cel': d['root'], 'nazwa': d['label'] or 'bez nazwy', 'fs': d['fs'], 'wolne': d['free']}
-                for d in silnik.list_drives(True)]
     lista = []
+    if os.name == 'nt':
+        # od 2026.12.30.210 silnik ma usb_drives (bez wolnego miejsca), wcześniej list_drives
+        dyski = silnik.usb_drives() if hasattr(silnik, 'usb_drives') else silnik.list_drives(True)
+        for d in dyski:
+            try:
+                wolne = shutil.disk_usage(d['root']).free
+            except OSError:                      # pendrive bez formatu: ma być na liście z podpowiedzią o FAT32
+                wolne = 0
+            lista.append({'cel': d['root'], 'nazwa': d['label'] or 'bez nazwy', 'fs': d['fs'], 'wolne': wolne})
+        return lista
     if sys.platform == 'darwin':
         import plistlib
-        import shutil
         for p in sorted(Path('/Volumes').iterdir()):
             try:
                 i = plistlib.loads(subprocess.run(['diskutil', 'info', '-plist', str(p)], stdout=subprocess.PIPE,

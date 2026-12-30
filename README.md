@@ -22,7 +22,7 @@
 |---|---|---|
 | **Jak rozpoznać** | iDrive 3, szeroki ekran 8,8", nawigacja Professional (opcja `609`) | iDrive 4. W `Menu > Nawigacja > OPTION > Wersja systemu nawigacji` ostatni wiersz zaczyna się od `NBT_` |
 | **Nie pasuje do** | CIC Mid/Business (mały ekran), NBT, EVO | CIC, NBT EVO, EntryNav |
-| **Pobierz** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-198.zip](NBT/NBT-Play-TEST-198.zip?raw=true) |
+| **Pobierz** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-210.zip](NBT/NBT-Play-TEST-210.zip?raw=true) |
 | **Podgląd w przeglądarce** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
 | **Instrukcja** | [CIC](#cic-pl) | [NBT](#nbt-pl) |
 
@@ -51,7 +51,20 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
 
-Poniżej jest ten sam proces ręcznie, bez instalatora.
+**W instalatorze są jeszcze paczki z 29.12.** Najnowsze z 30.12 pobierz osobno i wgraj ręcznie: [CIC](#cic-pl), [NBT](#nbt-pl).
+
+### Co nowego 30.12
+**CIC** (`2026.12.30-2-CIC`), silnik z wydania autorów 2026.12.19:
+1. CarPlay sam ponawia start, gdy radio po odpaleniu auta było zajęte. Wcześniej zostawało „Oczekiwanie”.
+2. Po chwilowym zerwaniu wraca CarPlay zamiast AUX.
+3. Instalator sprawdza radio przed pierwszą zmianą i nie kasuje ustawień, gdy za wcześnie wyjmiesz pendrive.
+
+**NBT** (`NBT-Play-TEST-210`), silnik autorów 2026.12.30.210, według nich:
+1. CarPlay bez kabla szybciej wraca po zerwaniu.
+2. CarPlay zostaje na ekranie po rozmowie i wraca po kamerze cofania.
+3. Dwa iPhone'y po kablu mają osobne wpisy. Doszła głośność muzyki przy nawigacji.
+
+Android Auto jest w obu paczkach, tak jak wcześniej.
 
 <a name="cic-pl"></a>
 ## 3. Ręcznie: radio CIC High (np. E90)
@@ -106,7 +119,7 @@ W paczce CIC możesz wybrać CarPlay, Android Auto albo oba. Działa jedna wtycz
 Klucz MFi nie jest potrzebny.
 
 ### Uruchom instalator na komputerze
-1. Rozpakuj cały `NBT-Play-TEST-198.zip`.
+1. Rozpakuj cały `NBT-Play-TEST-210.zip`.
 2. **Windows:** kliknij dwa razy `URUCHOM-Windows.cmd`.
    **Mac:** otwórz Terminal, wpisz `sh` i spację, przeciągnij tam plik `URUCHOM-Mac.command` i naciśnij Enter. Pierwszy raz potrzebny jest internet, trwa to około 1 minuty.
 3. W przeglądarce otworzy się ekran z kafelkami.
@@ -139,7 +152,7 @@ Paczka NBT obsługuje też Android Auto. Jest w silniku autorów, niczego nie do
 ### Zagrożenia
 1. **Nie używaj „Odinstaluj” w menu radia ani „Usuń CarPlay”, gdy w radiu działa wersja `2026.12.25.154` lub starsza.** Może to zamknąć dostęp przez kabel (port 31). Najpierw wgraj tę paczkę i zrestartuj radio, dopiero potem usuwaj.
 2. **Każde wgranie nadpisuje jedną z dwóch wersji w radiu.** Zanim wgrasz drugi raz, sprawdź, czy obecna działa.
-3. Silnik `2026.12.29.198` to **wersja testowa** autorów (Pre-release).
+3. Silnik `2026.12.30.210` to **wersja testowa** autorów (Pre-release).
 
 ### Droga powrotu
 1. **iDrive źle wstaje:** zapisz pusty plik `disable_aacp.txt` na pendrivie FAT32, włóż do auta i zrestartuj radio. CarPlay się wtedy nie załaduje.
@@ -153,8 +166,10 @@ Co działało w moich autach:
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.29-4-CIC` |
-| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. | `NBT-Play-TEST-198` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
+| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. | `NBT-Play-TEST-210` |
+
+Paczki z 30.12 są sprawdzone na komputerze, w moich autach jeszcze nie jechały.
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
 - **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
@@ -191,7 +206,7 @@ The computer installer is in Polish and English. The screens in the head unit an
 |---|---|---|
 | **How to tell** | iDrive 3, wide 8.8" screen, Navigation Professional (option `609`) | iDrive 4. In `Menu > Navigation > OPTION > Navigation system version` the last line starts with `NBT_` |
 | **Does not fit** | CIC Mid/Business (small screen), NBT, EVO | CIC, NBT EVO, EntryNav |
-| **Download** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-198.zip](NBT/NBT-Play-TEST-198.zip?raw=true) |
+| **Download** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-210.zip](NBT/NBT-Play-TEST-210.zip?raw=true) |
 | **Preview in a browser** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
 | **Instructions** | [CIC](#cic-en) | [NBT](#nbt-en) |
 
@@ -220,7 +235,20 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 
 Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
 
-Below is the same process by hand, without the installer.
+**The installer still contains the packages of 29 December.** Download the newest ones of 30 December separately and install them by hand: [CIC](#cic-en), [NBT](#nbt-en).
+
+### What is new, 30 December
+**CIC** (`2026.12.30-2-CIC`), engine from the authors' release 2026.12.19:
+1. CarPlay tries again by itself if the head unit was busy when the car started. Before, it stayed on "Waiting".
+2. After a short dropout CarPlay comes back instead of AUX.
+3. The installer checks the head unit before it changes anything, and keeps your settings if you pull the stick out too early.
+
+**NBT** (`NBT-Play-TEST-210`), the authors' engine 2026.12.30.210, according to them:
+1. Wireless CarPlay comes back faster after a dropout.
+2. CarPlay stays on the screen after a call and returns after the reversing camera.
+3. Two iPhones on the cable have separate entries. There is a new music volume setting for navigation prompts.
+
+Android Auto is in both packages, as before.
 
 <a name="cic-en"></a>
 ## 3. By hand: CIC High head unit (e.g. E90)
@@ -275,7 +303,7 @@ With the CIC package you can choose CarPlay, Android Auto or both. One plug-in r
 No MFi identity is needed.
 
 ### Start the installer on the computer
-1. Unzip all of `NBT-Play-TEST-198.zip`.
+1. Unzip all of `NBT-Play-TEST-210.zip`.
 2. **Windows:** double-click `URUCHOM-Windows.cmd`.
    **Mac:** open Terminal, type `sh` and a space, drag `URUCHOM-Mac.command` into the window and press Enter. The first start needs internet and takes about 1 minute.
 3. A screen with tiles opens in the browser.
@@ -308,7 +336,7 @@ The NBT package also does Android Auto. It is part of the authors' engine, so th
 ### Risks
 1. **Do not use "Uninstall" in the head unit's menu or "Usuń CarPlay" (Remove CarPlay) while version `2026.12.25.154` or older is running.** It may close the access over the cable (port 31). Install this package and restart first, then remove.
 2. **Every install overwrites one of the two versions in the head unit.** Before you install a second time, check that the current one works.
-3. The engine `2026.12.29.198` is the authors' **test version** (Pre-release).
+3. The engine `2026.12.30.210` is the authors' **test version** (Pre-release).
 
 ### The way back
 1. **iDrive does not start properly:** put an empty file named `disable_aacp.txt` on a FAT32 stick, plug it into the car and restart the head unit. CarPlay is then not loaded.
@@ -322,8 +350,10 @@ What worked in my cars:
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.29-4-CIC` |
-| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. | `NBT-Play-TEST-198` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
+| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. | `NBT-Play-TEST-210` |
+
+The packages of 30 December were checked on a computer and have not been in my cars yet.
 
 **What the engine authors report** (their releases, not my packages):
 - **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.

@@ -22,6 +22,14 @@ usun_folder() {
     return 0
 }
 
+# Trwajacy CarPlay ma przestac wysylac obraz, a DSP wrocic do obrazu BMW, zanim zniknie nasz: inaczej DSP az do
+# restartu szukalby pliku, ktorego nie ma. dspload rusza tylko wpis CarPlay, Android Auto zostaje.
+oddaj_dsp() {
+    : >/dev/shmem/cpl.live.stop || echo "nie da sie zatrzymac obrazu CarPlay"
+    pomocnik || return 0
+    "$DSPLOAD" release "$NA_DYSKU/dvd_dm642_cpl.bin" || echo "DSP nieoddany, kod $? (wroci po restarcie)"
+}
+
 usun() {
     case "$1" in
     cpl) FOLDER=CPL NA_DYSKU=$DYSK/cpl NAZWA=CarPlay ;;
@@ -62,6 +70,7 @@ usun() {
     krok 60 "Usuwam pliki"
     if [ -d "$NA_DYSKU" ]; then
         : >"$E90_RESTART"
+        [ "$1" = cpl ] && oddaj_dsp
         rm -Rf "${NA_DYSKU:?}"
         # Dzialajaca wtyczka mogla w tym czasie dopisac log: drugi raz.
         [ -d "$NA_DYSKU" ] && sleep 1 && rm -Rf "${NA_DYSKU:?}"

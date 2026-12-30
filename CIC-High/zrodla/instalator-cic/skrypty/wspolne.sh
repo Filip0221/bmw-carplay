@@ -23,6 +23,13 @@ blad() {
     return 0
 }
 
+# Pendrive nadal jest. Pytac przed kazdym "nie ma na pendrivie, wiec kasuje": wyjety pendrive wyglada jak pusty.
+pendrive_jest() {
+    [ -s "$E90_PEN/CPL/LISTA.TXT" ] && return 0
+    echo "pendrive zniknal"
+    return 1
+}
+
 folder() { # folder SCIEZKA: jest albo powstaje
     [ -d "$1" ] && return 0
     mkdir "$1" && return 0

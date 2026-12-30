@@ -22,7 +22,7 @@ Program na Windows i Maca w C# (.NET 10). Pyta o radio i prowadzi krok po kroku:
 
 Licencja kodu programu: GPL-3.0. Pliki do radia w środku mają swoje licencje: [LICENCJE.md](../LICENCJE.md).
 
-**Budowanie** (Python 3 i .NET SDK 10, w tym folderze): `python3 buduj.py ../CIC-High/CIC-Play-pendrive.zip ../NBT/NBT-Play-TEST-198.zip wyjscie`. Sama strona i podgląd: dopisz `--tylko-dane`.
+**Budowanie** (Python 3 i .NET SDK 10, w tym folderze): `python3 buduj.py ../CIC-High/CIC-Play-pendrive.zip ../NBT/NBT-Play-TEST-210.zip wyjscie`. Programy w `gotowe/` mają jeszcze paczki CIC 2026.12.29-4 i NBT 198. Sama strona i podgląd: dopisz `--tylko-dane`.
 
 Wersje na Maca w `gotowe/` to te same programy w `BMW CarPlay.app`, podpisane i sprawdzone przez Apple. Zbudowane samodzielnie nie mają podpisu Apple, więc macOS zablokuje je po pobraniu z internetu.
 

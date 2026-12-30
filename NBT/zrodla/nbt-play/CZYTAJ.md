@@ -1,6 +1,6 @@
 # NBT Play: własny instalator CarPlay do NBT
 
-Tylko do radia NBT. Nazwa robocza. Stan 29.12.2026.
+Tylko do radia NBT. Nazwa robocza. Stan 30.12.2026.
 
 - `instalator/`: program (`instalator.py`) i ekran z kafelkami (`ekran.html`). Ten sam ekran jest symulatorem.
 - `teksty/polski.py`: polskie teksty menu. Listy wyboru („Full screen” itd.) są wkompilowane, bez QNX zostają po angielsku.
@@ -10,13 +10,16 @@ Tylko do radia NBT. Nazwa robocza. Stan 29.12.2026.
 - Ikona ze znakiem BMW z paczki autorów jest zastąpiona własną.
 - `test/testuj.py`: próby na udawanym radiu (OpenSSH ze starymi algorytmami, zerwany kabel, pendrive).
 
-## Dwie paczki
+## Paczki
 | Paczka | Silnik | Po co |
 |---|---|---|
 | `NBT-Play` | 2026.12.25.154, wydanie zwykłe | starsza, bez poprawek karty T3U Nano; tu nie ma gotowej paczki |
 | `NBT-Play-TEST-198` | 2026.12.29.198, **testowe** | poprawki do karty T3U Nano (RTL8812BU): numerowanie ramek, szyfrowanie w karcie, odczyt bez przerw, wznowienie po zamilknięciu karty |
+| `NBT-Play-TEST-210` | 2026.12.30.210, **testowe** | **najnowsza, zastępuje 198**: szybszy powrót CarPlay bez kabla, CarPlay zostaje po rozmowie i wraca po kamerze, osobne wpisy dla dwóch iPhone'ów, głośność muzyki przy nawigacji |
 
-„Usuń CarPlay” w 154 kasuje też `srm.cfg` od HU Tool, czyli może zamknąć SSH na porcie 31. W 198 autorzy to poprawili, ale usuwa zawsze loader, który jest **już w radiu**. Dlatego instalator sprawdza jego sumę (`LOADERY_OK`) i zatrzymuje usuwanie przez kabel; przy pendrivie ostrzega. Po nowej wersji silnika sprawdź `aa_svc_do_uninstall` i dopisz sumę loadera.
+„Usuń CarPlay” w 154 kasuje też `srm.cfg` od HU Tool, czyli może zamknąć SSH na porcie 31. W 198 autorzy to poprawili, ale usuwa zawsze loader, który jest **już w radiu**. Dlatego instalator sprawdza jego sumę (`LOADERY_OK`) i zatrzymuje usuwanie przez kabel; przy pendrivie ostrzega. Po nowej wersji silnika sprawdź `aa_svc_do_uninstall` i dopisz sumę loadera (w 210 loader i `aa_svc_do_uninstall` są te same co w 198).
+
+Silnik 210 ma też odblokowanie SSH z kluczami dostępu BMW (`nbt_ssh_unlock.py`). NBT Play go nie używa, więc `buduj.py` go pomija. Z tego samego powodu nie ma go w archiwum z kodem silnika obok. Silnik zmienia też nazwy funkcji między wersjami (lista pendrive'ów: `list_drives` do 198, `usb_drives` w 210).
 
 ## Zbudowanie
 1. Pobierz `NBT-AndroidAuto-Installer-WERSJA-python.zip` z wydań `valinet/nbt-aacp`. `buduj.py` przyjmuje tylko wersje z listy `WERSJE`.

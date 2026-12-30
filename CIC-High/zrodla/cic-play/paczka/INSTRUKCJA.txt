@@ -1,4 +1,4 @@
-CIC PLAY - CarPlay i Android Auto do radia CIC High, wersja 2026.12.29-4-CIC
+CIC PLAY - CarPlay i Android Auto do radia CIC High, wersja 2026.12.30-2-CIC
 Tylko do radia CIC High. Nie wkładać do NBT.
 Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
 
@@ -39,17 +39,29 @@ CO JEST NOWE
 4. CarPlay po starcie wraca na ekran, gdy radio wróci do "Urządzeń zewnętrznych".
 5. Nowy ekran z kafelkami i nowe skrypty: tylko w instalatorze.
 
+CO DOSZŁO 30.12
+1. Autostart: gdy radio po odpaleniu było zajęte, start przepadał i zostawało
+   "Oczekiwanie". Teraz jest ponawiany, aż ruszy (najdłużej 5 minut).
+2. Po chwilowym zerwaniu wraca strona CarPlay zamiast AUX.
+3. Silnik CarPlay z pełnego wydania autorów 2026.12.19. Według autorów:
+   - pierwszy obraz przychodzi pewniej, także gdy radio długo startuje
+   - bez pustego kwadratu przy wychodzeniu i bez ramki BMW po starcie
+   - Siri i mikrofon: ponowna próba, gdy pierwsza się nie uda
+   - strony "Telefony" i "Tryb ciemny" są w języku radia
+4. Instalator sprawdza radio, zanim cokolwiek zmieni, i nie kasuje ustawień,
+   gdy pendrive zostanie wyjęty za wcześnie.
+
 SPRAWDZENIE W AUCIE
 1. Wejdź w Apple CarPlay: strona jest taka jak dawniej.
 2. Pokręć głośnością w CarPlay i w menu BMW.
 3. Wrzuć wsteczny: pasek MUSI zniknąć.
 4. Przypisz jeden przycisk i sprawdź go.
-5. Wyłącz auto na 10 minut, włącz: CarPlay ma wystartować sam.
+5. Wyłącz auto na 10 minut, włącz: CarPlay ma wystartować sam, bez "Połącz".
 
 COŚ PRZESZKADZA? WYŁĄCZ TYLKO TO
 1. Na pendrivie z folderu WYLACZNIKI skopiuj plik do folderu CPLSET:
      przycisk.off   bez przypisywania przycisku
-     start.off      bez poprawki startu
+     start.off      bez powrotu na CarPlay po starcie i po zerwaniu
      volbar.off     bez paska głośności (jest też w Ustawieniach)
 2. Wgraj jeszcze raz jak wyżej.
 3. Żeby włączyć z powrotem: usuń plik z CPLSET i wgraj jeszcze raz.

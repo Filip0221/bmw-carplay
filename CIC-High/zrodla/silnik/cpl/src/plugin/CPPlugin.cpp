@@ -64,7 +64,6 @@ int close(int);
 int read(int, void*, unsigned int);
 int fsync(int);
 int unlink(const char*);
-int rename(const char*, const char*);
 int mkdir(const char*, int);
 int access(const char*, int);
 struct timespec { long tv_sec; long tv_nsec; };
@@ -133,7 +132,7 @@ enum {
     PAGE_DARK = 30, PAGE_DARK_FIRST = 31,
     MODEL_STATUS = 382,
     MODEL_GAP = 386,         /* the blank line between the buttons and the status */
-    MODEL_BTN_FIRST = 440,   /* 440..442: button labels, in CPL_W_BTN_* order */
+    MODEL_BTN_FIRST = 440,   /* 440..443: button labels, in CPL_W_BTN_* order */
     ACTION_SET_FIRST = 520, ACTION_SET_ROWS = 3,   /* 520..522: Settings and its rows (cicplay_hmi_settings 0..2) */
     ACTION_SET_MORE = 525, ACTION_SET_COUNT = 7,   /* 525 Dark mode, 526 CIC messages, 527 Volume bar, 528 Przypisz przycisk: cicplay_hmi_settings 3..6 */
     PAGE_MAIN = 20, PAGE_MAIN_FIRST = 21,
@@ -179,6 +178,7 @@ static int sh_touch(const char* p, int sync) {
 }
 
 static volatile int sh_logs = 0;   /* its own flag in the host test too: libcicplay's g_logs is the page's view of it */
+/* libcicplay's clog, which writes the same file, keeps it below its size (plugin_log_turn). */
 static int sh_clog(const char* s) {
     if (!sh_logs) return 1;
     int f = open(CPL_LOGDIR "/plugin.log", O_WRONLY | O_CREAT | O_APPEND, 0644);
@@ -345,7 +345,7 @@ static void sh_bool(void* a, unsigned m, int on) {
 static volatile int sh_lang = CPL_LANG_EN;   /* column, from sh_cic_lang */
 static volatile int sh_cic_lang = 0;         /* the CIC's language number, 0 until one is read */
 static void sh_buttons(void* a) {
-    for (int i = 0; i < 3; ++i) {   /* CPL_W_BTN_CONNECT.. in model order */
+    for (int i = 0; i < 4; ++i) {   /* CPL_W_BTN_CONNECT.. in model order */
         char b[64];
         b[cpl_word_put(b, 0, sizeof b, CPL_W_BTN_CONNECT + i, sh_lang)] = 0;
         sh_ui(a, MODEL_BTN_FIRST + i, b);
@@ -597,8 +597,9 @@ static void sh_menu_try_deferred() {
         sh_menu_posted = 0;
     }
     /* Fallback when libcicplay / HMI executor is unavailable: B1009+ CHmiIntegrator marshals
-     * cross-thread calls itself; B0909 (0x08a1c9f4) and B1003 (0x08aa2d50) do not. */
-    if (sh_hmi_pu_fn == 0x08a1c9f4UL || sh_hmi_pu_fn == 0x08aa2d50UL) {
+     * cross-thread calls itself; B0909-500-0920E (0x08a1c9f4), B1003-500-0947B (0x08aa2d50) and
+     * B1003-500-0947D (0x08aa2d6c) do not. */
+    if (sh_hmi_pu_fn == 0x08a1c9f4UL || sh_hmi_pu_fn == 0x08aa2d50UL || sh_hmi_pu_fn == 0x08aa2d6cUL) {
         if (!sh_menu_no_hmi) {
             sh_menu_no_hmi = 1;
             sh_clog("[cpl.menu.no_hmi] deferred HMI menu load skipped: no HMI executor on this build");
@@ -655,6 +656,8 @@ static void capture_hmi_pu() {
         0x08aa2d50UL, /* B1003-500-0947B */
         0x08a1c9f4UL, /* B0909-500-0920E */
         0x08d5c614UL, /* B1107-501-1123O */
+        0x08aa2d6cUL, /* B1003-500-0947D */
+        0x08d68210UL, /* B1203-490-1203A */
     };
     typedef void* (*CurPuFn)();
     for (unsigned i = 0; i < sizeof kPuAddrs / sizeof kPuAddrs[0]; ++i) {
