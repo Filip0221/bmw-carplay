@@ -166,10 +166,10 @@ Co działało w moich autach:
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja wcześniejsza paczka (pokazuje się jako `2026.12.19`): CarPlay i wybór telefonu działają. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa. Na wcześniejszej działał wybór telefonu. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
 | **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. | `NBT-Play-TEST-210` |
 
-Paczki z 30.12 są sprawdzone na komputerze, w moich autach jeszcze nie jechały.
+`NBT-Play-TEST-210` i Android Auto w CIC są sprawdzone na komputerze, w moich autach jeszcze nie.
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
 - **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
@@ -350,10 +350,10 @@ What worked in my cars:
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My earlier package (shown as `2026.12.19`): CarPlay and choosing the phone work. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works. Choosing the phone worked on an earlier one. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
 | **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. | `NBT-Play-TEST-210` |
 
-The packages of 30 December were checked on a computer and have not been in my cars yet.
+`NBT-Play-TEST-210` and Android Auto on the CIC were checked on a computer, not yet in my cars.
 
 **What the engine authors report** (their releases, not my packages):
 - **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.
