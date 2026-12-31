@@ -50,7 +50,7 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 **Hasło do radia nie jest potrzebne**, gdy w NBT wybierzesz pendrive. Kabel ENET jest dla osób, które mają już dostęp SSH do swojego radia.
 
 **Nie wiesz, czy Twoje radio jest obsługiwane?** Wybierz w programie **Sprawdź zgodność radia**:
-1. **CIC High:** program nagrywa pendrive diagnostyczny. Radio pokazuje wynik na ekranie i zapisuje go na pendrivie. Nic nie instaluje i nic nie zmienia w radiu. W aucie jeszcze niesprawdzone.
+1. **CIC High:** program nagrywa pendrive diagnostyczny. Radio pokazuje wynik na ekranie i zapisuje go na pendrivie. Nic nie instaluje i nic nie zmienia w radiu. Sprawdzone w moim E90.
 2. **NBT:** wpisujesz wersję z ekranu radia, np. `NBT_I14472A`.
 
 Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
@@ -170,10 +170,10 @@ Co działało w moich autach:
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa. Na wcześniejszej działał wybór telefonu. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
-| **NBT** | F30, `NBT_I14472A` | CarPlay po kablu działał na starszej wersji silnika. Wydanie autorów `2026.12.25.154` wgrało się i uruchamia. | `NBT-Play-TEST-210` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa, także sam start po postoju. „Sprawdź zgodność radia” działa. Na wcześniejszej działał wybór telefonu. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
+| **NBT** | F30, `NBT_I14472A` | Paczka `NBT-Play-TEST-210` działa. Wcześniej CarPlay po kablu działał na starszej wersji silnika. | `NBT-Play-TEST-210` |
 
-`NBT-Play-TEST-210` i Android Auto w CIC są sprawdzone na komputerze, w moich autach jeszcze nie.
+Android Auto nie było jeszcze sprawdzane w moich autach.
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
 - **CIC High:** [lista wersji radia](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), z zaznaczeniem, które sprawdzono w aucie.
@@ -238,7 +238,7 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 **You do not need the head unit password** if you choose the USB stick on an NBT. The ENET cable is for people who already have SSH access to their own head unit.
 
 **Not sure whether your head unit is supported?** Choose **Check compatibility** in the program:
-1. **CIC High:** the program writes a diagnostic stick. The head unit shows the result on its screen and saves it on the stick. It installs nothing and changes nothing in the head unit. Not yet tested in a car.
+1. **CIC High:** the program writes a diagnostic stick. The head unit shows the result on its screen and saves it on the stick. It installs nothing and changes nothing in the head unit. Tested in my E90.
 2. **NBT:** type in the version shown on the head unit screen, e.g. `NBT_I14472A`.
 
 Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
@@ -358,10 +358,10 @@ What worked in my cars:
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works. Choosing the phone worked on an earlier one. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
-| **NBT** | F30, `NBT_I14472A` | Wired CarPlay worked on an older engine version. The authors' release `2026.12.25.154` installed and starts. | `NBT-Play-TEST-210` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works, including starting by itself after the car was parked. "Check compatibility" works. Choosing the phone worked on an earlier one. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
+| **NBT** | F30, `NBT_I14472A` | The package `NBT-Play-TEST-210` works. Before that, wired CarPlay worked on an older engine version. | `NBT-Play-TEST-210` |
 
-`NBT-Play-TEST-210` and Android Auto on the CIC were checked on a computer, not yet in my cars.
+Android Auto has not been tried in my cars yet.
 
 **What the engine authors report** (their releases, not my packages):
 - **CIC High:** [list of head unit builds](https://github.com/wdijahah/bmw-cic-mmi/blob/main/cpl/README.md#supported-hmimain-builds), marked with the ones tested in a car.
