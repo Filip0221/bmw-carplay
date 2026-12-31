@@ -22,7 +22,7 @@
 |---|---|---|
 | **Jak rozpoznać** | iDrive 3, szeroki ekran 8,8", nawigacja Professional (opcja `609`) | iDrive 4. W `Menu > Nawigacja > OPTION > Wersja systemu nawigacji` ostatni wiersz zaczyna się od `NBT_` |
 | **Nie pasuje do** | CIC Mid/Business (mały ekran), NBT, EVO | CIC, NBT EVO, EntryNav |
-| **Pobierz** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-210.zip](NBT/NBT-Play-TEST-210.zip?raw=true) |
+| **Pobierz** | [CIC-Play-pendrive.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/CIC-High/CIC-Play-pendrive.zip) | [NBT-Play-TEST-210.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/NBT/NBT-Play-TEST-210.zip) |
 | **Podgląd w przeglądarce** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
 | **Instrukcja** | [CIC](#cic-pl) | [NBT](#nbt-pl) |
 
@@ -38,9 +38,9 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 | Komputer | Pobierz |
 |---|---|
-| **Windows 10/11** | [BMW-CarPlay-Windows.zip](instalator-komputer/gotowe/BMW-CarPlay-Windows.zip?raw=true) |
-| **Mac M1 i nowsze** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip?raw=true) |
-| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip?raw=true) |
+| **Windows 10/11** | [BMW-CarPlay-Windows.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Windows.zip) |
+| **Mac M1 i nowsze** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip) |
+| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip) |
 
 1. Rozpakuj ZIP.
 2. **Windows:** kliknij dwa razy `BMW-CarPlay.exe`. Gdy pojawi się „System Windows ochronił ten komputer”, kliknij **Więcej informacji**, potem **Uruchom mimo to**. Wersja na Windows nie ma płatnego podpisu.
@@ -210,7 +210,7 @@ The computer installer is in Polish and English. The screens in the head unit an
 |---|---|---|
 | **How to tell** | iDrive 3, wide 8.8" screen, Navigation Professional (option `609`) | iDrive 4. In `Menu > Navigation > OPTION > Navigation system version` the last line starts with `NBT_` |
 | **Does not fit** | CIC Mid/Business (small screen), NBT, EVO | CIC, NBT EVO, EntryNav |
-| **Download** | [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip?raw=true) | [NBT-Play-TEST-210.zip](NBT/NBT-Play-TEST-210.zip?raw=true) |
+| **Download** | [CIC-Play-pendrive.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/CIC-High/CIC-Play-pendrive.zip) | [NBT-Play-TEST-210.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/NBT/NBT-Play-TEST-210.zip) |
 | **Preview in a browser** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
 | **Instructions** | [CIC](#cic-en) | [NBT](#nbt-en) |
 
@@ -226,9 +226,9 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 
 | Computer | Download |
 |---|---|
-| **Windows 10/11** | [BMW-CarPlay-Windows.zip](instalator-komputer/gotowe/BMW-CarPlay-Windows.zip?raw=true) |
-| **Mac M1 and newer** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip?raw=true) |
-| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip?raw=true) |
+| **Windows 10/11** | [BMW-CarPlay-Windows.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Windows.zip) |
+| **Mac M1 and newer** | [BMW-CarPlay-Mac-M1-i-nowsze.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip) |
+| **Mac Intel** | [BMW-CarPlay-Mac-Intel.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip) |
 
 1. Unzip it.
 2. **Windows:** double-click `BMW-CarPlay.exe`. If "Windows protected your PC" appears, click **More info**, then **Run anyway**. The Windows version has no paid signature.
