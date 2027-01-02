@@ -47,6 +47,10 @@ function pokaz(html, akcje = {}) {
   E.innerHTML = html;
   akcje = { wroc: cofnij, poczatek, ...akcje };
   E.querySelectorAll('[data-id]').forEach(b => b.onclick = () => akcje[b.dataset.id]?.());
+  if (KLUCZ !== null) E.querySelectorAll('a[data-link]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    api('otworz', { adres: a.dataset.link }).catch(() => { });
+  });
   const nazwa = { cic: 'CIC High', nbt: 'NBT' }[w.radio];
   $('gdzie').innerHTML = nazwa ? `${T('Radio', 'Head unit')}: <b>${nazwa}</b>${etap()}` : '<b>BMW CarPlay</b>';
   $('jezyk').textContent = jezyk === 'pl' ? 'English' : 'Polski';
@@ -304,11 +308,17 @@ const wBase64 = plik => new Promise((ok, zle) => {
   c.readAsDataURL(plik);
 });
 
+// Link wyświetlany w oknach wyboru klucza MFi (CarPlay) i certyfikatu Android Auto.
+const LINK_KLUCZE = 'https://drive.google.com/drive/folders/1INfVv1GQH0LYqVtYlRYa1vlfdWi_q39P?usp=drive_link';
+
 /** Wybór własnego certyfikatu i klucza. Bez obu plików nie da się przejść dalej. */
-function dwaPliki(tytul, nazwy, koncowki, brak, gotowe, maDomyslny = false) {
+function dwaPliki(tytul, nazwy, koncowki, brak, gotowe, maDomyslny = false, link = LINK_KLUCZE) {
   const brakOpis = maDomyslny
     ? T('Możesz wrócić i wybrać wbudowany domyślny zestaw.', 'You can go back and choose the built-in default set.')
     : `${T('Nie ma ich w programie i nie mogę ich dać.', 'They are not in the program and I cannot provide them.')} ${brak}`;
+  const blokLinku = link
+    ? `<p class="ramka">${T('Więcej informacji:', 'More information:')} <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-link="${esc(link)}">${esc(link)}</a></p>`
+    : '';
   pokaz(`<h1>${tytul}</h1>
     <p>${T('Trafią tylko na pendrive. Program nigdzie ich nie wysyła.', 'They only go to the USB stick. The program does not send them anywhere.')}</p>
     <form>
@@ -316,6 +326,7 @@ function dwaPliki(tytul, nazwy, koncowki, brak, gotowe, maDomyslny = false) {
       <label>${nazwy[1]}<input id="klucz" type="file" accept="${koncowki[1]}"></label>
       <div class="przyciski">${wroc()}<button class="p g">${T('Dalej', 'Next')}</button></div>
     </form><p id="uwaga" class="ostrz"></p>
+    ${blokLinku}
     <details><summary>${T('Nie mam tych plików', 'I do not have these files')}</summary><p>${brakOpis}</p></details>`);
   E.querySelector('form').onsubmit = async e => {
     e.preventDefault();

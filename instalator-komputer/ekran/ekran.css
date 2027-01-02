@@ -16,7 +16,7 @@ button,input{font:inherit;color:inherit}
 .kafel>span:last-child{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
 .kafel small{font-weight:500;font-size:15px;line-height:1.35;color:var(--szary)}
 .kafel:hover,.kafel[aria-pressed=true]{background:var(--wybor);color:#fff}
-.kafel:focus-visible,.p:focus-visible,#jezyk:focus-visible,summary:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:0}
+.kafel:focus-visible,.p:focus-visible,#jezyk:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:0}
 .kafel[aria-pressed=true]::after{content:"";position:absolute;right:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--zielony) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M27 52l16 16 30-34'/%3E%3C/svg%3E") center/contain}
 .ik{width:112px;height:112px;border-radius:26px;display:grid;place-items:center;flex:none;overflow:hidden}
 .ik svg{width:82px;height:82px;fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
