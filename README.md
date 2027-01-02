@@ -14,6 +14,8 @@
 
 **Masz pytanie albo coś nie działa?** Napisz do mnie na Instagramie: [@Skupek02](https://www.instagram.com/skupek02). Chętnie doradzę przy instalacji, za darmo. Podaj radio (CIC lub NBT), jego wersję i model auta, ale nie wysyłaj klucza `MFI` ani `fs0.img`.
 
+**➡️ [Instrukcja instalacji krok po kroku, z obrazkami](INSTRUKCJA.md):** co trzeba mieć, co zrobić i jak ma być. Zacznij od niej.
+
 ## 1. Sprawdź, które masz radio
 
 **Liczy się radio, nie model auta.** Ten sam model mógł wyjść z fabryki z różnymi radiami. Pliki do jednego radia nie pasują do drugiego. Nie mieszaj ich.
@@ -24,7 +26,7 @@
 | **Nie pasuje do** | CIC Mid/Business (mały ekran), NBT, EVO | CIC, NBT EVO, EntryNav |
 | **Pobierz** | [CIC-Play-pendrive.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/CIC-High/CIC-Play-pendrive.zip) | [NBT-Play-TEST-210.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/NBT/NBT-Play-TEST-210.zip) |
 | **Podgląd w przeglądarce** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
-| **Instrukcja** | [CIC](#cic-pl) | [NBT](#nbt-pl) |
+| **Instrukcja krok po kroku** | [CIC](INSTRUKCJA.md#cic) | [NBT](INSTRUKCJA.md#nbt) |
 
 Nie wiesz, które masz radio? **Nie wgrywaj niczego**, najpierw zapytaj.
 
@@ -206,6 +208,8 @@ Nie wrzucaj do internetu klucza `MFI`, plików `AAHU`, pliku `fs0.img` ani logó
 
 The computer installer is in Polish and English. The screens in the head unit and the older NBT Play installer are in Polish. The names you need are given below with their translation.
 
+**➡️ [Step-by-step installation guide with pictures](INSTALL.md):** what you need, what to do and what you should see. Start here.
+
 ## 1. Check which head unit you have
 
 **The head unit matters, not the car model.** The same model could leave the factory with different head units. Files for one head unit do not fit the other. Never mix them.
@@ -216,7 +220,7 @@ The computer installer is in Polish and English. The screens in the head unit an
 | **Does not fit** | CIC Mid/Business (small screen), NBT, EVO | CIC, NBT EVO, EntryNav |
 | **Download** | [CIC-Play-pendrive.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/CIC-High/CIC-Play-pendrive.zip) | [NBT-Play-TEST-210.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/NBT/NBT-Play-TEST-210.zip) |
 | **Preview in a browser** | [CIC-symulator.html](CIC-High/CIC-symulator.html) | [NBT-symulator.html](NBT/NBT-symulator.html) |
-| **Instructions** | [CIC](#cic-en) | [NBT](#nbt-en) |
+| **Step-by-step guide** | [CIC](INSTALL.md#cic) | [NBT](INSTALL.md#nbt) |
 
 Not sure which head unit you have? **Do not install anything**, ask first.
 
