@@ -59,6 +59,15 @@ serwer.MapPost("/api/start", async z =>
     await Odpowiedz(z, new JsonObject { ["ok"] = true });
 });
 serwer.MapPost("/api/przerwij", z => { praca.Stop = true; return Odpowiedz(z, new JsonObject { ["ok"] = true }); });
+serwer.MapPost("/api/otworz", async z =>
+{
+    var dane = await JsonNode.ParseAsync(z.Request.Body) as JsonObject ?? throw new Blad("JSON");
+    var cel = dane["adres"]?.ToString() ?? "";
+    if (!Uri.TryCreate(cel, UriKind.Absolute, out var uri) || uri.Scheme is not ("https" or "http"))
+        throw new Blad("URL");
+    OtworzLink(uri.AbsoluteUri);
+    await Odpowiedz(z, new JsonObject { ["ok"] = true });
+});
 serwer.MapPost("/api/zamknij", async z =>
 {
     if (praca.Zajety) throw new Blad(Jezyk.T("Instalator jeszcze pracuje.", "The installer is still working."));
@@ -121,6 +130,13 @@ static void OtworzPrzegladarke(string adres)
         Process.Start(new ProcessStartInfo(adres) { UseShellExecute = true });
     }
     else Process.Start("xdg-open", adres);
+}
+
+static void OtworzLink(string adres)
+{
+    if (OperatingSystem.IsWindows()) Process.Start(new ProcessStartInfo(adres) { UseShellExecute = true });
+    else if (OperatingSystem.IsMacOS()) Process.Start(new ProcessStartInfo("open") { ArgumentList = { adres } });
+    else Process.Start(new ProcessStartInfo("xdg-open") { ArgumentList = { adres } });
 }
 
 namespace BmwCarPlay
