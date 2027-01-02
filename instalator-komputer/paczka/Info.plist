@@ -6,7 +6,7 @@
   <key>CFBundleExecutable</key><string>BMW-CarPlay</string>
   <key>CFBundleIconFile</key><string>ikona</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.5.0</string>
+  <key>CFBundleShortVersionString</key><string>0.5.1</string>
   <key>CFBundleVersion</key><string>5</string>
   <key>CFBundleDevelopmentRegion</key><string>pl</string>
   <key>CFBundleLocalizations</key><array><string>pl</string><string>en</string></array>
