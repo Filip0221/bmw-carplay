@@ -7,6 +7,19 @@
 >
 > A failed install can leave the head unit unusable. You do this at your own risk.
 
+## ⬇️ Pobierz instalator na komputer / Download installer
+
+Jeden program do **CIC High** i **NBT** — prowadzi krok po kroku i sam nagrywa pendrive (PL / EN).  
+One program for **CIC High** and **NBT** — guides you step by step and writes the USB stick (PL / EN).
+
+| System | Pobierz / Download |
+|---|---|
+| **Windows 10/11** | ⬇️ **[BMW-CarPlay-Windows.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Windows.zip)** |
+| **Mac M1 i nowsze / M1 and newer** | ⬇️ **[BMW-CarPlay-Mac-M1-i-nowsze.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Mac-M1-i-nowsze.zip)** |
+| **Mac Intel** | ⬇️ **[BMW-CarPlay-Mac-Intel.zip](https://raw.githubusercontent.com/Filip0221/bmw-carplay/main/instalator-komputer/gotowe/BMW-CarPlay-Mac-Intel.zip)** |
+
+➡️ **[Instrukcja instalacji krok po kroku (PL)](INSTRUKCJA.md)** · **[Step-by-step guide (EN)](INSTALL.md)**
+
 ---
 
 <a name="polski"></a>
