@@ -69,7 +69,7 @@ This step installs nothing.
 
 1. Click **Install or update**.
 2. Choose your phone: **iPhone**, **Android** or **Both**.
-3. When asked about the key, answer **Yes, it worked**, or **No, first time** and pick your two files.
+3. When asked about the key, answer **Yes, it has**, or **No, first time** and pick your two files.
 4. Click your stick, then **Write**.
 
 <img src="instrukcja/komputer-2-pendrive-en.png" width="560" alt="The chosen stick and the green Write button">
