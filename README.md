@@ -1,7 +1,7 @@
 # CarPlay w BMW z radiem CIC lub NBT
 
 [Polski](#polski) · [English](#english)
-### [certificate](https://drive.google.com/drive/folders/1INfVv1GQH0LYqVtYlRYa1vlfdWi_q39P?usp=drive_link)
+### [certyfikaty / certificate](https://drive.google.com/drive/folders/1INfVv1GQH0LYqVtYlRYa1vlfdWi_q39P?usp=drive_link)
 > [!WARNING]
 > Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
 >
