@@ -352,6 +352,12 @@ function przygotujCic() {
 }
 const poKluczuMfi = () => idz(zAndroidem() ? certyfikatAa : pendrive);
 
+// Link wyświetlany w oknach klucza MFi (CarPlay) i certyfikatu Android Auto.
+const LINK_KLUCZE = 'https://drive.google.com/drive/folders/1INfVv1GQH0LYqVtYlRYa1vlfdWi_q39P?usp=drive_link';
+const blokLinku = (link = LINK_KLUCZE) => link
+  ? `<p class="ramka">${T('Więcej informacji:', 'More information:')} <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-link="${esc(link)}">${esc(link)}</a></p>`
+  : '';
+
 function kluczMfi() {
   if (WERSJE.cicKluczMfi) {
     pokaz(`<h1>${T('Klucz MFi do CarPlay', 'MFi key for CarPlay')}</h1>
@@ -360,7 +366,7 @@ function kluczMfi() {
         ${kafel('domyslny', ik('ok', 'zielony'), T('Wbudowany (domyślny)', 'Built-in (default)'), T('nagra gotowy klucz na pendrive', 'writes the built-in key to the stick'))}
         ${kafel('wlasne', ik('klucz', 'pomarancz'), T('Własne pliki', 'My own files'), T('wskażesz certificate.p7b i identity.pk8', 'choose certificate.p7b and identity.pk8'))}
         ${kafel('pomin', ik('ok', 'stal'), T('Już jest w radiu', 'Already in head unit'), T('pomiń, CarPlay już tu działał', 'skip, CarPlay has worked here'))}
-      </div><div class="przyciski">${wroc()}</div>`,
+      </div>${blokLinku()}<div class="przyciski">${wroc()}</div>`,
       { domyslny: () => { w.mfi = { mfiDomyslne: true }; poKluczuMfi(); }, wlasne: () => idz(plikiMfi), pomin: () => { w.mfi = null; poKluczuMfi(); } });
     return;
   }
@@ -369,7 +375,7 @@ function kluczMfi() {
     <div class="kafle">
       ${kafel('tak', ik('ok', 'zielony'), T('Tak, działał', 'Yes, it has'), T('klucz już jest w radiu', 'the key is already there'))}
       ${kafel('nie', ik('klucz', 'pomarancz'), T('Nie, to pierwszy raz', 'No, first time'), T('wskażesz swoje dwa pliki', 'you will pick your two files'))}
-    </div><div class="przyciski">${wroc()}</div>`,
+    </div>${blokLinku()}<div class="przyciski">${wroc()}</div>`,
     { tak: () => { w.mfi = null; poKluczuMfi(); }, nie: () => idz(plikiMfi) });
 }
 
@@ -381,7 +387,7 @@ function certyfikatAa() {
         ${kafel('domyslny', ik('ok', 'zielony'), T('Wbudowany (domyślny)', 'Built-in (default)'), T('nagra gotowy certyfikat na pendrive', 'writes the built-in certificate to the stick'))}
         ${kafel('wlasne', ik('klucz', 'pomarancz'), T('Własne pliki', 'My own files'), T('wskażesz AAHU.CRT i AAHU.KEY', 'choose AAHU.CRT and AAHU.KEY'))}
         ${kafel('pomin', ik('ok', 'stal'), T('Już jest w radiu', 'Already in head unit'), T('pomiń, Android Auto już tu działał', 'skip, Android Auto has worked here'))}
-      </div><div class="przyciski">${wroc()}</div>`,
+      </div>${blokLinku()}<div class="przyciski">${wroc()}</div>`,
       { domyslny: () => { w.aa = { aaDomyslne: true }; idz(pendrive); }, wlasne: () => idz(plikiAa), pomin: () => { w.aa = null; idz(pendrive); } });
     return;
   }
@@ -390,7 +396,7 @@ function certyfikatAa() {
     <div class="kafle">
       ${kafel('tak', ik('ok', 'zielony'), T('Tak, działał', 'Yes, it has'), T('certyfikat już jest w radiu', 'the certificate is already there'))}
       ${kafel('nie', ik('klucz', 'pomarancz'), T('Nie, to pierwszy raz', 'No, first time'), T('wskażesz swoje dwa pliki', 'you will pick your two files'))}
-    </div><div class="przyciski">${wroc()}</div>`,
+    </div>${blokLinku()}<div class="przyciski">${wroc()}</div>`,
     { tak: () => { w.aa = null; idz(pendrive); }, nie: () => idz(plikiAa) });
 }
 
@@ -401,17 +407,11 @@ const wBase64 = plik => new Promise((ok, zle) => {
   c.readAsDataURL(plik);
 });
 
-// Link wyświetlany w oknach wyboru klucza MFi (CarPlay) i certyfikatu Android Auto.
-const LINK_KLUCZE = 'https://drive.google.com/drive/folders/1INfVv1GQH0LYqVtYlRYa1vlfdWi_q39P?usp=drive_link';
-
 /** Wybór własnego certyfikatu i klucza. Bez obu plików nie da się przejść dalej. */
 function dwaPliki(tytul, nazwy, koncowki, brak, gotowe, maDomyslny = false, link = LINK_KLUCZE) {
   const brakOpis = maDomyslny
     ? T('Możesz wrócić i wybrać wbudowany domyślny zestaw.', 'You can go back and choose the built-in default set.')
     : `${T('Nie ma ich w programie i nie mogę ich dać.', 'They are not in the program and I cannot provide them.')} ${brak}`;
-  const blokLinku = link
-    ? `<p class="ramka">${T('Więcej informacji:', 'More information:')} <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" data-link="${esc(link)}">${esc(link)}</a></p>`
-    : '';
   pokaz(`<h1>${tytul}</h1>
     <p>${T('Trafią tylko na pendrive. Program nigdzie ich nie wysyła.', 'They only go to the USB stick. The program does not send them anywhere.')}</p>
     <form>
@@ -419,7 +419,7 @@ function dwaPliki(tytul, nazwy, koncowki, brak, gotowe, maDomyslny = false, link
       <label>${nazwy[1]}<input id="klucz" type="file" accept="${koncowki[1]}"></label>
       <div class="przyciski">${wroc()}<button class="p g">${T('Dalej', 'Next')}</button></div>
     </form><p id="uwaga" class="ostrz"></p>
-    ${blokLinku}
+    ${blokLinku(link)}
     <details><summary>${T('Nie mam tych plików', 'I do not have these files')}</summary><p>${brakOpis}</p></details>`);
   E.querySelector('form').onsubmit = async e => {
     e.preventDefault();
