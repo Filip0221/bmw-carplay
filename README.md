@@ -176,7 +176,7 @@ Co działało w moich autach:
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa, także sam start po postoju. „Sprawdź zgodność radia” działa. Android Auto działa. Zmiana telefonu jednym „Połącz” (silnik z 1.01) działa. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2027.01.01-1-CIC` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa, także sam start po postoju. „Sprawdź zgodność radia” działa. Android Auto działa. Wybór telefonu działał na wcześniejszej. Paczka z 1.01 (zmiana telefonu jednym „Połącz”) jest sprawdzona na komputerze, w aucie jeszcze nie. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
 | **NBT** | F30, `NBT_I14472A` | Paczka `NBT-Play-TEST-210` działa. Android Auto działa. Wcześniej CarPlay po kablu działał na starszej wersji silnika. | `NBT-Play-TEST-210` |
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
@@ -368,7 +368,7 @@ What worked in my cars:
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works, including starting by itself after the car was parked. "Check compatibility" works. Android Auto works. Switching phones with one "Connect" (engine of 1 January) works. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2027.01.01-1-CIC` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works, including starting by itself after the car was parked. "Check compatibility" works. Android Auto works. Choosing the phone worked on an earlier one. The package of 1 January (switching phones with one "Connect") is tested on a computer, not yet in a car. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
 | **NBT** | F30, `NBT_I14472A` | The package `NBT-Play-TEST-210` works. Android Auto works. Before that, wired CarPlay worked on an older engine version. | `NBT-Play-TEST-210` |
 
 **What the engine authors report** (their releases, not my packages):
