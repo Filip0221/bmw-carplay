@@ -30,7 +30,7 @@ Zaznacz wszystko, zanim zaczniesz.
 |---|---|---|
 | ☐ **Kodowanie** `REMOTE_HMI = aktiv` | bez tego CarPlay nie pokaże się w menu | sprawdzisz to w kroku 2 |
 | ☐ **Kodowanie** `SVS = aktiv` | mikrofon i Siri | pokazuje je program do kodowania, np. BimmerCode albo NCS Expert |
-| ☐ **Klucz MFi:** `certificate.p7b` i `identity.pk8` | bez niego iPhone się nie połączy. Do samego Androida niepotrzebny | masz oba pliki **albo** CarPlay już działał w tym radiu, bo wtedy klucz w nim jest |
+| ☐ **Klucz MFi:** `certificate.p7b` i `identity.pk8` | bez niego iPhone się nie połączy. Do samego Androida niepotrzebny | [masz oba pliki](https://drive.google.com/drive/folders/1INfVv1GQH0LYqVtYlRYa1vlfdWi_q39P?usp=drive_link) **albo** CarPlay już działał w tym radiu, bo wtedy klucz w nim jest |
 | ☐ **Pendrive**, najlepiej do 32 GB | instalacja | program sam sprawdzi format i w razie potrzeby zapyta o sformatowanie |
 | ☐ **Krótki kabel USB do telefonu** | CarPlay po kablu | przesyła dane, a nie tylko ładuje |
 
