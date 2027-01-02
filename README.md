@@ -55,7 +55,13 @@ Pyta, które masz radio, prowadzi krok po kroku i sam nagrywa pendrive. Zna CIC 
 
 Chcesz najpierw obejrzeć? Pobierz [podgląd](instalator-komputer/BMW-CarPlay-podglad.html) i otwórz go w przeglądarce. Niczego nie nagrywa. Kod programu: [instalator-komputer](instalator-komputer).
 
-Instalator ma w środku najnowsze paczki z 30.12.
+Instalator ma w środku paczki z 30.12. Nowszą paczkę CIC (niżej) pobierz na razie osobno: [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip).
+
+### Co nowego 1.01
+**CIC** (`2027.01.01-1-CIC`):
+1. Telefon zmieniasz jednym kliknięciem: `Apple CarPlay > Telefony`, wybierz telefon i kliknij „Połącz”. Radio samo rozłącza poprzedni. Wcześniej trzeba było najpierw wcisnąć „Rozłącz”.
+2. Gdy wybrany telefon nie odpowie, radio woła następny z listy.
+3. Dotyczy CarPlay bez kabla. Telefon na kablu najpierw odłącz. Android Auto bez zmian.
 
 ### Co nowego 30.12
 **CIC** (`2026.12.30-2-CIC`), silnik z wydania autorów 2026.12.19:
@@ -170,7 +176,7 @@ Co działało w moich autach:
 
 | Radio | Moje auto | Co sprawdzono w aucie | Obecna paczka |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa, także sam start po postoju. „Sprawdź zgodność radia” działa. Android Auto działa. Na wcześniejszej działał wybór telefonu. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2026.12.30-2-CIC` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | Moja paczka z 30.12 (ten sam silnik CarPlay) wgrała się i CarPlay działa, także sam start po postoju. „Sprawdź zgodność radia” działa. Android Auto działa. Zmiana telefonu jednym „Połącz” (silnik z 1.01) działa. CarPlay bez kabla, rozmowy i Siri działały na wydaniu autorów `2026.12.16` | `2027.01.01-1-CIC` |
 | **NBT** | F30, `NBT_I14472A` | Paczka `NBT-Play-TEST-210` działa. Android Auto działa. Wcześniej CarPlay po kablu działał na starszej wersji silnika. | `NBT-Play-TEST-210` |
 
 **Co zgłaszają autorzy silników** (ich wydania, nie moje paczki):
@@ -241,7 +247,13 @@ It asks which head unit you have, guides you step by step and writes the USB sti
 
 Want to look first? Download the [preview](instalator-komputer/BMW-CarPlay-podglad.html) and open it in a browser. It writes nothing. Source code: [instalator-komputer](instalator-komputer).
 
-The installer contains the newest packages of 30 December.
+The installer contains the packages of 30 December. For now, download the newer CIC package (below) separately: [CIC-Play-pendrive.zip](CIC-High/CIC-Play-pendrive.zip).
+
+### What is new, 1 January
+**CIC** (`2027.01.01-1-CIC`):
+1. Switch phones with one click: `Apple CarPlay > Phones`, choose a phone and press "Connect". The head unit disconnects the previous one by itself. Before, you had to press "Disconnect" first.
+2. If the chosen phone does not answer, the head unit calls the next one in the list.
+3. This is for wireless CarPlay. Unplug a wired phone first. Android Auto is unchanged.
 
 ### What is new, 30 December
 **CIC** (`2026.12.30-2-CIC`), engine from the authors' release 2026.12.19:
@@ -356,7 +368,7 @@ What worked in my cars:
 
 | Head unit | My car | What was tried in the car | Current package |
 |---|---|---|---|
-| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works, including starting by itself after the car was parked. "Check compatibility" works. Android Auto works. Choosing the phone worked on an earlier one. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2026.12.30-2-CIC` |
+| **CIC High** | E90 325i, HmiMain `B1107-501-1123L` Build 32 | My package of 30 December (same CarPlay engine) installed and CarPlay works, including starting by itself after the car was parked. "Check compatibility" works. Android Auto works. Switching phones with one "Connect" (engine of 1 January) works. Wireless CarPlay, calls and Siri worked on the authors' release `2026.12.16` | `2027.01.01-1-CIC` |
 | **NBT** | F30, `NBT_I14472A` | The package `NBT-Play-TEST-210` works. Android Auto works. Before that, wired CarPlay worked on an older engine version. | `NBT-Play-TEST-210` |
 
 **What the engine authors report** (their releases, not my packages):

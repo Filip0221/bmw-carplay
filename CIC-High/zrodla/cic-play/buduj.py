@@ -13,7 +13,7 @@ pierwsze z tego samego wydania, musza do siebie pasowac): ich kompilatory nie sa
 import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, zipfile
 D = pathlib.Path(__file__).resolve().parent; PL = D.parent; EKRAN = PL / 'ekran-instalatora-kafelki'; INST = PL / 'instalator-cic'
 GOTOWA = PL.parent / 'CIC-Play-pendrive.zip'      # stad: dekodery, ikony, ustawienia, licencje i stare instalatory autorow
-WERSJA = '2026.12.30-2-CIC'; ANDROID = PL / 'android-auto/AAPlugin-1.1.3.zip'
+WERSJA = '2027.01.01-1-CIC'; ANDROID = PL / 'android-auto/AAPlugin-1.1.3.zip'
 KLUCZ = re.compile(rb'-----BEGIN [A-Z ]*(PRIVATE KEY|CERTIFICATE)-----\s+[A-Za-z0-9+/]{40}')
 TRZECIE = {'aa/third_party/mbedtls': ('Mbed-TLS/mbedtls', '068ff080b369adfac81509f9b57b2afabaf82dc5'), 'cpl/third_party/faad2': ('knik0/faad2', 'e8e76f0a44db45aed773a3f62fe35a63c867a738'),
            'cpl/third_party/lwip': ('lwip-tcpip/lwip', '77dcd25a72509eb83f72b033d219b1d40cd8eb95'), 'cpl/third_party/monocypher': ('LoupVaillant/Monocypher', '0d85f98c9d9b0227e42cf795cb527dff372b40a4')}
@@ -40,7 +40,10 @@ def testy(S, O, szybko, silnik):
     T = O / 'test'; shutil.rmtree(T, ignore_errors=True); (T / 'inc').mkdir(parents=True); K = O / 'zrzuty'; K.mkdir(exist_ok=True)
     (T / 'inc/cpl_paths.h').write_text((S / 'cpl/src/cic/cpl_paths.h').read_text().replace('/mnt/hbdebug/cpl', '/tmp/cictest'))
     fl = (D / 'test/flagi').read_text().split(); inc = ['-I', T / 'inc', '-I', D / 'test'] + sum((['-I', S / 'cpl/src' / x] for x in ('plugin', 'cic', '.')), [])
-    for n in ('test_powrot', 'test_przycisk', 'test_autostart'): run('g++', '-g', '-fsanitize=address', *fl, *inc, D / f'test/{n}.cpp', '-o', T / n, '-lpthread', '-ldl'); run(T / n, env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'))
+    for n in ('test_powrot', 'test_przycisk', 'test_autostart', 'test_przelacz'): run('g++', '-g', '-fsanitize=address', *fl, *inc, D / f'test/{n}.cpp', '-o', T / n, '-lpthread', '-ldl'); run(T / n, env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'))
+    B = S / 'cpl/src/bt'; pathlib.Path('/tmp/cictest-bt').mkdir(exist_ok=True)      # prawdziwy bt_stack.c, udawany Bluetooth
+    run('gcc', '-g', '-w', '-std=gnu99', '-fsanitize=address', '-I', S / 'cpl/src', '-I', S / 'cpl/src/common', '-I', B, D / 'test/test_bt_wybor.c', *(B / f'{x}.c' for x in ('bt_l2cap', 'bt_rfcomm', 'bt_sdp', 'bt_rtl_fw')), S / 'cpl/src/common/cp_log.c', '-o', T / 'bt', '-lpthread')
+    run(T / 'bt', env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0'), stderr=subprocess.DEVNULL)
     run(sys.executable, EKRAN / 'test/zrzuty.py', K, stdout=subprocess.DEVNULL)
     E = T / 'emu'; run('bash', D / 'emulator/buduj.sh', S, E); u = O / 'cpl/usb/CPL'
     run(sys.executable, D / 'emulator/galka.py', E / 'sys', E / 'pamiec', O / 'inst/instmenu', K)
@@ -75,7 +78,7 @@ def paczka(S, O):
     z = O / 'CIC-Play-pendrive.zip'; z.unlink(missing_ok=True)
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as q:
         for x in sorted(P.rglob('*')):
-            if x.is_file(): i = zipfile.ZipInfo(str(x.relative_to(P)), (2026, 12, 30, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; q.writestr(i, x.read_bytes())
+            if x.is_file(): i = zipfile.ZipInfo(str(x.relative_to(P)), (2027, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; q.writestr(i, x.read_bytes())
     n = len(zipfile.ZipFile(z).namelist()); print(f'{z}\n{n} plikow, SHA-256 {hashlib.sha256(z.read_bytes()).hexdigest()}')
 
 def main():

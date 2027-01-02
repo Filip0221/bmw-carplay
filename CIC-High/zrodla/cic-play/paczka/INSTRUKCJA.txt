@@ -1,4 +1,4 @@
-CIC PLAY - CarPlay i Android Auto do radia CIC High, wersja 2026.12.30-2-CIC
+CIC PLAY - CarPlay i Android Auto do radia CIC High, wersja 2027.01.01-1-CIC
 Tylko do radia CIC High. Nie wkładać do NBT.
 Zła instalacja może unieruchomić radio. Robisz to na własne ryzyko.
 
@@ -38,6 +38,15 @@ CO JEST NOWE
    Usunięcie: wciśnij wiersz dwa razy. Bez przypisania wszystko jest fabryczne.
 4. CarPlay po starcie wraca na ekran, gdy radio wróci do "Urządzeń zewnętrznych".
 5. Nowy ekran z kafelkami i nowe skrypty: tylko w instalatorze.
+
+CO DOSZŁO 1.01
+1. Zmiana telefonu jednym kliknięciem: Apple CarPlay > Telefony > wybierz
+   telefon > "Połącz". Radio samo rozłącza poprzedni i łączy wybrany.
+   Nie trzeba już najpierw wciskać "Rozłącz".
+2. Gdy wybrany telefon nie odpowie (wyłączony Bluetooth, nie ma go w aucie),
+   radio wraca do innego zapamiętanego telefonu.
+3. Dotyczy CarPlay bez kabla. Telefon na kablu najpierw odłącz.
+4. Android Auto bez zmian.
 
 CO DOSZŁO 30.12
 1. Autostart: gdy radio po odpaleniu było zajęte, start przepadał i zostawało

@@ -2163,7 +2163,8 @@ enum { JOB_CONNECT_AUTO = 1, JOB_VOICE = 2 /* only a tick: voice_tick() runs in 
        JOB_PAGE_EMPTY = 512 /* page 410 shown without a session: the plugin's menu instead */,
        JOB_MAIN = 1024 /* CarPlay's page again after the picture was lost (drop_main) */,
        JOB_PRZ = 2048 /* "Przypisz przycisk" (cpl_przycisk.cpp): podmiana wpisow, koniec nauki */,
-       JOB_PRZ_OTWORZ = 4096 /* przypisany przycisk: otworz CarPlay */ };
+       JOB_PRZ_OTWORZ = 4096 /* przypisany przycisk: otworz CarPlay */,
+       JOB_SWITCH = 8192 /* the phone picked while another one was connected (switch_job) */ };
 static void pair_job(void* app);
 static void pair_poll();
 static int g_hmi_jobs = 0;
@@ -2934,6 +2935,7 @@ static void src_back_job();
 static int tui_go_cic_home(const char* why = "option -> CIC Home");
 static void prz_zadanie(void* app);
 static void prz_otworz(void* app);
+static void switch_job(void* app);
 /* HMI thread: phone sent requestUI (user selected the CarPlay OEM exit icon).
  * Hide the picture right away (keeping background audio if 0x80 is ours, else stopping)
  * and jump to CIC Home (or CarPlay page 20 if appmgr is unavailable). */
@@ -2985,6 +2987,7 @@ static void auto_tick(void* app) {
     if (jobs & JOB_PRZ) prz_zadanie(app);
     if (jobs & JOB_PRZ_OTWORZ) prz_otworz(app);
     if (jobs & JOB_MAIN) drop_main(app);
+    if (jobs & JOB_SWITCH) switch_job(app);
     pos_ask_tick();
     NativeBackend b(app); long now = mono_ms();
     /* The worker gave up waiting for this job, but it runs now: perform a normal close (hide, reap, release) with a
@@ -3258,6 +3261,14 @@ static void ao_want(const char* why) {
     g_ao_want_ms = mono_ms(); g_ao_want = 1;
     clog(why);
 }
+/* Connect on a phone's page while another phone is connected: that one's session ends as with Disconnect, and once it is
+ * over a new one starts that calls the phone picked (switch_begin, switch_tick, switch_job). Ends with any session's
+ * start, Disconnect, Clamp R off, CPL_SWITCH_MAX_MS. No automatic start meanwhile: it would call the main phone. */
+enum { CPL_SWITCH_AFTER_MS = 2000, CPL_SWITCH_MAX_MS = 60000 };
+static volatile int g_switch = 0;
+static volatile long g_switch_ms = 0;
+static int g_switch_off = 0;              /* Clamp R was off already when it was pressed */
+static char g_switch_mac[18];             /* HMI thread */
 /* How the last automatic start ended, for the owner's manual sync pause (mme_pass): MME_AO_* */
 enum { MME_AO_NONE, MME_AO_SHOWN, MME_AO_NO_PICTURE, MME_AO_NOT_MADE };
 static volatile int g_mme_ao_end = MME_AO_NONE;
@@ -4017,7 +4028,7 @@ static int do_connect(void* app, int automatic) {
     g_live_user = 1; g_focus_left = 0; g_session_shown = 0;
     screen_visible_sync();
     dsp_lock(); g_prep_own = ahead; dsp_unlock();
-    drop_clear(); g_ao_cancels = 0;
+    drop_clear(); g_ao_cancels = 0; g_switch = 0;
     g_cp_polling = 1;
     if (spawn(&cp_poll_thread) != 0) {
         g_cp_polling = 0; ui(app, MODEL_STATUS, CPL_MSG_THREAD_ERROR);
@@ -6483,7 +6494,7 @@ static void clamp_delay_load() {
     g_clamp_delay_ms = s * 1000L;
 }
 static void clamp_end(const char* why) {
-    g_bye = 1; g_usb_again = 0; g_clamp_again = 0; g_ao_want = 0; drop_clear(); pause_clear();
+    g_bye = 1; g_usb_again = 0; g_clamp_again = 0; g_ao_want = 0; g_switch = 0; drop_clear(); pause_clear();
     if (clamp_busy() && g_cp_input) g_cp_input(CICPLAY_IN_BYEBYE, 0, 0);
     clog(why);
 }
@@ -6692,7 +6703,7 @@ static void ao_ahead() {
 static int ao_eval();
 static int g_clamp_off_said = 0;   /* "no automatic start with Clamp R off" said since Clamp R was last seen not off */
 static void ao_trigger() {
-    if (g_cp_polling) return;
+    if (g_cp_polling || g_switch) return;
     /* The car's ignition is off (the CIC woken by the doors, or left on after switching off): no automatic start, it would
        only be cut off by the CIC's own power-off. Clamp R on starts it (CPL_CLAMP_DRIVE). */
     if (clamp_off_now()) {
@@ -6723,6 +6734,25 @@ static void ao_want_tick(int ready) {
     if (g_ao_last_end && (unsigned long)(mono_ms() - g_ao_last_end) < (unsigned long)CPL_AUTO_COOLDOWN_MS) return;
     ao_trigger();
     if (g_ao_running) clog("[cpl.auto.want_ok] the automatic start that was due begins now");
+}
+/* Auto-open thread, each pass (also with Auto-open off): the phone picked while another one was connected (switch_begin). */
+static void switch_tick() {
+    if (!g_switch) return;
+    long now = mono_ms();
+    if ((unsigned long)(now - g_switch_ms) > (unsigned long)CPL_SWITCH_MAX_MS) {
+        g_switch = 0; clog("[cpl.switch.given_up] the other phone was not connected, press Connect"); return;
+    }
+    if (!g_switch_off && clamp_off_now()) { g_switch = 0; clog("[cpl.switch.clamp] Clamp R off: the other phone is not connected"); return; }
+    if (g_cp_polling || (g_cp_busy && g_cp_busy()) || auto_busy_control()) return;
+    if ((unsigned long)(now - g_ao_last_end) < (unsigned long)CPL_SWITCH_AFTER_MS) return;
+    hmi_post(JOB_SWITCH);
+}
+/* HMI thread: the old session is over. What cannot be done yet is tried again by switch_tick. */
+static void switch_job(void* app) {
+    if (!app || !g_switch || g_cp_polling) return;
+    if (bt_phones_ask(g_switch_mac) != 0) return;
+    g_key_connect = 1; int ok = do_connect(app, 0); g_key_connect = 0;
+    clog_val("[cpl.switch.connect] the phone picked is called, started", ok);
 }
 /* A phone waiting for an automatic start: dropped if it is our own session's re-enumeration,
    kept while the cooldown after the last session runs, else started (if still there). */
@@ -7068,6 +7098,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
             ao_take(&pending);
         }
         ao_want_tick(settled);
+        switch_tick();
         /* After a USB hang. Tried each second while the old picture is still closing, then given up. */
         if (g_usb_again && !g_cp_polling && !g_ao_running) {
             unsigned long since = (unsigned long)(mono_ms() - g_usb_again_ms);
@@ -7149,7 +7180,7 @@ static void hmi_on_connect(void* app) {
     do_connect(app, 0);
 }
 static void hmi_on_disconnect(void* app) {
-    g_bye = 1; g_usb_again = 0; g_dongle_again = 0; g_wl_again = 0; g_ao_want = 0; drop_clear();
+    g_bye = 1; g_usb_again = 0; g_dongle_again = 0; g_wl_again = 0; g_ao_want = 0; g_switch = 0; drop_clear();
     clamp_user();
     if (g_cp_busy && g_cp_busy() && g_cp_input) { g_cp_input(CICPLAY_IN_BYEBYE, 0, 0); clog("Disconnect pressed"); }
     else if (!g_cp_polling) close_retry(app);
@@ -7528,6 +7559,16 @@ static void pair_answer(void* app, int yes) {
     if (ok && yes) host_trigger(app, EVENT_MAIN);
     else add_open(app, ADD_AGAIN);
 }
+/* Connect with another phone connected (or its session still ending): Disconnect, then this phone. 0: cannot be done. */
+static int switch_begin(void* app) {
+    if (!g_cp_polling || !g_cp_input) return 0;
+    clog("[cpl.switch.begin] another phone is connected: disconnect it, then connect the one picked");
+    hmi_on_disconnect(app);
+    g_switch_mac[put_str(g_switch_mac, 0, g_ph_mac)] = 0;
+    g_switch_off = clamp_off_now();
+    g_switch_ms = mono_ms(); g_switch = 1;
+    return 1;
+}
 static void hmi_on_phones(void* app, int what) {
     if (!app) return;
     if (what == CPL_PAIR_SHOW) { pair_show(app, 0); return; }
@@ -7560,8 +7601,13 @@ static void hmi_on_phones(void* app, int what) {
         clog_val("phones: main phone changed, saved", ok);
         phone_show(app, ok ? PHONE_OK : PHONE_MAIN_NOT_SAVED);   /* the tick box as saved, also if it ticked itself */
     } else if (what == CPL_PHONE_CONNECT) {
-        if (p->here) { phone_show(app, PHONE_OK); return; }   /* its button says "Connected" */
-        if (bt_phones_ask(g_ph_mac) != 0) { phone_show(app, PHONE_CONNECT_BUSY); return; }
+        int ending = g_cp_polling && g_bye;   /* Disconnect was pressed, its session still runs out */
+        if (p->here && !ending) { phone_show(app, PHONE_OK); return; }   /* its button says "Connected" */
+        if (ending || bt_phones_ask(g_ph_mac) != 0) {
+            if (!switch_begin(app)) { phone_show(app, PHONE_CONNECT_BUSY); return; }
+            host_trigger(app, EVENT_MAIN);
+            return;
+        }
         clog("phones: connect now");
         do_connect(app, 0);
         host_trigger(app, EVENT_MAIN);

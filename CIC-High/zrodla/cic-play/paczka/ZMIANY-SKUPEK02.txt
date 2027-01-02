@@ -19,7 +19,8 @@ Android Auto (josemalm32, https://github.com/josemalm32/bmw-cic-androidauto), wy
   sprawdzenie certyfikatu i plików przed pierwszą zmianą, wspólny restart z CarPlay
 
 W silniku zmienione jest tylko to: przypisany przycisk pyta nas przed radiem, powrót na ekran CarPlay po starcie
-i po zerwaniu, ponawianie autostartu, wybrany telefon ma pierwszeństwo przed dzwoniącym, wiersz
+i po zerwaniu, ponawianie autostartu, wybrany telefon ma pierwszeństwo przed dzwoniącym, "Połącz" przy
+innym telefonie sam rozłącza poprzedni, wiersz
 "Przypisz przycisk" w menu. Reszta jest nietknięta.
 
 Nazwy copie_scr.sh, jego miejsca i kodowania nie da się zmienić: radio

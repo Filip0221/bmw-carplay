@@ -22,7 +22,7 @@ Required Notice: Install menu by jmalm and scrypt_tokens
 Required Notice: Copyright (c) 2026 the NBT Android Auto contributors
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)
 
-## Zmiany względem oryginałów / Changes to the originals (28-30.12.2026)
+## Zmiany względem oryginałów / Changes to the originals (28.12.2026-1.01.2027)
 
 - **CIC:** nowy ekran i skrypty instalatora, przypisywanie przycisku, poprawka startu i powrotu po zerwaniu, wybór telefonu, pasek głośności autorów (PR 360), własna ikona. Łatki / patches: [cic-play/zmiany](CIC-High/zrodla/cic-play/zmiany).
 - **NBT:** nowy ekran instalatora, polskie teksty, własne ikony. Programy radia bez zmian / head unit programs unchanged.

@@ -1299,6 +1299,7 @@ struct bt_stack *bt_stack_start(struct bt_hci_usb *usb, const struct bt_stack_cf
         bt->add = g_add;
         bt->add_until = g_add ? g_asked_at + ADD_FOR_MS : 0;
         bt->has_once = !g_add && parse_mac(g_once, bt->once) == 0;
+        bt->gate = bt->has_once; /* the phone just left is near and calls in by itself: not before the first call */
     }
     g_add = 0;
     g_once[0] = '\0';

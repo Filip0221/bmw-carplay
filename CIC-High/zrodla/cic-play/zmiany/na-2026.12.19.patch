@@ -136,7 +136,7 @@ index c351e3f..69df45b 100644
      MFI="$USB/MFI"
      if [ -f "$MFI/certificate.p7b" ] && [ -f "$MFI/identity.pk8" ]; then
 diff --git a/cpl/src/bt/bt_stack.c b/cpl/src/bt/bt_stack.c
-index ac3251f..bc08085 100644
+index ac3251f..5299c69 100644
 --- a/cpl/src/bt/bt_stack.c
 +++ b/cpl/src/bt/bt_stack.c
 @@ -741,6 +741,10 @@ static void handle_hci_event(struct bt_stack *bt, const uint8_t *evt, size_t len
@@ -164,7 +164,15 @@ index ac3251f..bc08085 100644
          bt->gate = 0;
          bt->outgoing = ours && !theirs;
          bt->page_at = 0;
-@@ -1388,6 +1399,8 @@ int bt_stack_page_bonded(struct bt_stack *bt, int force)
+@@ -1288,6 +1299,7 @@ struct bt_stack *bt_stack_start(struct bt_hci_usb *usb, const struct bt_stack_cf
+         bt->add = g_add;
+         bt->add_until = g_add ? g_asked_at + ADD_FOR_MS : 0;
+         bt->has_once = !g_add && parse_mac(g_once, bt->once) == 0;
++        bt->gate = bt->has_once; /* the phone just left is near and calls in by itself: not before the first call */
+     }
+     g_add = 0;
+     g_once[0] = '\0';
+@@ -1388,6 +1400,8 @@ int bt_stack_page_bonded(struct bt_stack *bt, int force)
          return -1;
      pthread_mutex_lock(&bt->lock);
      bt->page_force = force;
@@ -173,7 +181,7 @@ index ac3251f..bc08085 100644
      int count = call_order_locked(bt, idx);
      for (int n = 0; n < count && !found; n++) { /* each phone in turn, when the one before did not answer */
          int pos = (n + bt->page_fails) % count;
-@@ -1803,6 +1816,8 @@ int bt_phones_ask(const char *mac)
+@@ -1803,6 +1817,8 @@ int bt_phones_ask(const char *mac)
                  memcpy(bt->once, addr, 6);
              }
              bt->page_fails = bt->paging ? -1 : 0; /* page_next counts the call that is still out */
@@ -876,7 +884,7 @@ index aa1c7b3..90e6f2b 100644
              <properties><property id="2" value="false" /></properties>
            </label>
 diff --git a/cpl/src/plugin/cpl_hmi.cpp b/cpl/src/plugin/cpl_hmi.cpp
-index d915e99..c284699 100644
+index d915e99..576655e 100644
 --- a/cpl/src/plugin/cpl_hmi.cpp
 +++ b/cpl/src/plugin/cpl_hmi.cpp
 @@ -142,6 +142,8 @@ int cicplay_take_request_ui(void);
@@ -1024,7 +1032,7 @@ index d915e99..c284699 100644
  /* Menu alpha 0 and the show list {CPL_L1_CID_NONE}, each followed by cicplay_l1_assert (a list without cid 28 disables
   * gf 6). menu_hold re-applies it at most every 500 ms only after HmiMain issues its own list (applyLayerSetup replaces
   * ours); unconditionally re-sending every 500 ms blanks L1 until the re-assert and causes a periodic black flash on
-@@ -2067,7 +2160,10 @@ enum { JOB_CONNECT_AUTO = 1, JOB_VOICE = 2 /* only a tick: voice_tick() runs in
+@@ -2067,7 +2160,11 @@ enum { JOB_CONNECT_AUTO = 1, JOB_VOICE = 2 /* only a tick: voice_tick() runs in
         JOB_RUN = 64 /* one-shot callback from CPPlugin.so to run on the HMI thread (cicplay_hmi_run) */,
         JOB_PAIR = 128 /* a Bluetooth pairing code came, or went: the pairing page (pair_job) */,
         JOB_SVS = 256 /* only a tick, for the speech language (svs_tick()); nobody waits on it */,
@@ -1032,11 +1040,12 @@ index d915e99..c284699 100644
 +       JOB_PAGE_EMPTY = 512 /* page 410 shown without a session: the plugin's menu instead */,
 +       JOB_MAIN = 1024 /* CarPlay's page again after the picture was lost (drop_main) */,
 +       JOB_PRZ = 2048 /* "Przypisz przycisk" (cpl_przycisk.cpp): podmiana wpisow, koniec nauki */,
-+       JOB_PRZ_OTWORZ = 4096 /* przypisany przycisk: otworz CarPlay */ };
++       JOB_PRZ_OTWORZ = 4096 /* przypisany przycisk: otworz CarPlay */,
++       JOB_SWITCH = 8192 /* the phone picked while another one was connected (switch_job) */ };
  static void pair_job(void* app);
  static void pair_poll();
  static int g_hmi_jobs = 0;
-@@ -2605,14 +2701,18 @@ struct NativeBackend {
+@@ -2605,14 +2702,18 @@ struct NativeBackend {
              g_live_disp = 1; g_live_disp_ms = mono_ms();
              src_away_clear();
              clog("display ON");
@@ -1057,16 +1066,17 @@ index d915e99..c284699 100644
          }
          auto_publish(s);
      }
-@@ -2832,6 +2932,8 @@ static void close_shown(void* app);
+@@ -2832,6 +2933,9 @@ static void close_shown(void* app);
  static void src_app_job();
  static void src_back_job();
  static int tui_go_cic_home(const char* why = "option -> CIC Home");
 +static void prz_zadanie(void* app);
 +static void prz_otworz(void* app);
++static void switch_job(void* app);
  /* HMI thread: phone sent requestUI (user selected the CarPlay OEM exit icon).
   * Hide the picture right away (keeping background audio if 0x80 is ours, else stopping)
   * and jump to CIC Home (or CarPlay page 20 if appmgr is unavailable). */
-@@ -2841,6 +2943,7 @@ static void handle_phone_request_ui(void* app, NativeBackend& b, long now) {
+@@ -2841,6 +2945,7 @@ static void handle_phone_request_ui(void* app, NativeBackend& b, long now) {
          clog("phone requestUI ignored (CarPlay not on screen)");
          return;
      }
@@ -1074,17 +1084,18 @@ index d915e99..c284699 100644
      int phase = g_auto_player.phase, stopped = 0;
      g_show_pending = 0;
      /* CIC Home first, our picture over page 410 until it is gone (leave_hold); the poll thread then hides it. */
-@@ -2879,6 +2982,9 @@ static void auto_tick(void* app) {
+@@ -2879,6 +2984,10 @@ static void auto_tick(void* app) {
      int stop_leaves = command == 4 && hidden_page_open();   /* the stop below opens the menu itself */
      if ((jobs & JOB_PAGE_EMPTY) && g_page_shown && !g_live_disp && !g_cp_polling && !stop_leaves) { clog("page 410 without a session -> CarPlay's menu"); cam_event(app, EVENT_MAIN); }
      if (jobs & JOB_PAIR) pair_job(app);
 +    if (jobs & JOB_PRZ) prz_zadanie(app);
 +    if (jobs & JOB_PRZ_OTWORZ) prz_otworz(app);
 +    if (jobs & JOB_MAIN) drop_main(app);
++    if (jobs & JOB_SWITCH) switch_job(app);
      pos_ask_tick();
      NativeBackend b(app); long now = mono_ms();
      /* The worker gave up waiting for this job, but it runs now: perform a normal close (hide, reap, release) with a
-@@ -2962,6 +3068,8 @@ static void auto_tick(void* app) {
+@@ -2962,6 +3071,8 @@ static void auto_tick(void* app) {
      /* During a close the route is not polled: the unregister (a poll) comes last, after
         cicaalive ended and 0x80 is released. */
      cam_tick();   /* once per tick, before anything of ours is shown; also while closing */
@@ -1093,7 +1104,7 @@ index d915e99..c284699 100644
      if (g_auto_player.phase == AUTO_STOPPING) g_rgb_pending_ms = mono_ms();
      else {
          const char* why = rgb_tick();
-@@ -3006,7 +3114,7 @@ static void* auto_worker(void*) {
+@@ -3006,7 +3117,7 @@ static void* auto_worker(void*) {
          if (!finish && auto_pending()) {
              pthread_mutex_lock(g_auto_mtx);
              int idle = !g_auto_command && g_auto_phase_seen == AUTO_IDLE && !g_auto_abort;
@@ -1102,7 +1113,7 @@ index d915e99..c284699 100644
                                                     !voice_needs_tick() && !prompt_needs_tick());
              int prep_only = idle && quiet, connect = idle && (g_hmi_jobs & JOB_CONNECT_AUTO) != 0;
              int start = g_auto_command == 1 && g_auto_phase_seen == AUTO_IDLE && !g_auto_abort;
-@@ -3137,6 +3245,19 @@ static volatile long g_dongle_again_ms = 0;
+@@ -3137,6 +3248,27 @@ static volatile long g_dongle_again_ms = 0;
  enum { CPL_WL_AGAIN_GIVE_UP_MS = 60000 };
  static volatile int g_wl_again = 0;
  static volatile long g_wl_again_ms = 0;
@@ -1119,10 +1130,18 @@ index d915e99..c284699 100644
 +    g_ao_want_ms = mono_ms(); g_ao_want = 1;
 +    clog(why);
 +}
++/* Connect on a phone's page while another phone is connected: that one's session ends as with Disconnect, and once it is
++ * over a new one starts that calls the phone picked (switch_begin, switch_tick, switch_job). Ends with any session's
++ * start, Disconnect, Clamp R off, CPL_SWITCH_MAX_MS. No automatic start meanwhile: it would call the main phone. */
++enum { CPL_SWITCH_AFTER_MS = 2000, CPL_SWITCH_MAX_MS = 60000 };
++static volatile int g_switch = 0;
++static volatile long g_switch_ms = 0;
++static int g_switch_off = 0;              /* Clamp R was off already when it was pressed */
++static char g_switch_mac[18];             /* HMI thread */
  /* How the last automatic start ended, for the owner's manual sync pause (mme_pass): MME_AO_* */
  enum { MME_AO_NONE, MME_AO_SHOWN, MME_AO_NO_PICTURE, MME_AO_NOT_MADE };
  static volatile int g_mme_ao_end = MME_AO_NONE;
-@@ -3179,6 +3300,7 @@ static void ao_cancel(const char* why) {
+@@ -3179,6 +3311,7 @@ static void ao_cancel(const char* why) {
      g_ao_running = 0;
      g_mme_ao_end = MME_AO_NOT_MADE;
      clog(why);
@@ -1130,7 +1149,7 @@ index d915e99..c284699 100644
  }
  /* cut: the session was ended on purpose before a picture (Disconnect, or Clamp R off): not a failure of the start, the
   * count stays as it was. */
-@@ -3656,7 +3778,7 @@ static void close_shown(void* app) {
+@@ -3656,7 +3789,7 @@ static void close_shown(void* app) {
      char cp[160]; if (app && g_cp_result) status_show(app, snap(g_cp_result(), cp, sizeof cp));
  }
  static void keys_install();
@@ -1139,7 +1158,7 @@ index d915e99..c284699 100644
  /* The poll thread's second. While the display start waits only for the phone's video or for auxsrc, it ends as soon as both
   * are there. */
  static void poll_wait(int starting) {
-@@ -3796,7 +3918,7 @@ static void* cp_poll_thread(void*) {
+@@ -3796,7 +3929,7 @@ static void* cp_poll_thread(void*) {
         sees the session gone; wake it in case it is idle. The speech language is put back the same way. */
      if ((g_v.st != V_IDLE || g_p.st != P_IDLE) && !auto_busy_control()) hmi_post(JOB_VOICE);
      if (svs_needs_tick()) hmi_post(JOB_SVS);
@@ -1148,7 +1167,7 @@ index d915e99..c284699 100644
      dsp_session_end();   /* after cicaalive has ended: a stuck DSP back to BMW's image, or the link given back to AA */
      ao_done(g_session_shown, g_bye);
      char rs[160]; snap(g_cp_result(), rs, sizeof rs);
-@@ -3829,6 +3951,7 @@ static void* cp_poll_thread(void*) {
+@@ -3829,6 +3962,7 @@ static void* cp_poll_thread(void*) {
  }
  /* Connect, on the HMI thread: from the button, or from auto-open through the
   * executor. Returns 1 if a session was started. */
@@ -1156,7 +1175,7 @@ index d915e99..c284699 100644
  static int do_connect(void* app, int automatic) {
      if (!app) return 0;
      if (!g_iba_marshal_ok && pthread_self() == g_hmi_tid) iba_capture_pu();
-@@ -3868,13 +3991,13 @@ static int do_connect(void* app, int automatic) {
+@@ -3868,13 +4002,13 @@ static int do_connect(void* app, int automatic) {
      /* Connect pressed while the automatic one waits for this thread: it goes on with the session ao_trigger started, unless
         Disconnect or its own end came first. */
      int ahead = g_ao_ahead && !g_bye && g_cp_busy && g_cp_busy();
@@ -1172,15 +1191,15 @@ index d915e99..c284699 100644
      clamp_user();
      if (!load_lib(app)) { if (automatic) ao_cancel("auto-open: libcicplay not loaded"); return 0; }
      if (g_logs) mkdir(CPL_LOGDIR, 0755);
-@@ -3894,6 +4017,7 @@ static int do_connect(void* app, int automatic) {
+@@ -3894,6 +4028,7 @@ static int do_connect(void* app, int automatic) {
      g_live_user = 1; g_focus_left = 0; g_session_shown = 0;
      screen_visible_sync();
      dsp_lock(); g_prep_own = ahead; dsp_unlock();
-+    drop_clear(); g_ao_cancels = 0;
++    drop_clear(); g_ao_cancels = 0; g_switch = 0;
      g_cp_polling = 1;
      if (spawn(&cp_poll_thread) != 0) {
          g_cp_polling = 0; ui(app, MODEL_STATUS, CPL_MSG_THREAD_ERROR);
-@@ -4140,6 +4264,14 @@ static void hmi_on_location(const char* text) {
+@@ -4140,6 +4275,14 @@ static void hmi_on_location(const char* text) {
   * unloaded, our hook is overwritten with HmiMain's handler, never with a pointer into an unloaded plugin; our
   * restore then finds the entry no longer ours and leaves it. This design relies on that. */
  typedef int (*MsgHandler)(void*, void*);
@@ -1195,7 +1214,7 @@ index d915e99..c284699 100644
  typedef void (*KeyGetter)(void*, int*);
  static const unsigned long kKeyGetterSig[3] = {0x2f962f86UL, 0x2fe62fc6UL, 0xc70e4f22UL};
  struct KeyHook {
-@@ -4173,7 +4305,7 @@ static int key_next(int which, void* self, void* msg) {
+@@ -4173,7 +4316,7 @@ static int key_next(int which, void* self, void* msg) {
   * mfl_btn_hook does for the voice and telephone keys. A press stays with whoever took it until its release, for each
   * proxy instance (one message reaches several): a key BMW saw go down is BMW's until it comes up, and ours likewise. */
  struct QuietInst { const void* self; unsigned char bmw_down, own_down; };
@@ -1204,7 +1223,7 @@ index d915e99..c284699 100644
  static QuietInst* key_quiet_inst(KeyQuiet* q, const void* self) {
      for (int i = 0; i < 4; ++i) if (q->inst[i].self == self) return &q->inst[i];
      for (int i = 0; i < 4; ++i) if (!q->inst[i].self) { q->inst[i].self = self; return &q->inst[i]; }
-@@ -4198,6 +4330,15 @@ static int key_quiet_decode(const KeyQuiet* q, void* self, void* msg) {
+@@ -4198,6 +4341,15 @@ static int key_quiet_decode(const KeyQuiet* q, void* self, void* msg) {
      ((Valid)q->valid)(self, 1);
      return 1;
  }
@@ -1220,7 +1239,7 @@ index d915e99..c284699 100644
  static void key_quiet_note(QuietInst* in, int ours, int down) {
      if (!in) return;
      in->own_down = (unsigned char)(ours && down);
-@@ -4210,8 +4351,8 @@ static void key_quiet_reset(KeyQuiet* q) {
+@@ -4210,8 +4362,8 @@ static void key_quiet_reset(KeyQuiet* q) {
  static void key_quiet_find(KeyQuiet* q, unsigned long h, int dec_n, const char* tag) {
      PttFns f = {0, 0, 0, 0};
      int why = h ? ptt_scan_dec((const unsigned char*)h, PTT_SCAN_BYTES, h, &f, dec_n) : PTT_SCAN_NO_CALLS;
@@ -1231,7 +1250,7 @@ index d915e99..c284699 100644
      char t[160]; unsigned n = put_str(t, 0, tag);
      n = put_str(t, n, why == PTT_SCAN_OK ? ": CarPlay's while it is the source, valid " : ": HmiMain's handler always runs, scan");
      if (why == PTT_SCAN_OK) { n = put_hex(t, n, f.valid); n = put_str(t, n, " decode "); n = put_hex(t, n, f.decode); }
-@@ -4346,11 +4487,18 @@ static int key_hook(int which, void* self, void* msg) {
+@@ -4346,11 +4498,18 @@ static int key_hook(int which, void* self, void* msg) {
      int pair = which == 0 ? CPL_BTN_MFL_SKIP : CPL_BTN_PANEL_SKIP;
      int on = cpl_button_pair_on(btn_cfg(), pair);
      QuietInst* in = on && *((const unsigned char*)msg + 8) == 12 ? key_quiet_inst(q, self) : 0;
@@ -1252,7 +1271,7 @@ index d915e99..c284699 100644
      key_quiet_note(in, ours, v == 1 || v == 2);
      if (g_logs) {
          char t[64]; unsigned n = put_str(t, 0, g_kh[which].tag); n = put_str(t, n, ours ? " (CarPlay's)" : " (BMW's)");
-@@ -4401,12 +4549,19 @@ static int roller_hook(int push, void* self, void* msg) {
+@@ -4401,12 +4560,19 @@ static int roller_hook(int push, void* self, void* msg) {
      int src = roller_source_ok();
      int ok = push ? act_ready(roller_push_act(0), src) && act_ready(roller_push_act(1), src)
                    : dir_ready(CPL_BTN_MFL_WHEEL, src);
@@ -1275,7 +1294,7 @@ index d915e99..c284699 100644
      if (push) key_quiet_note(in, ours, raw == 1);
      if (g_rol_q[push].valid) ok = ours && ok;              /* sent only what BMW did not get, and only while still open */
      unsigned long now = (unsigned long)mono_ms();
-@@ -4431,10 +4586,10 @@ static int roller_hook(int push, void* self, void* msg) {
+@@ -4431,10 +4597,10 @@ static int roller_hook(int push, void* self, void* msg) {
  }
  static int roller_hook_turn(void* self, void* msg) { return roller_hook(0, self, msg); }
  static int roller_hook_push(void* self, void* msg) { return roller_hook(1, self, msg); }
@@ -1289,7 +1308,7 @@ index d915e99..c284699 100644
              clog(k ? "roller push hook disabled by config (stock)" : "roller turn hook disabled by config (stock)");
              continue;
          }
-@@ -4520,6 +4675,8 @@ static void dark_decide() {
+@@ -4520,6 +4686,8 @@ static void dark_decide() {
      if (v < 0 || v == g_dark) return;
      g_dark = v; cicplay_night(v); clog_val("dark mode: CarPlay dark", v);
  }
@@ -1298,7 +1317,7 @@ index d915e99..c284699 100644
  static void dark_take(int k, char* sig) {
      DarkSignal& s = g_dark_s[k];
      int raw = ((int (*)(void*))g_dc[3].at)(sig) ? *(int*)(sig + s.value_at) : -1;
-@@ -4874,6 +5031,14 @@ static void mfl_btn_up(MflBtnState* st, const char* tag) {
+@@ -4874,6 +5042,14 @@ static void mfl_btn_up(MflBtnState* st, const char* tag) {
  static int mfl_btn_hook(MflBtnState* st, int btn_id, const char* tag, const char* cic_tag, void* self, void* msg) {
      const PttFnsAt* b = st->b;
      int status = *((const unsigned char*)msg + 8) == 12;
@@ -1313,7 +1332,7 @@ index d915e99..c284699 100644
      if (!status || !mfl_btn_take(st, btn_id)) {
          int rc;
          if (st->in_next || b->handler == b->stock) rc = ((MsgHandler)b->stock)(self, msg);
-@@ -4915,11 +5080,12 @@ static void mfl_btn_install(MflBtnState* st, int btn_id, const char* vtable_sym,
+@@ -4915,11 +5091,12 @@ static void mfl_btn_install(MflBtnState* st, int btn_id, const char* vtable_sym,
      if (st->slot) return;
      int act = (int)btn_cfg()->action[btn_id];
      char t[192]; unsigned n;
@@ -1328,7 +1347,7 @@ index d915e99..c284699 100644
          n = put_str(t, 0, name); n = put_str(t, n, ": libcicplay without voice -> no hook"); t[n] = 0; clog(t);
          return;
      }
-@@ -5146,6 +5312,7 @@ static int tui_go_cic_home(const char* why) {
+@@ -5146,6 +5323,7 @@ static int tui_go_cic_home(const char* why) {
          clog("[cpl.tui_key.appmgr_fn] CIC Home aborted: bad setActiveApp slot");
          return 0;
      }
@@ -1336,7 +1355,7 @@ index d915e99..c284699 100644
      tilt_release(why);
      tui_keys_release(why);
      leave_mark(1);
-@@ -5439,6 +5606,7 @@ static void fs_visible(int vis) {
+@@ -5439,6 +5617,7 @@ static void fs_visible(int vis) {
      if (vis == 1 && !g_fs.on && g_cp_polling && popups_on()) fs_request(1);
      else if (vis == 0 && g_fs.on) fs_request(0);
  }
@@ -1344,7 +1363,7 @@ index d915e99..c284699 100644
  /* The picture comes on (rgb_show). Page 410 can be in front since before the session: HmiMain brings the last page back
   * when the ignition comes on again, its visible event finds no session yet and none follows, so CarPlay stayed in the
   * page's frame until the page was left (seen on B1107-501-1123L). */
-@@ -5553,6 +5721,7 @@ static void page_prop_restore() {
+@@ -5553,6 +5732,7 @@ static void page_prop_restore() {
  }
  static int tui_key_hook(void* self, unsigned key, int pressed, int is_long, int* steps) {
      unsigned k = key & 0xffffu;
@@ -1352,16 +1371,16 @@ index d915e99..c284699 100644
      int btn = cpl_button_from_tui_key(k);
      if (btn < 0) return ((TuiKeyFn)g_tk.orig)(self, key, pressed, is_long, steps);
      TuiKeySlot& sl = g_tui_slots[btn];
-@@ -6314,7 +6483,7 @@ static void clamp_delay_load() {
+@@ -6314,7 +6494,7 @@ static void clamp_delay_load() {
      g_clamp_delay_ms = s * 1000L;
  }
  static void clamp_end(const char* why) {
 -    g_bye = 1; g_usb_again = 0; g_clamp_again = 0; pause_clear();
-+    g_bye = 1; g_usb_again = 0; g_clamp_again = 0; g_ao_want = 0; drop_clear(); pause_clear();
++    g_bye = 1; g_usb_again = 0; g_clamp_again = 0; g_ao_want = 0; g_switch = 0; drop_clear(); pause_clear();
      if (clamp_busy() && g_cp_input) g_cp_input(CICPLAY_IN_BYEBYE, 0, 0);
      clog(why);
  }
-@@ -6337,6 +6506,7 @@ static void clamp_act(int act) {
+@@ -6337,6 +6517,7 @@ static void clamp_act(int act) {
          /* A new drive: Auto-open starts afresh, a pause for starts without picture in the last one included. */
          if (g_ao_fails) clog_val("[cpl.clamp.fails_reset] Clamp R on: automatic starts without picture counted anew; were", g_ao_fails);
          g_ao_fails = 0;
@@ -1369,7 +1388,7 @@ index d915e99..c284699 100644
          g_clamp_again_ms = mono_ms(); g_clamp_again = 1;
          clog(act == CPL_CLAMP_AGAIN ? "[cpl.clamp.on] Clamp R on after its disconnect: CarPlay connects again (Auto-open)"
                                      : "[cpl.clamp.drive] Clamp R on with no session: CarPlay connects (Auto-open)");
-@@ -6397,23 +6567,21 @@ static void clamp_restore() {
+@@ -6397,23 +6578,21 @@ static void clamp_restore() {
      if (g_clamp_slot && *g_clamp_slot == (unsigned long)&clamp_hook) *g_clamp_slot = g_clamp_orig;
      g_clamp_slot = 0;
  }
@@ -1403,7 +1422,7 @@ index d915e99..c284699 100644
          }
          unsigned long* vt = self ? (unsigned long*)dlsym(self, h.vtable) : 0;
          unsigned long* slot = vt ? vt + 8 : 0;             /* vtable symbol + 32 bytes */
-@@ -6436,21 +6604,32 @@ static void keys_install() {
+@@ -6436,21 +6615,32 @@ static void keys_install() {
          clog_val(k ? "keys panel hook" : "keys mfl hook", ok ? 1 : slot ? (int)cur : 0);
          if (ok && g_kh_next[k]) clog_val(k ? "keys panel: in front of another plugin's hook" : "keys mfl: in front of another plugin's hook", (int)g_kh_next[k]);
      }
@@ -1445,7 +1464,7 @@ index d915e99..c284699 100644
      if (g_key_held && g_cp_input) { g_cp_input(CICPLAY_IN_BUTTON, g_key_held - 1, 0); }
      g_key_held = 0;
      for (int k = 0; k < 2; ++k)
-@@ -6463,6 +6642,8 @@ static void keys_restore() {
+@@ -6463,6 +6653,8 @@ static void keys_restore() {
      tuiv_restore();
      page_prop_restore();
      gps_restore();
@@ -1454,7 +1473,7 @@ index d915e99..c284699 100644
  }
  
  /* ======================= auto-open ======================= */
-@@ -6508,9 +6689,10 @@ static void ao_ahead() {
+@@ -6508,9 +6700,10 @@ static void ao_ahead() {
      pthread_mutex_lock(g_auto_mtx); g_ao_ahead = 1; pthread_mutex_unlock(g_auto_mtx);
      clog("auto-open: session started ahead of Connect");
  }
@@ -1462,11 +1481,11 @@ index d915e99..c284699 100644
  static int g_clamp_off_said = 0;   /* "no automatic start with Clamp R off" said since Clamp R was last seen not off */
  static void ao_trigger() {
 -    if (g_cp_polling || auto_busy_control()) return;
-+    if (g_cp_polling) return;
++    if (g_cp_polling || g_switch) return;
      /* The car's ignition is off (the CIC woken by the doors, or left on after switching off): no automatic start, it would
         only be cut off by the CIC's own power-off. Clamp R on starts it (CPL_CLAMP_DRIVE). */
      if (clamp_off_now()) {
-@@ -6518,14 +6700,30 @@ static void ao_trigger() {
+@@ -6518,14 +6711,49 @@ static void ao_trigger() {
          return;
      }
      g_clamp_off_said = 0;
@@ -1495,10 +1514,29 @@ index d915e99..c284699 100644
 +    ao_trigger();
 +    if (g_ao_running) clog("[cpl.auto.want_ok] the automatic start that was due begins now");
 +}
++/* Auto-open thread, each pass (also with Auto-open off): the phone picked while another one was connected (switch_begin). */
++static void switch_tick() {
++    if (!g_switch) return;
++    long now = mono_ms();
++    if ((unsigned long)(now - g_switch_ms) > (unsigned long)CPL_SWITCH_MAX_MS) {
++        g_switch = 0; clog("[cpl.switch.given_up] the other phone was not connected, press Connect"); return;
++    }
++    if (!g_switch_off && clamp_off_now()) { g_switch = 0; clog("[cpl.switch.clamp] Clamp R off: the other phone is not connected"); return; }
++    if (g_cp_polling || (g_cp_busy && g_cp_busy()) || auto_busy_control()) return;
++    if ((unsigned long)(now - g_ao_last_end) < (unsigned long)CPL_SWITCH_AFTER_MS) return;
++    hmi_post(JOB_SWITCH);
++}
++/* HMI thread: the old session is over. What cannot be done yet is tried again by switch_tick. */
++static void switch_job(void* app) {
++    if (!app || !g_switch || g_cp_polling) return;
++    if (bt_phones_ask(g_switch_mac) != 0) return;
++    g_key_connect = 1; int ok = do_connect(app, 0); g_key_connect = 0;
++    clog_val("[cpl.switch.connect] the phone picked is called, started", ok);
++}
  /* A phone waiting for an automatic start: dropped if it is our own session's re-enumeration,
     kept while the cooldown after the last session runs, else started (if still there). */
  static void ao_take(int* pending) {
-@@ -6801,9 +6999,11 @@ static void hmi_ao_loop(volatile int* quit_flag) {
+@@ -6801,9 +7029,11 @@ static void hmi_ao_loop(volatile int* quit_flag) {
      int dwatch = 0, dw_on = 0, dw_arr = 0, dw_seen = 0, dw_gone = 0;
      long dw_ms = 0;
      void* self = dlopen(0, 2);
@@ -1510,15 +1548,16 @@ index d915e99..c284699 100644
          int st = ao_eval();
          int on = st == AO_ON;
          int usb = file_exists(CPL_IO_USB);
-@@ -6867,6 +7067,7 @@ static void hmi_ao_loop(volatile int* quit_flag) {
+@@ -6867,6 +7097,8 @@ static void hmi_ao_loop(volatile int* quit_flag) {
              if (g_ao_need_unplug && !g_cp_polling && !g_cp_present()) { g_ao_need_unplug = 0; clog("auto-open: iPhone unplugged"); }
              ao_take(&pending);
          }
 +        ao_want_tick(settled);
++        switch_tick();
          /* After a USB hang. Tried each second while the old picture is still closing, then given up. */
          if (g_usb_again && !g_cp_polling && !g_ao_running) {
              unsigned long since = (unsigned long)(mono_ms() - g_usb_again_ms);
-@@ -6900,7 +7101,8 @@ static void hmi_ao_loop(volatile int* quit_flag) {
+@@ -6900,7 +7132,8 @@ static void hmi_ao_loop(volatile int* quit_flag) {
                  if (arr != dw_arr) { dw_arr = arr; dw_seen = 1; dw_ms = now; clog_val("Wi-Fi dongle: plugged in, arrivals", arr); }
                  if (!g_cp_present()) { if (!dw_gone) { dw_gone = 1; clog("Wi-Fi dongle: gone"); } dw_ms = now; }
                  else if (g_cp_wired && g_cp_wired()) dw_ms = now;
@@ -1528,16 +1567,16 @@ index d915e99..c284699 100644
                      ao_trigger();
                      if (g_ao_running) clog("Wi-Fi dongle back: connecting again");
                  }
-@@ -6947,7 +7149,7 @@ static void hmi_on_connect(void* app) {
+@@ -6947,7 +7180,7 @@ static void hmi_on_connect(void* app) {
      do_connect(app, 0);
  }
  static void hmi_on_disconnect(void* app) {
 -    g_bye = 1; g_usb_again = 0; g_dongle_again = 0; g_wl_again = 0;
-+    g_bye = 1; g_usb_again = 0; g_dongle_again = 0; g_wl_again = 0; g_ao_want = 0; drop_clear();
++    g_bye = 1; g_usb_again = 0; g_dongle_again = 0; g_wl_again = 0; g_ao_want = 0; g_switch = 0; drop_clear();
      clamp_user();
      if (g_cp_busy && g_cp_busy() && g_cp_input) { g_cp_input(CICPLAY_IN_BYEBYE, 0, 0); clog("Disconnect pressed"); }
      else if (!g_cp_polling) close_retry(app);
-@@ -6975,24 +7177,26 @@ static int ao_set(int on) {
+@@ -6975,24 +7208,26 @@ static int ao_set(int on) {
      clog("Auto-open off");
      return 1;
  }
@@ -1569,7 +1608,7 @@ index d915e99..c284699 100644
  /* A row's tick; b: the start of its text, a '*' if HmiMain cannot be told the tick. */
  static unsigned set_tick(void* app, unsigned model, int on, char* b, unsigned cap) {
      return host_tick(app, model, on) || !on ? 0 : put_cap(b, 0, cap, "* ");
-@@ -7006,6 +7210,8 @@ static unsigned set_auto_why(char* b, unsigned n, unsigned cap) {
+@@ -7006,6 +7241,8 @@ static unsigned set_auto_why(char* b, unsigned n, unsigned cap) {
      n = cpl_set_put(b, n, cap, w, g_lang);
      return put_cap(b, n, cap, ")");
  }
@@ -1578,7 +1617,7 @@ index d915e99..c284699 100644
  static void set_send(void* app) {
      char b[200];
      b[cpl_word_put(b, 0, sizeof b, CPL_W_BTN_SETTINGS, g_lang)] = 0;
-@@ -7020,10 +7226,21 @@ static void set_send(void* app) {
+@@ -7020,10 +7257,21 @@ static void set_send(void* app) {
      n = set_tick(app, SET_T_POPUPS, file_exists(CPL_POPUPS_ON), b, sizeof b);
      b[cpl_set_put(b, n, sizeof b, CPL_S_POPUPS, g_lang)] = 0;
      ui(app, SET_M_POPUPS, b);
@@ -1601,7 +1640,7 @@ index d915e99..c284699 100644
      ui(app, SET_M_NOTE, b);
  }
  /* Called after every change, by the HMI thread and the auto-open thread: the one that sees another's change come in
-@@ -7081,10 +7298,28 @@ static int popups_set(int on) {
+@@ -7081,10 +7329,28 @@ static int popups_set(int on) {
      clog(on ? "CIC messages over CarPlay on" : "CIC messages over CarPlay off");
      return 1;
  }
@@ -1631,7 +1670,7 @@ index d915e99..c284699 100644
          set_read();
          dark_set(dark_file());
          g_set_auto = !ao_is_off(); g_set_failed = 0; g_set_shown = 1;
-@@ -7093,6 +7328,7 @@ static int set_action(void* app, int i) {
+@@ -7093,6 +7359,7 @@ static int set_action(void* app, int i) {
          return 0;
      }
      if (!g_set_shown) return 0;   /* a row of a page CPPlugin's 520 never filled in */
@@ -1639,7 +1678,7 @@ index d915e99..c284699 100644
      if (i == 1) return 1;         /* then hmi_on_logs */
      if (i == 3) {                 /* Dark mode: its page */
          hmi_on_dark(app, CPL_DARK_SHOW);
-@@ -7105,6 +7341,12 @@ static int set_action(void* app, int i) {
+@@ -7105,6 +7372,12 @@ static int set_action(void* app, int i) {
          set_show(app);
          return 0;
      }
@@ -1652,7 +1691,40 @@ index d915e99..c284699 100644
      g_set_failed = !ao_set(!g_set_auto);
      if (g_set_failed) clog("settings: auto-open NOT written");
      g_set_auto = !ao_is_off();
-@@ -7351,7 +7593,7 @@ static void hmi_on_visible(int vis) {
+@@ -7286,6 +7559,16 @@ static void pair_answer(void* app, int yes) {
+     if (ok && yes) host_trigger(app, EVENT_MAIN);
+     else add_open(app, ADD_AGAIN);
+ }
++/* Connect with another phone connected (or its session still ending): Disconnect, then this phone. 0: cannot be done. */
++static int switch_begin(void* app) {
++    if (!g_cp_polling || !g_cp_input) return 0;
++    clog("[cpl.switch.begin] another phone is connected: disconnect it, then connect the one picked");
++    hmi_on_disconnect(app);
++    g_switch_mac[put_str(g_switch_mac, 0, g_ph_mac)] = 0;
++    g_switch_off = clamp_off_now();
++    g_switch_ms = mono_ms(); g_switch = 1;
++    return 1;
++}
+ static void hmi_on_phones(void* app, int what) {
+     if (!app) return;
+     if (what == CPL_PAIR_SHOW) { pair_show(app, 0); return; }
+@@ -7318,8 +7601,13 @@ static void hmi_on_phones(void* app, int what) {
+         clog_val("phones: main phone changed, saved", ok);
+         phone_show(app, ok ? PHONE_OK : PHONE_MAIN_NOT_SAVED);   /* the tick box as saved, also if it ticked itself */
+     } else if (what == CPL_PHONE_CONNECT) {
+-        if (p->here) { phone_show(app, PHONE_OK); return; }   /* its button says "Connected" */
+-        if (bt_phones_ask(g_ph_mac) != 0) { phone_show(app, PHONE_CONNECT_BUSY); return; }
++        int ending = g_cp_polling && g_bye;   /* Disconnect was pressed, its session still runs out */
++        if (p->here && !ending) { phone_show(app, PHONE_OK); return; }   /* its button says "Connected" */
++        if (ending || bt_phones_ask(g_ph_mac) != 0) {
++            if (!switch_begin(app)) { phone_show(app, PHONE_CONNECT_BUSY); return; }
++            host_trigger(app, EVENT_MAIN);
++            return;
++        }
+         clog("phones: connect now");
+         do_connect(app, 0);
+         host_trigger(app, EVENT_MAIN);
+@@ -7351,7 +7639,7 @@ static void hmi_on_visible(int vis) {
  static void hmi_destroy() {
      g_prep_stop = 1;
      mme_stop("plugin quit");   /* first: a paused owner's manual sync is not left paused */
@@ -1661,7 +1733,7 @@ index d915e99..c284699 100644
      fs_unhook();
      clamp_restore();
      tilt_release("plugin destroyed");
-@@ -7391,6 +7633,7 @@ static void hmi_destroy() {
+@@ -7391,6 +7679,7 @@ static void hmi_destroy() {
      if (g_iba_target_live && pthread_self() == g_iba_tid) {
          typedef void (*Dtor)(void*); ((Dtor)iba_a(0x08d6ed6cUL))(g_iba_target); g_iba_target_live = 0;
      }
@@ -1669,7 +1741,7 @@ index d915e99..c284699 100644
      cpl_meta_hmi_stop();   /* the entertainment page's and status bar's texts put back */
      g_app = 0;
  }
-@@ -7459,6 +7702,10 @@ extern "C" const cpl_hmi_ops* cicplay_hmi_bind(const cpl_hmi_host* host) {
+@@ -7459,6 +7748,10 @@ extern "C" const cpl_hmi_ops* cicplay_hmi_bind(const cpl_hmi_host* host) {
      meta_hmi_bind();
      /* without popups.on nothing of HmiMain's is patched */
      if (!g_fs.looked && file_exists(CPL_POPUPS_ON)) fs_lookup();
@@ -1680,7 +1752,7 @@ index d915e99..c284699 100644
  #else
      if (!g_iba_marshal_ok) iba_capture_pu();
  #endif
-@@ -7491,7 +7738,7 @@ extern "C" void cicplay_hmi_status(void* app, const char* en) {
+@@ -7491,7 +7784,7 @@ extern "C" void cicplay_hmi_status(void* app, const char* en) {
      else status_remember(en);
  }
  
